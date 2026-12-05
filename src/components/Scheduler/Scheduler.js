@@ -14,6 +14,7 @@ import { es } from 'date-fns/locale';
 import { AuthContext } from "../../context/AuthContext";
 import { FaChevronDown, FaChevronUp } from 'react-icons/fa';
 import { useMobileDetection } from '../../hooks/useMobileDetection';
+import { buildCalendarEvent } from './scheduleEvents';
 
 // Custom hook for debouncing a value
 function useDebounce(value, delay) {
@@ -379,14 +380,7 @@ function Scheduler() {
                             return null;
                         }
 
-                        return {
-                            title: doctorName,
-                            start,
-                            end,
-                            id: sch.id,
-                            patientName: patientName,
-                            scheduleTime: `${format(start, 'HH:mm')} - ${format(end, 'HH:mm')}`
-                        };
+                        return buildCalendarEvent({ id: sch.id, doctorName, patientName, start, end });
                     });
 
                     events.push(...processedChunk.filter(Boolean));
@@ -500,12 +494,15 @@ function Scheduler() {
         setIsSaving(true);
         try {
             const created = await createSchedule(scheduleData);
-            const newCalendarEvent = {
-                title: `${newEvent.selectedDoctor.name} con ${newEvent.selectedPatient.firstName} ${newEvent.selectedPatient.lastName}`,
+            const doctor = newEvent.selectedDoctor;
+            const patient = newEvent.selectedPatient;
+            const newCalendarEvent = buildCalendarEvent({
+                id: created.id,
+                doctorName: doctor.name || `${doctor.firstName} ${doctor.lastName}`,
+                patientName: `${patient.firstName} ${patient.lastName}`,
                 start: newEvent.start,
                 end: newEvent.end,
-                id: created.id
-            };
+            });
             setAllEvents((prev) => [...prev, newCalendarEvent]);
             resetNewEventForm();
             setShowNew(false);

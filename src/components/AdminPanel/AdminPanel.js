@@ -9,7 +9,7 @@ const AdminPanel = () => {
     const { isAdmin } = useContext(AuthContext);
     const [users, setUsers] = useState([]);
     const [specialties, setSpecialties] = useState([]);
-    const [setLoading] = useState(true);
+    const [, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [showUserModal, setShowUserModal] = useState(false);
     const [showSpecialtyModal, setShowSpecialtyModal] = useState(false);
