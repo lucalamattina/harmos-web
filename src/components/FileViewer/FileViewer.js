@@ -3,7 +3,7 @@ import { Modal, Button, Spinner, Alert } from 'react-bootstrap';
 import { FaDownload, FaChevronLeft, FaChevronRight, FaTimes } from 'react-icons/fa';
 import './FileViewer.css';
 
-const FileViewer = ({ show, onHide, fileData, isLoading, error }) => {
+const FileViewer = ({ show, onHide, fileData, isLoading, error, onDownload }) => {
     const [currentPage, setCurrentPage] = useState(1);
     const [iframeLoading, setIframeLoading] = useState(true);
 
@@ -34,6 +34,10 @@ const FileViewer = ({ show, onHide, fileData, isLoading, error }) => {
     if (!show) return null;
 
     const handleDownload = () => {
+        if (onDownload) {
+            onDownload();
+            return;
+        }
         if (fileData?.download_url) {
             const link = document.createElement('a');
             link.href = fileData.download_url;
