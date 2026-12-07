@@ -25,6 +25,7 @@ import { formatDate } from '../../utils/dateUtils';
 import { parseApiError } from '../../utils/apiErrors';
 import { ALLOWED_DOCUMENT_TYPES, validateFile as validateFileAgainstAllowlist } from '../../utils/uploadValidation';
 import FileViewer from '../FileViewer/FileViewer';
+import { fetchReportFile, toViewerData, triggerDownload } from '../../utils/reportFiles';
 import './Reports.css';
 import '../mobile-fix.css';
 
@@ -73,6 +74,7 @@ const Reports = () => {
     const [showFileViewer, setShowFileViewer] = useState(false);
     const [selectedFileData, setSelectedFileData] = useState(null);
     const [fileViewerLoading, setFileViewerLoading] = useState(false);
+    const [viewerReportId, setViewerReportId] = useState(null);
     const [fileViewerError, setFileViewerError] = useState(null);
     
     // Estados para paginación
@@ -424,40 +426,17 @@ const Reports = () => {
 
     // Funciones para manejar el archivo
     const handleFilePreview = async (report) => {
+        setFileViewerError(null);
+        setSelectedFileData(null);
+        setViewerReportId(report.id);
+        setFileViewerLoading(true);
+        setShowFileViewer(true);
         try {
-            setFileViewerLoading(true);
-            setFileViewerError(null);
-            
-            // Usar directamente los datos del archivo desde el reporte
-            const fileData = report.file;
-            
-            if (!fileData) {
-                setFileViewerError('No se encontró archivo para este reporte');
-                return;
-            }
-            
-            // Construir la URL correcta para visualización (sin fl_attachment)
-            const viewUrl = fileData.url ? fileData.url.replace('fl_attachment/', '') : null;
-            
-            // Adaptar la estructura para el FileViewer basado en la respuesta real
-            const adaptedFileData = {
-                filename: fileData.filename || 'Documento',
-                document_type: fileData.filename?.split('.').pop()?.toLowerCase() || 'pdf',
-                viewer_type: fileData.filename?.split('.').pop()?.toLowerCase() || 'pdf',
-                download_url: fileData.downloadUrl,
-                direct_url: viewUrl,
-                embed_url: viewUrl,
-                url: viewUrl,
-                preview_url: viewUrl,
-                thumbnail_url: viewUrl,
-                page_previews: []
-            };
-            
-            setSelectedFileData(adaptedFileData);
-            setShowFileViewer(true);
+            const file = await fetchReportFile(report.id);
+            setSelectedFileData(toViewerData(file));
         } catch (error) {
             console.error('Error al cargar archivo:', error);
-            setFileViewerError('Error al cargar el archivo');
+            setFileViewerError(parseApiError(error, 'Error al cargar el archivo'));
         } finally {
             setFileViewerLoading(false);
         }
@@ -465,26 +444,15 @@ const Reports = () => {
 
     const handleFileDownload = async (report) => {
         try {
-            const fileData = report.file;
-            
-            if (!fileData) {
-                setError('No se encontró archivo para este reporte');
+            const file = await fetchReportFile(report.id);
+            if (!file?.download_url) {
+                setError('URL de descarga no disponible');
                 return;
             }
-            
-            if (fileData.downloadUrl) {
-                const link = document.createElement('a');
-                link.href = fileData.downloadUrl;
-                link.download = fileData.filename || 'reporte';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-            } else {
-                setError('URL de descarga no disponible');
-            }
+            triggerDownload(file.download_url, file.filename || 'reporte');
         } catch (error) {
             console.error('Error al descargar archivo:', error);
-            setError('Error al descargar el archivo');
+            setError(parseApiError(error, 'Error al descargar el archivo'));
         }
     };
 
@@ -1566,6 +1534,7 @@ const Reports = () => {
                 fileData={selectedFileData}
                 isLoading={fileViewerLoading}
                 error={fileViewerError}
+                onDownload={viewerReportId ? () => handleFileDownload({ id: viewerReportId }) : undefined}
             />
         </Container>
     );

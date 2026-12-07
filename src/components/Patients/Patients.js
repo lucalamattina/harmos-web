@@ -7,6 +7,7 @@ import { AuthContext } from '../../context/AuthContext';
 import { useMobileDetection } from '../../hooks/useMobileDetection';
 import { formatDate } from '../../utils/dateUtils';
 import FileViewer from '../FileViewer/FileViewer';
+import { fetchReportFile, toViewerData, triggerDownload } from '../../utils/reportFiles';
 import './Patients.css';
 import '../Reports/Reports.css';
 import '../mobile-fix.css';
@@ -110,6 +111,7 @@ const Patients = () => {
     const [showFileViewer, setShowFileViewer] = useState(false);
     const [selectedFileData, setSelectedFileData] = useState(null);
     const [fileViewerLoading, setFileViewerLoading] = useState(false);
+    const [viewerReportId, setViewerReportId] = useState(null);
     const [fileViewerError, setFileViewerError] = useState(null);
 
     const fetchStatuses = useCallback(async () => {
@@ -394,56 +396,35 @@ const Patients = () => {
         setReportsForbidden(false);
     };
 
-    const handleReportPreview = (report) => {
+    const handleReportPreview = async (report) => {
+        setFileViewerError(null);
+        setSelectedFileData(null);
+        setViewerReportId(report.id);
+        setFileViewerLoading(true);
+        setShowFileViewer(true);
         try {
-            setFileViewerError(null);
-            const fileData = report.file;
-
-            if (!fileData) {
-                setFileViewerError('No se encontró archivo para este informe');
-                setShowFileViewer(true);
-                return;
-            }
-
-            const viewUrl = fileData.url ? fileData.url.replace('fl_attachment/', '') : null;
-            const ext = fileData.filename?.split('.').pop()?.toLowerCase() || 'pdf';
-
-            const adaptedFileData = {
-                filename: fileData.filename || 'Documento',
-                document_type: ext,
-                viewer_type: ext,
-                download_url: fileData.downloadUrl,
-                direct_url: viewUrl,
-                embed_url: viewUrl,
-                url: viewUrl,
-                preview_url: viewUrl,
-                thumbnail_url: viewUrl,
-                page_previews: []
-            };
-
-            setSelectedFileData(adaptedFileData);
-            setShowFileViewer(true);
+            const file = await fetchReportFile(report.id);
+            setSelectedFileData(toViewerData(file));
         } catch (err) {
             console.error('Error al cargar archivo:', err);
-            setFileViewerError('Error al cargar el archivo');
-            setShowFileViewer(true);
+            setFileViewerError(parseApiError(err, 'Error al cargar el archivo'));
         } finally {
             setFileViewerLoading(false);
         }
     };
 
-    const handleReportDownload = (report) => {
-        const fileData = report.file;
-        if (!fileData || !fileData.downloadUrl) {
-            setError('No se encontró archivo para descargar');
-            return;
+    const handleReportDownload = async (report) => {
+        try {
+            const file = await fetchReportFile(report.id);
+            if (!file?.download_url) {
+                setError('No se encontró archivo para descargar');
+                return;
+            }
+            triggerDownload(file.download_url, file.filename || 'informe');
+        } catch (err) {
+            console.error('Error al descargar archivo:', err);
+            setError(parseApiError(err, 'Error al descargar el archivo'));
         }
-        const link = document.createElement('a');
-        link.href = fileData.downloadUrl;
-        link.download = fileData.filename || 'informe';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
     };
 
     const handleAddDoctors = async () => {
@@ -1353,10 +1334,12 @@ const Patients = () => {
                     setShowFileViewer(false);
                     setSelectedFileData(null);
                     setFileViewerError(null);
+                    setViewerReportId(null);
                 }}
                 fileData={selectedFileData}
                 isLoading={fileViewerLoading}
                 error={fileViewerError}
+                onDownload={viewerReportId ? () => handleReportDownload({ id: viewerReportId }) : undefined}
             />
 
             {/* Modal para Agregar Terapeutas (solo Admin) */}

@@ -8,6 +8,7 @@ import { useMobileDetection } from '../../hooks/useMobileDetection';
 import { FaEdit, FaTrash, FaEye, FaDownload, FaTimes, FaChevronLeft, FaChevronRight, FaExclamationCircle, FaPlus } from 'react-icons/fa';
 import { formatDate } from '../../utils/dateUtils';
 import FileViewer from '../FileViewer/FileViewer';
+import { triggerDownload } from '../../utils/reportFiles';
 import { parseApiError } from '../../utils/apiErrors';
 import { ALLOWED_DOCUMENT_TYPES, DOC_ACCEPT_ATTR, validateFiles } from '../../utils/uploadValidation';
 import '../mobile-fix.css';
@@ -255,19 +256,14 @@ const Announcement = ({ id, title, content, date, authorId, specialties, images,
     };
 
     const handleFileDownload = async (fileIndex) => {
-        await fetchAnnouncementFiles(); // Cargar archivos detallados
-        const detailedFiles = announcementFiles.files || [];
-        if (detailedFiles.length > fileIndex) {
-            const file = detailedFiles[fileIndex];
-            const downloadUrl = file.download_url || file.url;
-            if (downloadUrl) {
-                const link = document.createElement('a');
-                link.href = downloadUrl;
-                link.download = file.filename || 'documento';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
+        try {
+            const response = await api.get(`/api/announcements/${id}/files`);
+            const file = (response.data.files || [])[fileIndex];
+            if (file?.download_url) {
+                triggerDownload(file.download_url, file.filename || 'documento');
             }
+        } catch (error) {
+            console.error('Error al descargar archivo:', error);
         }
     };
 
@@ -596,19 +592,15 @@ export const AnnouncementModal = ({
     };
 
     const handleFileDownload = async (fileIndex) => {
-        await fetchAnnouncementFiles();
-        const detailedFiles = announcementFiles.files || [];
-        if (detailedFiles.length > fileIndex) {
-            const file = detailedFiles[fileIndex];
-            const downloadUrl = file.download_url || file.url;
-            if (downloadUrl) {
-                const link = document.createElement('a');
-                link.href = downloadUrl;
-                link.download = file.filename || 'documento';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
+        if (!announcement?.id) return;
+        try {
+            const response = await api.get(`/api/announcements/${announcement.id}/files`);
+            const file = (response.data.files || [])[fileIndex];
+            if (file?.download_url) {
+                triggerDownload(file.download_url, file.filename || 'documento');
             }
+        } catch (error) {
+            console.error('Error al descargar archivo:', error);
         }
     };
 
