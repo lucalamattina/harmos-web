@@ -200,6 +200,6 @@ describe('Patients – 403 fallback', () => {
         await waitFor(() => expect(api.post).toHaveBeenCalledWith('/api/patients/1/doctors/20'));
         expect(await within(assignDialog).findByText(PERMISSION_MSG)).toBeInTheDocument();
         // The page is not replaced by a generic error.
-        expect(screen.queryByText('Error al agregar doctores al paciente')).not.toBeInTheDocument();
+        expect(screen.queryByText('Error al agregar terapeutas al paciente')).not.toBeInTheDocument();
     });
 });
