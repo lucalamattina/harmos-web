@@ -81,7 +81,7 @@ const FileViewer = ({ show, onHide, fileData, isLoading, error, onDownload }) =>
                 <div className="file-viewer-error">
                     <Alert variant="danger">
                         <Alert.Heading>Error al cargar el archivo</Alert.Heading>
-                        <p>{error}</p>
+                        <p>{typeof error === 'string' ? error : error?.message || 'Error al cargar el archivo'}</p>
                         {fileData?.download_url && (
                             <Button variant="outline-primary" onClick={handleDownload}>
                                 <FaDownload className="me-2" />

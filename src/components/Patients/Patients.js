@@ -407,7 +407,7 @@ const Patients = () => {
             setSelectedFileData(toViewerData(file));
         } catch (err) {
             console.error('Error al cargar archivo:', err);
-            setFileViewerError(parseApiError(err, 'Error al cargar el archivo'));
+            setFileViewerError(parseApiError(err, 'Error al cargar el archivo').message);
         } finally {
             setFileViewerLoading(false);
         }
@@ -423,7 +423,7 @@ const Patients = () => {
             triggerDownload(file.download_url, file.filename || 'informe');
         } catch (err) {
             console.error('Error al descargar archivo:', err);
-            setError(parseApiError(err, 'Error al descargar el archivo'));
+            setError(parseApiError(err, 'Error al descargar el archivo').message);
         }
     };
 
