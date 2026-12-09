@@ -454,7 +454,7 @@ const Patients = () => {
                     setAddDoctorError(PERMISSION_DENIED_MESSAGE);
                     return;
                 }
-                setError('Error al agregar doctores al paciente');
+                setError('Error al agregar terapeutas al paciente');
             }
         }
     };
