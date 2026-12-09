@@ -436,7 +436,7 @@ const Reports = () => {
             setSelectedFileData(toViewerData(file));
         } catch (error) {
             console.error('Error al cargar archivo:', error);
-            setFileViewerError(parseApiError(error, 'Error al cargar el archivo'));
+            setFileViewerError(parseApiError(error, 'Error al cargar el archivo').message);
         } finally {
             setFileViewerLoading(false);
         }
@@ -452,7 +452,7 @@ const Reports = () => {
             triggerDownload(file.download_url, file.filename || 'reporte');
         } catch (error) {
             console.error('Error al descargar archivo:', error);
-            setError(parseApiError(error, 'Error al descargar el archivo'));
+            setError(parseApiError(error, 'Error al descargar el archivo').message);
         }
     };
 
@@ -857,8 +857,10 @@ const Reports = () => {
 
             {/* Indicador informativo */}
             <Alert variant="info" className="mb-3">
-                <strong>Informes del Sistema:</strong> Está viendo todos los informes de todos los doctores. 
-                {isAdmin ? ' Como administrador, puede eliminar cualquier informe.' : ' Solo puede eliminar los informes que usted ha creado.'}
+                <strong>Informes del Sistema:</strong>
+                {isAdmin
+                    ? ' Está viendo todos los informes de todos los terapeutas. Como administrador, puede eliminar cualquier informe.'
+                    : ' Está viendo los informes de sus pacientes. Solo puede eliminar los informes que usted ha creado.'}
             </Alert>
 
             {/* Filtros Colapsibles */}
