@@ -968,7 +968,7 @@ const Reports = () => {
             {/* Tabla de reportes */}
             <Card className="reports-table-container">
                 <Card.Header className="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <span>Informes Médicos</span>
+                    <span>Informes</span>
                     <div className="d-flex align-items-center gap-2 flex-wrap">
                         <Form.Group className="d-flex align-items-center gap-2 mb-0">
                             <Form.Label className="mb-0 small text-muted">Ordenar por</Form.Label>
