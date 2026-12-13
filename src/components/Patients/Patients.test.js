@@ -15,6 +15,11 @@ jest.mock('../../api/api', () => ({
     },
 }));
 
+let mockIsMobile = false;
+jest.mock('../../hooks/useMobileDetection', () => ({
+    useMobileDetection: () => mockIsMobile,
+}));
+
 const PERMISSION_MSG = 'No tenés permiso para realizar esta acción';
 
 const patient = { id: 1, firstName: 'Ana', lastName: 'García', phone: '1234567', status: 'ACTIVE' };
@@ -52,6 +57,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+    mockIsMobile = false;
     console.log.mockRestore();
     console.error.mockRestore();
 });
@@ -272,5 +278,44 @@ describe('Patients – my patients shortcut', () => {
         expect(lastListParams().has('doctorId')).toBe(false);
         expect(screen.queryByRole('button', { name: 'Solo los míos' })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Quitar filtro de mis pacientes' })).not.toBeInTheDocument();
+    });
+});
+
+describe('Patients – mobile layout', () => {
+    beforeEach(() => {
+        mockIsMobile = true;
+    });
+
+    test('shows a card with a callable phone instead of the table', async () => {
+        await renderAs({ isAdmin: false });
+
+        expect(screen.queryByRole('table')).not.toBeInTheDocument();
+        const card = screen.getByRole('button', { name: 'Ver paciente Ana García' });
+        expect(within(card).getByRole('link', { name: '1234567' })).toHaveAttribute('href', 'tel:1234567');
+        expect(within(card).getByText('Activo')).toBeInTheDocument();
+    });
+
+    test('therapist only gets the view button', async () => {
+        await renderAs({ isAdmin: false });
+
+        expect(screen.getByRole('button', { name: /^Ver paciente$/ })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /Más acciones/ })).not.toBeInTheDocument();
+    });
+
+    test('admin finds edit and delete in the more-actions menu', async () => {
+        await renderAs({ isAdmin: true });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Más acciones para Ana García' }));
+        expect(await screen.findByRole('button', { name: /Editar/ })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /Eliminar/ })).toBeInTheDocument();
+    });
+
+    test('tapping the card opens the patient details', async () => {
+        await renderAs({ isAdmin: false });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Ver paciente Ana García' }));
+
+        const dialog = await screen.findByRole('dialog');
+        expect(await within(dialog).findByText('Dra. Pérez')).toBeInTheDocument();
     });
 });

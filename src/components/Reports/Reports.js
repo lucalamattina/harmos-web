@@ -20,11 +20,12 @@ import { AuthContext } from '../../context/AuthContext';
 import { getTokenUserId } from '../../utils/auth';
 import { useMobileDetection } from '../../hooks/useMobileDetection';
 import { usePeriodicSync } from '../../hooks/usePeriodicSync'; // Importar el hook
-import { formatDate } from '../../utils/dateUtils';
+import { formatDate, formatShortDate } from '../../utils/dateUtils';
 import { parseApiError } from '../../utils/apiErrors';
 import Pagination from '../Pagination/Pagination';
 import { ALLOWED_DOCUMENT_TYPES, validateFile as validateFileAgainstAllowlist } from '../../utils/uploadValidation';
 import FileViewer from '../FileViewer/FileViewer';
+import { MobileCard, MobileCardActions, MobileCardList, MoreActionsMenu } from '../MobileCards/MobileCards';
 import { fetchReportFile, toViewerData, triggerDownload } from '../../utils/reportFiles';
 import './Reports.css';
 
@@ -837,6 +838,10 @@ const Reports = () => {
 
 
 
+    const canModify = (report) => isAdmin || (
+        Boolean(report.doctor?.id) && Boolean(user?.id) && Number(report.doctor.id) === Number(user.id)
+    );
+
     if (loading) {
         return (
             <Container className="d-flex justify-content-center align-items-center" style={{ minHeight: '200px' }}>
@@ -970,35 +975,54 @@ const Reports = () => {
 
             {/* Tabla de reportes */}
             <Card className="reports-table-container">
-                <Card.Header className="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <Card.Header className={`d-flex justify-content-between align-items-center gap-2 ${isMobile ? '' : 'flex-wrap'}`}>
                     <span>Informes</span>
-                    <div className="d-flex align-items-center gap-2 flex-wrap">
-                        <Form.Group className="d-flex align-items-center gap-2 mb-0">
-                            <Form.Label className="mb-0 small text-muted">Ordenar por</Form.Label>
-                            <Form.Select
-                                size="sm"
-                                value={sortBy}
-                                onChange={(e) => setSortBy(e.target.value)}
-                                style={{ width: 'auto' }}
-                            >
-                                <option value="date">Fecha</option>
-                                <option value="title">Título</option>
-                                <option value="id">Id</option>
-                            </Form.Select>
-                        </Form.Group>
-                        <Form.Group className="d-flex align-items-center gap-2 mb-0">
-                            <Form.Label className="mb-0 small text-muted">Dirección</Form.Label>
-                            <Form.Select
-                                size="sm"
-                                value={sortDirection}
-                                onChange={(e) => setSortDirection(e.target.value)}
-                                style={{ width: 'auto' }}
-                            >
-                                <option value="desc">Descendente</option>
-                                <option value="asc">Ascendente</option>
-                            </Form.Select>
-                        </Form.Group>
-                    </div>
+                    {isMobile ? (
+                        <Form.Select
+                            size="sm"
+                            className="w-auto"
+                            aria-label="Ordenar informes"
+                            value={`${sortBy}-${sortDirection}`}
+                            onChange={(e) => {
+                                const [by, direction] = e.target.value.split('-');
+                                setSortBy(by);
+                                setSortDirection(direction);
+                            }}
+                        >
+                            <option value="date-desc">Más recientes primero</option>
+                            <option value="date-asc">Más antiguos primero</option>
+                            <option value="title-asc">Título A-Z</option>
+                            <option value="title-desc">Título Z-A</option>
+                        </Form.Select>
+                    ) : (
+                        <div className="d-flex align-items-center gap-2 flex-wrap">
+                            <Form.Group className="d-flex align-items-center gap-2 mb-0">
+                                <Form.Label className="mb-0 small text-muted">Ordenar por</Form.Label>
+                                <Form.Select
+                                    size="sm"
+                                    value={sortBy}
+                                    onChange={(e) => setSortBy(e.target.value)}
+                                    style={{ width: 'auto' }}
+                                >
+                                    <option value="date">Fecha</option>
+                                    <option value="title">Título</option>
+                                    <option value="id">Id</option>
+                                </Form.Select>
+                            </Form.Group>
+                            <Form.Group className="d-flex align-items-center gap-2 mb-0">
+                                <Form.Label className="mb-0 small text-muted">Dirección</Form.Label>
+                                <Form.Select
+                                    size="sm"
+                                    value={sortDirection}
+                                    onChange={(e) => setSortDirection(e.target.value)}
+                                    style={{ width: 'auto' }}
+                                >
+                                    <option value="desc">Descendente</option>
+                                    <option value="asc">Ascendente</option>
+                                </Form.Select>
+                            </Form.Group>
+                        </div>
+                    )}
                 </Card.Header>
                 <Card.Body style={{position: 'relative', minHeight: '200px'}}>
                     {tableLoading && (
@@ -1017,67 +1041,97 @@ const Reports = () => {
                             <Spinner animation="border" variant="primary" />
                         </div>
                     )}
-                    <Table responsive hover className="reports-table">
-                        <thead>
-                            <tr>
-                                <th>Título</th>
-                                <th>Paciente</th>
-                                <th>Especialidad</th>
-                                <th>Terapeuta</th>
-                                <th>Fecha</th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {filteredReports.length > 0 ? (
-                                filteredReports.map(report => (
-                                    <tr key={report.id}>
-                                        <td>
-                                            <strong className="report-title">{report.title}</strong>
-                                        </td>
-                                        <td>{`${report.patient?.firstName} ${report.patient?.lastName}` || 'N/A'}</td>
-                                        <td>
-                                            <Badge bg="info" className="specialty-badge">
-                                                {report.specialty?.name || 'N/A'}
-                                            </Badge>
-                                        </td>
-                                        <td>{report.doctor?.name || 'N/A'}</td>
-                                        <td className="date-text">{formatDate(report.date)}</td>
-                                        <td>
-                                            <div className="report-actions">
-                                                <Button
-                                                    variant="outline-info"
-                                                    size="sm"
-                                                    onClick={() => openViewModal(report.id)}
-                                                    title="Ver detalles"
-                                                >
-                                                    <FaEye />
-                                                </Button>
-                                                <Button
-                                                    variant="outline-secondary"
-                                                    size="sm"
-                                                    onClick={() => handleFilePreview(report)}
-                                                    title="Ver archivo"
-                                                >
-                                                    <FaFile />
-                                                </Button>
-                                                <Button
-                                                    variant="outline-success"
-                                                    size="sm"
-                                                    onClick={() => handleFileDownload(report)}
-                                                    title="Descargar archivo"
-                                                >
-                                                    <FaDownload />
-                                                </Button>
-                                                {(() => {
-                                                    // Verificar si el usuario puede editar este reporte
-                                                    const canEdit = isAdmin || (
-                                                        report.doctor?.id && 
-                                                        user?.id && 
-                                                        Number(report.doctor.id) === Number(user.id)
-                                                    );
-                                                    
-                                                    return canEdit ? (
+                    {isMobile ? (
+                        <MobileCardList emptyText="No se encontraron informes">
+                            {filteredReports.map(report => (
+                                <MobileCard
+                                    key={report.id}
+                                    openLabel={`Ver detalles de ${report.title}`}
+                                    onOpen={() => openViewModal(report.id)}
+                                >
+                                    <p className="mobile-card-title mb-1">{report.title}</p>
+                                    <div className="mobile-card-meta">
+                                        <span>{report.patient ? `${report.patient.firstName} ${report.patient.lastName}` : 'N/A'}</span>
+                                        <span aria-hidden="true">·</span>
+                                        <Badge bg="info" className="specialty-badge">
+                                            {report.specialty?.name || 'N/A'}
+                                        </Badge>
+                                    </div>
+                                    <div className="mobile-card-meta">
+                                        {report.doctor?.name || 'N/A'} · {formatShortDate(report.date)}
+                                    </div>
+                                    <MobileCardActions>
+                                        <Button variant="outline-secondary" onClick={() => handleFilePreview(report)}>
+                                            <FaFile />
+                                            Abrir
+                                        </Button>
+                                        <Button variant="outline-success" onClick={() => handleFileDownload(report)}>
+                                            <FaDownload />
+                                            Descargar
+                                        </Button>
+                                        <MoreActionsMenu
+                                            label={`Más acciones para ${report.title}`}
+                                            onEdit={canModify(report) ? () => openEditModal(report) : null}
+                                            onDelete={canModify(report) ? () => openDeleteModal(report) : null}
+                                        />
+                                    </MobileCardActions>
+                                </MobileCard>
+                            ))}
+                        </MobileCardList>
+                    ) : (
+                        <Table responsive hover className="reports-table">
+                            <thead>
+                                <tr>
+                                    <th>Título</th>
+                                    <th>Paciente</th>
+                                    <th>Especialidad</th>
+                                    <th>Terapeuta</th>
+                                    <th>Fecha</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {filteredReports.length > 0 ? (
+                                    filteredReports.map(report => (
+                                        <tr key={report.id}>
+                                            <td>
+                                                <strong className="report-title">{report.title}</strong>
+                                            </td>
+                                            <td>{`${report.patient?.firstName} ${report.patient?.lastName}` || 'N/A'}</td>
+                                            <td>
+                                                <Badge bg="info" className="specialty-badge">
+                                                    {report.specialty?.name || 'N/A'}
+                                                </Badge>
+                                            </td>
+                                            <td>{report.doctor?.name || 'N/A'}</td>
+                                            <td className="date-text">{formatDate(report.date)}</td>
+                                            <td>
+                                                <div className="report-actions">
+                                                    <Button
+                                                        variant="outline-info"
+                                                        size="sm"
+                                                        onClick={() => openViewModal(report.id)}
+                                                        title="Ver detalles"
+                                                    >
+                                                        <FaEye />
+                                                    </Button>
+                                                    <Button
+                                                        variant="outline-secondary"
+                                                        size="sm"
+                                                        onClick={() => handleFilePreview(report)}
+                                                        title="Ver archivo"
+                                                    >
+                                                        <FaFile />
+                                                    </Button>
+                                                    <Button
+                                                        variant="outline-success"
+                                                        size="sm"
+                                                        onClick={() => handleFileDownload(report)}
+                                                        title="Descargar archivo"
+                                                    >
+                                                        <FaDownload />
+                                                    </Button>
+                                                    {canModify(report) && (
                                                         <Button
                                                             variant="outline-warning"
                                                             size="sm"
@@ -1086,19 +1140,8 @@ const Reports = () => {
                                                         >
                                                             <FaEdit />
                                                         </Button>
-                                                    ) : null;
-                                                })()}
-                                                {(() => {
-                                                    // Verificar si el usuario puede eliminar este reporte
-                                                    const canDelete = isAdmin || (
-                                                        report.doctor?.id && 
-                                                        user?.id && 
-                                                        Number(report.doctor.id) === Number(user.id)
-                                                    );
-                                                    
-
-                                                    
-                                                    return canDelete ? (
+                                                    )}
+                                                    {canModify(report) && (
                                                         <Button
                                                             variant="outline-danger"
                                                             size="sm"
@@ -1107,21 +1150,21 @@ const Reports = () => {
                                                         >
                                                             <FaTrash />
                                                         </Button>
-                                                    ) : null;
-                                                })()}
-                                            </div>
+                                                    )}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))
+                                ) : (
+                                    <tr>
+                                        <td colSpan="6" className="text-center text-muted">
+                                            No se encontraron informes
                                         </td>
                                     </tr>
-                                ))
-                            ) : (
-                                <tr>
-                                    <td colSpan="6" className="text-center text-muted">
-                                        No se encontraron informes
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </Table>
+                                )}
+                            </tbody>
+                        </Table>
+                    )}
                 </Card.Body>
                 
                 {/* Controles de paginación CUSTOM con flechas para móvil */}
