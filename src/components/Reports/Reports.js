@@ -12,10 +12,9 @@ import {
     Alert,
     Card,
     Badge,
-    Pagination,
     Collapse
 } from "react-bootstrap";
-import { FaEye, FaDownload, FaPlus, FaTrash, FaFile, FaFilter, FaExclamationCircle, FaChevronDown, FaChevronUp, FaChevronLeft, FaChevronRight, FaEdit } from 'react-icons/fa';
+import { FaEye, FaDownload, FaPlus, FaTrash, FaFile, FaFilter, FaExclamationCircle, FaChevronDown, FaChevronUp, FaEdit } from 'react-icons/fa';
 import api from '../../api/api';
 import { AuthContext } from '../../context/AuthContext';
 import { getTokenUserId } from '../../utils/auth';
@@ -23,6 +22,7 @@ import { useMobileDetection } from '../../hooks/useMobileDetection';
 import { usePeriodicSync } from '../../hooks/usePeriodicSync'; // Importar el hook
 import { formatDate } from '../../utils/dateUtils';
 import { parseApiError } from '../../utils/apiErrors';
+import Pagination from '../Pagination/Pagination';
 import { ALLOWED_DOCUMENT_TYPES, validateFile as validateFileAgainstAllowlist } from '../../utils/uploadValidation';
 import FileViewer from '../FileViewer/FileViewer';
 import { fetchReportFile, toViewerData, triggerDownload } from '../../utils/reportFiles';
@@ -82,8 +82,6 @@ const Reports = () => {
     const [pageSize] = useState(10);
     const [totalPages, setTotalPages] = useState(0);
     const [totalElements, setTotalElements] = useState(0);
-    const [hasNext, setHasNext] = useState(false);
-    const [hasPrevious, setHasPrevious] = useState(false);
     
     // Estados para formularios
     const [newReport, setNewReport] = useState({
@@ -169,15 +167,11 @@ const Reports = () => {
                 setReports(responseData.reports);
                 setTotalPages(responseData.totalPages || 0);
                 setTotalElements(responseData.totalElements || 0);
-                setHasNext(responseData.hasNext || false);
-                setHasPrevious(responseData.hasPrevious || false);
                 setCurrentPage(responseData.currentPage || 0);
             } else {
                 setReports([]);
                 setTotalPages(0);
                 setTotalElements(0);
-                setHasNext(false);
-                setHasPrevious(false);
             }
         } catch (err) {
             console.error('Error al cargar reportes:', err);
@@ -185,8 +179,6 @@ const Reports = () => {
             setReports([]);
             setTotalPages(0);
             setTotalElements(0);
-            setHasNext(false);
-            setHasPrevious(false);
         } finally {
             setLoading(false);
             setTableLoading(false);
@@ -831,17 +823,7 @@ const Reports = () => {
         setCurrentPage(page);
     }, []);
 
-    const handlePreviousPage = useCallback(() => {
-        if (hasPrevious) {
-            setCurrentPage(currentPage - 1);
-        }
-    }, [hasPrevious, currentPage]);
 
-    const handleNextPage = useCallback(() => {
-        if (hasNext) {
-            setCurrentPage(currentPage + 1);
-        }
-    }, [hasNext, currentPage]);
 
     if (loading) {
         return (
@@ -997,9 +979,6 @@ const Reports = () => {
                                 <option value="asc">Ascendente</option>
                             </Form.Select>
                         </Form.Group>
-                        <Badge bg="secondary">
-                            Página {currentPage + 1} de {totalPages || 1}
-                        </Badge>
                     </div>
                 </Card.Header>
                 <Card.Body style={{position: 'relative', minHeight: '200px'}}>
@@ -1129,41 +1108,14 @@ const Reports = () => {
                 {/* Controles de paginación CUSTOM con flechas para móvil */}
                 {totalPages > 1 && (
                     <Card.Footer>
-                        <div className="d-flex justify-content-between align-items-center">
+                        <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
                             <div className="d-flex align-items-center">
                                 <span className="text-muted me-3">
                                     Mostrando {reports.length} de {totalElements} informes
                                 </span>
                             </div>
                             
-                            <div className={`d-flex align-items-center gap-2 ${isMobile ? 'mobile-pagination' : ''}`}>
-                                {/* Botón Anterior */}
-                                <Button
-                                    variant="outline-primary"
-                                    size={isMobile ? "sm" : "md"}
-                                    disabled={!hasPrevious}
-                                    onClick={handlePreviousPage}
-                                    style={{ minWidth: isMobile ? '40px' : 'auto' }}
-                                >
-                                    {isMobile ? <FaChevronLeft /> : 'Anterior'}
-                                </Button>
-
-                                {/* Indicador de página */}
-                                <span className="text-muted px-2" style={{ fontSize: isMobile ? '0.8rem' : '1rem' }}>
-                                    {currentPage + 1} de {totalPages}
-                                </span>
-
-                                {/* Botón Siguiente */}
-                                <Button
-                                    variant="outline-primary"
-                                    size={isMobile ? "sm" : "md"}
-                                    disabled={!hasNext}
-                                    onClick={handleNextPage}
-                                    style={{ minWidth: isMobile ? '40px' : 'auto' }}
-                                >
-                                    {isMobile ? <FaChevronRight /> : 'Siguiente'}
-                                </Button>
-                            </div>
+                            <Pagination page={currentPage} totalPages={totalPages} onChange={handlePageChange} className="my-0" />
                         </div>
                     </Card.Footer>
                 )}

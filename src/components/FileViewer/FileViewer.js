@@ -206,9 +206,9 @@ const FileViewer = ({ show, onHide, fileData, isLoading, error, onDownload }) =>
                         size="sm"
                         onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                         disabled={currentPage === 1}
+                        aria-label="Página anterior"
                     >
-                        <FaChevronLeft className="me-1" />
-                        Anterior
+                        <FaChevronLeft aria-hidden="true" />
                     </Button>
                     
                     <span className="page-info">
@@ -220,9 +220,9 @@ const FileViewer = ({ show, onHide, fileData, isLoading, error, onDownload }) =>
                         size="sm"
                         onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
                         disabled={currentPage === totalPages}
+                        aria-label="Página siguiente"
                     >
-                        Siguiente
-                        <FaChevronRight className="ms-1" />
+                        <FaChevronRight aria-hidden="true" />
                     </Button>
                 </div>
                 
