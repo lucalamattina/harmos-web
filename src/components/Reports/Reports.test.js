@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import Reports from './Reports';
 import { AuthContext } from '../../context/AuthContext';
 import api from '../../api/api';
@@ -55,4 +55,53 @@ test('ADMINISTRATOR: patient pickers load all patients (no doctorId)', async () 
     const params = await patientListParams();
     expect(params.has('doctorId')).toBe(false);
     expect(params.get('size')).toBe('1000');
+});
+
+describe('new report specialty', () => {
+    const specialties = [{ id: 1, name: 'Psicología' }, { id: 2, name: 'Fonoaudiología' }];
+
+    const renderWithUser = (isAdmin, currentUser) => {
+        api.get.mockImplementation((url) => {
+            if (url.startsWith('/api/reports/all')) return Promise.resolve({ data: { reports: [], totalPages: 0 } });
+            if (url.startsWith('/api/patients')) return Promise.resolve({ data: { content: [] } });
+            if (url === '/api/specialties') return Promise.resolve({ data: specialties });
+            return Promise.resolve({ data: [] });
+        });
+        return render(
+            <AuthContext.Provider value={{ isAdmin, currentUser }}>
+                <Reports />
+            </AuthContext.Provider>
+        );
+    };
+
+    const newReportButton = () => screen.findByRole('button', { name: /Nuevo Informe/ });
+
+    test('therapist sees their own specialty fixed instead of a picker', async () => {
+        renderWithUser(false, { id: 42, specialty: 'Fonoaudiología' });
+        const button = await newReportButton();
+        await waitFor(() => expect(button).toBeEnabled());
+        fireEvent.click(button);
+
+        const dialog = await screen.findByRole('dialog');
+        expect(within(dialog).getByDisplayValue('Fonoaudiología')).toHaveAttribute('readonly');
+        expect(within(dialog).queryByText('Seleccionar especialidad')).not.toBeInTheDocument();
+    });
+
+    test('therapist without specialty cannot open the form and is told why', async () => {
+        renderWithUser(false, { id: 42, specialty: null });
+        expect(await newReportButton()).toBeDisabled();
+        expect(screen.getByText(/Pedile a la administración que te asigne una/)).toBeInTheDocument();
+    });
+
+    test('admin picks the specialty from every option', async () => {
+        renderWithUser(true, { id: 1, specialty: null });
+        const button = await newReportButton();
+        expect(button).toBeEnabled();
+        expect(screen.queryByText(/Pedile a la administración/)).not.toBeInTheDocument();
+        fireEvent.click(button);
+
+        const dialog = await screen.findByRole('dialog');
+        expect(within(dialog).getByText('Seleccionar especialidad')).toBeInTheDocument();
+        expect(within(dialog).getByRole('option', { name: 'Psicología' })).toBeInTheDocument();
+    });
 });
