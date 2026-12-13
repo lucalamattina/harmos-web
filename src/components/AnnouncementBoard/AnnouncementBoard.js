@@ -4,7 +4,6 @@ import { Button, Form, Modal, Container, Card, InputGroup, Spinner, Alert } from
 import api from '../../api/api';
 import { getTokenUserId } from '../../utils/auth';
 import { AuthContext } from '../../context/AuthContext';
-import { useMobileDetection } from '../../hooks/useMobileDetection';
 import { FaEdit, FaTrash, FaEye, FaDownload, FaTimes, FaChevronLeft, FaChevronRight, FaExclamationCircle, FaPlus } from 'react-icons/fa';
 import { formatDate } from '../../utils/dateUtils';
 import FileViewer from '../FileViewer/FileViewer';
@@ -12,6 +11,7 @@ import { triggerDownload } from '../../utils/reportFiles';
 import { parseApiError } from '../../utils/apiErrors';
 import { ALLOWED_DOCUMENT_TYPES, DOC_ACCEPT_ATTR, validateFiles } from '../../utils/uploadValidation';
 import '../mobile-fix.css';
+import Pagination from '../Pagination/Pagination';
 
 // Componente para popup de imagen
 const ImageModal = ({ show, onHide, image, imageIndex, totalImages, onPrevious, onNext }) => {
@@ -839,7 +839,6 @@ export const AnnouncementModal = ({
 
 const AnnouncementBoard = () => {
     const { isAdmin, currentUser } = useContext(AuthContext);
-    const isMobile = useMobileDetection();
     const [announcements, setAnnouncements] = useState([]);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -1323,89 +1322,7 @@ const AnnouncementBoard = () => {
                 />
             ))}
 
-            {/* Controles de paginación */}
-            {totalPages > 1 && (
-                <div className={`d-flex justify-content-center align-items-center my-4 gap-2 ${isMobile ? 'mobile-pagination' : ''}`}>
-                    <Button 
-                        variant="outline-secondary" 
-                        onClick={() => goToPage(currentPage - 1)} 
-                        disabled={currentPage === 1}
-                    >
-                        {isMobile ? <FaChevronLeft /> : 'Anterior'}
-                    </Button>
-                    
-                    {/* Primera página */}
-                    <Button
-                        variant={currentPage === 1 ? 'primary' : 'outline-primary'}
-                        onClick={() => goToPage(1)}
-                    >
-                        1
-                    </Button>
-
-                    {/* Puntos suspensivos iniciales si hay más de 3 páginas y estamos lejos del inicio */}
-                    {currentPage > 3 && totalPages > 4 && (
-                        <span className="mx-2">...</span>
-                    )}
-
-                    {/* Páginas alrededor de la actual */}
-                    {Array.from({ length: totalPages }, (_, i) => {
-                        const page = i + 1;
-                        // Excluir primera y última página (ya se muestran por separado)
-                        if (page === 1 || page === totalPages) return null;
-                        
-                        // Mostrar páginas cerca de la actual
-                        if (totalPages <= 4) {
-                            // Si hay 4 o menos páginas, mostrar todas
-                            return (
-                                <Button
-                                    key={page}
-                                    variant={currentPage === page ? 'primary' : 'outline-primary'}
-                                    onClick={() => goToPage(page)}
-                                >
-                                    {page}
-                                </Button>
-                            );
-                        } else {
-                            // Solo mostrar páginas adyacentes a la actual
-                            if (Math.abs(currentPage - page) <= 1) {
-                                return (
-                                    <Button
-                                        key={page}
-                                        variant={currentPage === page ? 'primary' : 'outline-primary'}
-                                        onClick={() => goToPage(page)}
-                                    >
-                                        {page}
-                                    </Button>
-                                );
-                            }
-                        }
-                        return null;
-                    })}
-
-                    {/* Puntos suspensivos finales si hay más de 3 páginas y estamos lejos del final */}
-                    {currentPage < totalPages - 2 && totalPages > 4 && (
-                        <span className="mx-2">...</span>
-                    )}
-
-                    {/* Última página (solo si hay más de 1 página) */}
-                    {totalPages > 1 && (
-                        <Button
-                            variant={currentPage === totalPages ? 'primary' : 'outline-primary'}
-                            onClick={() => goToPage(totalPages)}
-                        >
-                            {totalPages}
-                        </Button>
-                    )}
-
-                    <Button 
-                        variant="outline-secondary" 
-                        onClick={() => goToPage(currentPage + 1)} 
-                        disabled={currentPage === totalPages}
-                    >
-                        {isMobile ? <FaChevronRight /> : 'Siguiente'}
-                    </Button>
-                </div>
-            )}
+            <Pagination page={currentPage - 1} totalPages={totalPages} onChange={(page) => goToPage(page + 1)} />
 
             <Modal show={showNew} onHide={handleCloseNew} size="lg">
                 <Modal.Header closeButton>

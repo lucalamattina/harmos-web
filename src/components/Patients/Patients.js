@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useContext } from 'react';
 import { Button, Form, Modal, Container, Table, InputGroup, Row, Col, Spinner, Card, Badge, Alert, Collapse, OverlayTrigger, Tooltip } from "react-bootstrap";
-import { FaExclamationCircle, FaPlus, FaChevronDown, FaChevronUp, FaChevronLeft, FaChevronRight, FaTrash, FaEye, FaDownload, FaFileAlt, FaFilter, FaEdit, FaTimes } from 'react-icons/fa';
+import { FaExclamationCircle, FaPlus, FaChevronDown, FaChevronUp, FaTrash, FaEye, FaDownload, FaFileAlt, FaFilter, FaEdit, FaTimes } from 'react-icons/fa';
 import api from '../../api/api';
 import { parseApiError, isForbiddenError, PERMISSION_DENIED_MESSAGE } from '../../utils/apiErrors';
 import { AuthContext } from '../../context/AuthContext';
@@ -12,6 +12,7 @@ import { fetchReportFile, toViewerData, triggerDownload } from '../../utils/repo
 import './Patients.css';
 import '../Reports/Reports.css';
 import '../mobile-fix.css';
+import Pagination from '../Pagination/Pagination';
 
 const Patients = () => {
     const { isAdmin, currentUser } = useContext(AuthContext);
@@ -1101,71 +1102,7 @@ const Patients = () => {
                 </Card.Body>
             </Card>
 
-            {/* Controles de paginación */}
-            {totalPages > 1 && (
-                <div className={`d-flex justify-content-center align-items-center my-4 gap-2 ${isMobile ? 'mobile-pagination' : ''}`}>
-                    <Button 
-                        variant="outline-secondary" 
-                        onClick={() => setCurrentPage(prev => Math.max(0, prev - 1))}
-                        disabled={currentPage === 0}
-                    >
-                        {isMobile ? <FaChevronLeft /> : 'Anterior'}
-                    </Button>
-                    
-                    {/* Primera página */}
-                    <Button
-                        variant={currentPage === 0 ? 'primary' : 'outline-primary'}
-                        onClick={() => setCurrentPage(0)}
-                    >
-                        1
-                    </Button>
-
-                    {/* Puntos suspensivos iniciales si es necesario */}
-                    {currentPage > 2 && (
-                        <span className="mx-2">...</span>
-                    )}
-
-                    {/* Páginas alrededor de la actual */}
-                    {Array.from({ length: totalPages }, (_, i) => {
-                        if (i === 0 || i === totalPages - 1) return null; // Excluir primera y última página
-                        if (Math.abs(currentPage - i) <= 1) { // Mostrar solo páginas adyacentes
-                            return (
-                                <Button
-                                    key={i}
-                                    variant={currentPage === i ? 'primary' : 'outline-primary'}
-                                    onClick={() => setCurrentPage(i)}
-                                >
-                                    {i + 1}
-                                </Button>
-                            );
-                        }
-                        return null;
-                    })}
-
-                    {/* Puntos suspensivos finales si es necesario */}
-                    {currentPage < totalPages - 3 && (
-                        <span className="mx-2">...</span>
-                    )}
-
-                    {/* Última página */}
-                    {totalPages > 1 && (
-                        <Button
-                            variant={currentPage === totalPages - 1 ? 'primary' : 'outline-primary'}
-                            onClick={() => setCurrentPage(totalPages - 1)}
-                        >
-                            {totalPages}
-                        </Button>
-                    )}
-
-                    <Button 
-                        variant="outline-secondary" 
-                        onClick={() => setCurrentPage(prev => Math.min(totalPages - 1, prev + 1))}
-                        disabled={currentPage === totalPages - 1}
-                    >
-                        {isMobile ? <FaChevronRight /> : 'Siguiente'}
-                    </Button>
-                </div>
-            )}
+            <Pagination page={currentPage} totalPages={totalPages} onChange={setCurrentPage} />
 
 
 

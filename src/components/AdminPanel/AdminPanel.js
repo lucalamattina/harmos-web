@@ -4,6 +4,7 @@ import { FaTrash, FaEdit, FaPlus, FaUserPlus, FaExclamationCircle } from 'react-
 import { AuthContext } from '../../context/AuthContext';
 import api from '../../api/api';
 import './AdminPanel.css';
+import Pagination from '../Pagination/Pagination';
 
 const AdminPanel = () => {
     const { isAdmin } = useContext(AuthContext);
@@ -342,7 +343,7 @@ const AdminPanel = () => {
 
 
     const handlePageChange = (page) => {
-        fetchUsers(page - 1); // La API usa 0-based indexing
+        fetchUsers(page);
     };
 
     // Funciones de validación para usuarios
@@ -784,63 +785,7 @@ const AdminPanel = () => {
                         ))}
                     </div>
 
-                    {/* Paginación custom igual a pacientes */}
-                    <div className="d-flex justify-content-center align-items-center my-4 gap-2">
-                        <Button 
-                            variant="outline-secondary" 
-                            onClick={() => handlePageChange(pagination.currentPage)}
-                            disabled={pagination.currentPage === 0}
-                        >
-                            Anterior
-                        </Button>
-                        {/* Primera página */}
-                        <Button
-                            variant={pagination.currentPage === 0 ? 'primary' : 'outline-primary'}
-                            onClick={() => handlePageChange(1)}
-                        >
-                            1
-                        </Button>
-                        {/* Puntos suspensivos iniciales si es necesario */}
-                        {pagination.currentPage > 2 && (
-                            <span className="mx-2">...</span>
-                        )}
-                        {/* Páginas alrededor de la actual */}
-                        {Array.from({ length: pagination.totalPages }, (_, i) => {
-                            if (i === 0 || i === pagination.totalPages - 1) return null;
-                            if (Math.abs(pagination.currentPage - i) <= 1) {
-                                return (
-                                    <Button
-                                        key={i}
-                                        variant={pagination.currentPage === i ? 'primary' : 'outline-primary'}
-                                        onClick={() => handlePageChange(i + 1)}
-                                    >
-                                        {i + 1}
-                                    </Button>
-                                );
-                            }
-                            return null;
-                        })}
-                        {/* Puntos suspensivos finales si es necesario */}
-                        {pagination.currentPage < pagination.totalPages - 3 && (
-                            <span className="mx-2">...</span>
-                        )}
-                        {/* Última página */}
-                        {pagination.totalPages > 1 && (
-                            <Button
-                                variant={pagination.currentPage === pagination.totalPages - 1 ? 'primary' : 'outline-primary'}
-                                onClick={() => handlePageChange(pagination.totalPages)}
-                            >
-                                {pagination.totalPages}
-                            </Button>
-                        )}
-                        <Button 
-                            variant="outline-secondary" 
-                            onClick={() => handlePageChange(pagination.currentPage + 2)}
-                            disabled={pagination.currentPage === pagination.totalPages - 1}
-                        >
-                            Siguiente
-                        </Button>
-                    </div>
+                    <Pagination page={pagination.currentPage} totalPages={pagination.totalPages} onChange={handlePageChange} />
                 </Card.Body>
             </Card>
         </Tab>
