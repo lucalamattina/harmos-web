@@ -42,7 +42,8 @@ const Patients = () => {
     const [selectedStatus, setSelectedStatus] = useState('');
     const [selectedSpecialty, setSelectedSpecialty] = useState('');
     const [doctorFilterTerm, setDoctorFilterTerm] = useState(''); // Campo de texto para filtrar por nombre de doctor
-    const [onlyMine, setOnlyMine] = useState(true);
+    // La admin no tiene pacientes ni turnos propios: entra viendo todos.
+    const [onlyMine, setOnlyMine] = useState(!isAdmin);
     const [statuses, setStatuses] = useState([]);
     const [newPatient, setNewPatient] = useState({
         firstName: "",

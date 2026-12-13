@@ -302,7 +302,8 @@ function Scheduler() {
     const [patientFilterTerm, setPatientFilterTerm] = useState('');
     const [selectedDoctorFilter, setSelectedDoctorFilter] = useState(null);
     const [selectedPatientFilter, setSelectedPatientFilter] = useState(null);
-    const [onlyMine, setOnlyMine] = useState(true);
+    // La admin no tiene pacientes ni turnos propios: entra viendo todos.
+    const [onlyMine, setOnlyMine] = useState(!isAdmin);
     const showMineChip = onlyMine && currentUser?.id != null;
     const doctorIdFilter = showMineChip ? currentUser.id : selectedDoctorFilter?.id;
     const [storedCardLabel, setStoredCardLabel] = useState(() => {

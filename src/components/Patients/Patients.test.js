@@ -208,12 +208,22 @@ describe('Patients – my patients shortcut', () => {
     const patientListCalls = () => api.get.mock.calls.map(([url]) => url).filter((url) => url.startsWith('/api/patients?'));
     const lastListParams = () => new URLSearchParams(patientListCalls().at(-1).split('?')[1]);
 
-    test.each([false, true])('starts filtered by the current user (isAdmin=%s)', async (isAdmin) => {
-        await renderAs({ isAdmin });
+    test('a therapist starts filtered by their own patients', async () => {
+        await renderAs({ isAdmin: false });
 
         expect(lastListParams().get('doctorId')).toBe('99');
         expect(screen.getByText('Sofía Bianchi (vos)')).toBeInTheDocument();
         expect(screen.queryByPlaceholderText('Filtrar por nombre de terapeuta...')).not.toBeInTheDocument();
+    });
+
+    test('an admin starts with every patient and can turn on "Solo los míos"', async () => {
+        await renderAs({ isAdmin: true });
+
+        expect(lastListParams().has('doctorId')).toBe(false);
+        expect(screen.queryByText('Sofía Bianchi (vos)')).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Solo los míos' }));
+        await waitFor(() => expect(lastListParams().get('doctorId')).toBe('99'));
     });
 
     test('removing the chip lists everyone and "Solo los míos" brings it back', async () => {
@@ -239,7 +249,7 @@ describe('Patients – my patients shortcut', () => {
     });
 
     test('"Limpiar Filtros" also removes the shortcut', async () => {
-        await renderAs({ isAdmin: true });
+        await renderAs({ isAdmin: false });
 
         fireEvent.click(screen.getByRole('button', { name: 'Limpiar Filtros' }));
 
