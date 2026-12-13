@@ -329,9 +329,12 @@ html {
 }
 
 /* ------------------------------------------------------------------
- * Estilos globales de formularios, botones, alertas y badges.
- * Antes estaban sueltos en Profile.css y ErrorPages.css y, sin querer,
- * aplicaban a toda la app. Se mueven acá para que sea explícito.
+ * Reglas sobre clases de Bootstrap que estaban sueltas en Profile.css y
+ * ErrorPages.css. Se mueven tal cual para que lo global quede en un lugar.
+ * Hoy Bootstrap carga después y les gana a la mayoría: sólo tienen efecto
+ * .form-label, el transform de .btn-primary:hover, la sombra y los
+ * degradés de .alert, .alert ul/li y los .text-* (por el !important).
+ * Al cargar Bootstrap primero (paso 5 de C02) hay que decidir cuáles quedan.
  * ------------------------------------------------------------------ */
 
 .form-label {

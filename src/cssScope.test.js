@@ -7,31 +7,38 @@ import postcss from 'postcss';
 // una regla sobre una clase de Bootstrap tiene que ir detrás de una clase propia
 // (por ejemplo `.profile-container .btn-primary`). Lo global va en index.css.
 const BOOTSTRAP_CLASS = new RegExp('^\\.(' + [
-    'btn(-[a-z-]+)?', 'form-(control|label|select|check[a-z-]*|group|text|range|floating)', 'input-group[a-z-]*',
+    'btn', 'btn-(primary|secondary|success|danger|warning|info|light|dark|link|outline-[a-z]+|sm|lg|close|check|toolbar|group[a-z-]*)',
+    'form-(control|label|select|check[a-z-]*|text|range|floating|switch)', 'input-group[a-z-]*', 'is-(in)?valid', '(in)?valid-feedback',
     'modal(-(dialog|content|header|body|footer|title|lg|sm|xl|backdrop|dialog-(centered|scrollable)))?',
     'card(-(header|body|footer|title|subtitle|text|img[a-z-]*))?', 'table(-[a-z-]+)?', 'alert(-[a-z-]+)?', 'badge',
-    'row', 'col(-[a-z0-9-]+)?', 'd-[a-z-]+', 'text-[a-z-]+', 'bg-[a-z-]+', 'dropdown(-[a-z-]+)?',
-    'nav', 'nav-(link|item|tabs|pills|fill)', 'navbar(-(brand|nav|toggler|collapse|expand[a-z-]*|light|dark|text))?', 'list-group[a-z-]*', 'progress(-bar)?',
-    'spinner-[a-z-]+', 'container(-fluid)?', 'fa-[a-z-]+',
+    'row', 'col(-[a-z0-9-]+)?', 'd-[a-z-]+', 'text-[a-z-]+', 'bg-[a-z-]+', 'fw-[a-z]+', 'fs-[0-9]',
+    '[mp][tbsexy]?-[0-5n]', '[mp][tbsexy]?-auto', 'shadow(-[a-z]+)?', 'rounded(-[a-z0-9-]+)?', 'border(-[a-z0-9-]+)?',
+    'small', 'lead', 'list-unstyled', 'collapse', 'show', 'active', 'disabled',
+    'dropdown(-[a-z-]+)?', 'nav', 'nav-(link|item|tabs|pills|fill)', 'navbar(-(brand|nav|toggler|collapse|expand[a-z-]*|light|dark|text))?',
+    'list-group[a-z-]*', 'pagination(-[a-z]+)?', 'page-(item|link)', 'progress(-bar)?', 'spinner-[a-z-]+', 'container(-fluid)?',
+    // Font Awesome no es Bootstrap, pero también es global.
+    'fa-[a-z-]+',
 ].join('|') + ')$');
 
 // Suelta = el primer tramo del selector sólo tiene clases de Bootstrap.
-// `.card-header.profile-header`, `.dropdown-toggle#id` o `.profile-container .btn` no cuentan.
+// `button.btn` o `.btn:not(.x)` cuentan; `.card-header.profile-header`,
+// `.dropdown-toggle#id` o `.profile-container .btn` no.
 const isLoose = (selector) => {
-    const first = selector.trim().split(/\s*[\s>+~]\s*/)[0];
+    // Se ignora lo que va entre paréntesis (:not(...), :has(...)).
+    const first = selector.trim().split(/\s*[\s>+~]\s*/)[0].replace(/\([^)]*\)/g, '');
     const classes = first.match(/\.[\w-]+/g);
-    return !!classes && first.startsWith('.') && !first.includes('#') && classes.every((c) => BOOTSTRAP_CLASS.test(c));
+    return !!classes && !first.includes('#') && classes.every((c) => BOOTSTRAP_CLASS.test(c));
 };
 
 // Deuda conocida: reglas sueltas que ya existían. El número sólo puede bajar.
 // Cuando arregles un archivo, bajá su número (o borralo) para que no vuelva a subir.
 const KNOWN = {
     'components/AdminPanel/AdminPanel.css': 16,
-    'components/AnnouncementBoard/AnnouncementBoard.css': 37,
+    'components/AnnouncementBoard/AnnouncementBoard.css': 35,
     'components/Patients/Patients.css': 1,
     'components/Reports/Reports.css': 10,
     'components/TopNavbar/TopNavbar.css': 2,
-    'containers/LogInCenter/LogInCenter.css': 2,
+    'containers/LogInCenter/LogInCenter.css': 1,
 };
 
 const cssFiles = (dir) =>

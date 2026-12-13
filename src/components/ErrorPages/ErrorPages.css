@@ -125,15 +125,6 @@
     animation: fadeIn 0.6s ease-out;
 }
 
-/* Countdown and progress bar styles */
-.error-page-container .progress {
-    background-color: rgba(255, 255, 255, 0.3);
-}
-
-.error-page-container .progress-bar {
-    transition: width 1s ease;
-}
-
 /* Spinning animation for retry button */
 .error-page-container .fa-spin {
     animation: fa-spin 1s infinite linear;
