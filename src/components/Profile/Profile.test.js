@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import Profile from './Profile';
 import api from '../../api/api';
+import { AuthContext } from '../../context/AuthContext';
 
 jest.mock('../../api/api', () => ({
     __esModule: true,
@@ -25,8 +26,15 @@ beforeEach(() => {
 
 afterEach(() => localStorage.clear());
 
+const renderProfile = (isAdmin = false) =>
+    render(
+        <AuthContext.Provider value={{ isAdmin }}>
+            <Profile />
+        </AuthContext.Provider>
+    );
+
 test('"Mis Pacientes" requests only the current user\'s patients by doctorId', async () => {
-    render(<Profile />);
+    renderProfile();
 
     expect(await screen.findByText('Ana García')).toBeInTheDocument();
 
@@ -35,4 +43,22 @@ test('"Mis Pacientes" requests only the current user\'s patients by doctorId', a
     const params = new URLSearchParams(patientCalls[0].split('?')[1]);
     expect(params.get('doctorId')).toBe('42');
     expect(params.has('doctor')).toBe(false);
+});
+
+test('shows profile data as text, without the nonexistent institution field', async () => {
+    renderProfile();
+
+    expect(await screen.findByText('Dra. Pérez')).toBeInTheDocument();
+    expect(screen.queryByText(/Institución/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.getByText('Sin especialidad asignada')).toBeInTheDocument();
+});
+
+test('admin profile hides "Mis Pacientes" and the specialty, and does not fetch patients', async () => {
+    renderProfile(true);
+
+    expect(await screen.findByText('Dra. Pérez')).toBeInTheDocument();
+    expect(screen.queryByText('Mis Pacientes')).not.toBeInTheDocument();
+    expect(screen.queryByText('Especialidad')).not.toBeInTheDocument();
+    expect(api.get.mock.calls.some(([url]) => url.startsWith('/api/patients'))).toBe(false);
 });
