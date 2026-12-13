@@ -7,6 +7,7 @@ import { AuthContext } from '../../context/AuthContext';
 import { useMobileDetection } from '../../hooks/useMobileDetection';
 import { formatDate } from '../../utils/dateUtils';
 import FileViewer from '../FileViewer/FileViewer';
+import { MineChip, MineChipField, MineLink } from '../MineFilter/MineFilter';
 import { fetchReportFile, toViewerData, triggerDownload } from '../../utils/reportFiles';
 import './Patients.css';
 import '../Reports/Reports.css';
@@ -207,14 +208,11 @@ const Patients = () => {
     const activeFilterCount = [showMineChip || doctorFilterTerm, searchTerm, selectedSpecialty, selectedStatus]
         .filter(Boolean).length;
 
-    const mineChip = (
-        <span className="mine-chip">
-            {isMobile ? 'Mis pacientes' : `${currentUser?.name || 'Mis pacientes'} (vos)`}
-            <button type="button" aria-label="Quitar filtro de mis pacientes" onClick={() => changeOnlyMine(false)}>
-                <FaTimes />
-            </button>
-        </span>
-    );
+    const mineChipProps = {
+        label: isMobile ? 'Mis pacientes' : `${currentUser?.name || 'Mis pacientes'} (vos)`,
+        removeLabel: 'Quitar filtro de mis pacientes',
+        onRemove: () => changeOnlyMine(false),
+    };
 
     const fetchDoctors = useCallback(async () => {
         try {
@@ -913,7 +911,7 @@ const Patients = () => {
                         </div>
                     </div>
                     {showMineChip && !filtersExpanded && (
-                        <div className="mb-1">{mineChip}</div>
+                        <div className="mb-1"><MineChip {...mineChipProps} /></div>
                     )}
                     <Collapse in={filtersExpanded}>
                         <div>
@@ -939,9 +937,7 @@ const Patients = () => {
                                 <div className="d-flex justify-content-between align-items-baseline">
                                     <Form.Label>Terapeuta</Form.Label>
                                     {!showMineChip && currentUser?.id != null && (
-                                        <button type="button" className="mine-link" onClick={() => changeOnlyMine(true)}>
-                                            Solo los míos
-                                        </button>
+                                        <MineLink onClick={() => changeOnlyMine(true)} />
                                     )}
                                 </div>
                                 <InputGroup>
@@ -949,7 +945,7 @@ const Patients = () => {
                                         <i className="bi bi-person"></i>
                                     </InputGroup.Text>
                                     {showMineChip ? (
-                                        <div className="form-control mine-chip-box">{mineChip}</div>
+                                        <MineChipField {...mineChipProps} />
                                     ) : (
                                         <Form.Control
                                             type="text"
