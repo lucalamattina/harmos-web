@@ -34,9 +34,9 @@ const mockGet = (url) => {
     return Promise.resolve({ data: {} });
 };
 
-const renderAs = async ({ isAdmin }) => {
+const renderAs = async ({ isAdmin, currentUser = { id: 99, name: 'Sofía Bianchi' } }) => {
     render(
-        <AuthContext.Provider value={{ isAdmin, isAuthenticated: true, currentUser: { id: 99 } }}>
+        <AuthContext.Provider value={{ isAdmin, isAuthenticated: true, currentUser }}>
             <Patients />
         </AuthContext.Provider>
     );
@@ -201,5 +201,66 @@ describe('Patients – 403 fallback', () => {
         expect(await within(assignDialog).findByText(PERMISSION_MSG)).toBeInTheDocument();
         // The page is not replaced by a generic error.
         expect(screen.queryByText('Error al agregar terapeutas al paciente')).not.toBeInTheDocument();
+    });
+});
+
+describe('Patients – my patients shortcut', () => {
+    const patientListCalls = () => api.get.mock.calls.map(([url]) => url).filter((url) => url.startsWith('/api/patients?'));
+    const lastListParams = () => new URLSearchParams(patientListCalls().at(-1).split('?')[1]);
+
+    test.each([false, true])('starts filtered by the current user (isAdmin=%s)', async (isAdmin) => {
+        await renderAs({ isAdmin });
+
+        expect(lastListParams().get('doctorId')).toBe('99');
+        expect(screen.getByText('Sofía Bianchi (vos)')).toBeInTheDocument();
+        expect(screen.queryByPlaceholderText('Filtrar por nombre de terapeuta...')).not.toBeInTheDocument();
+    });
+
+    test('removing the chip lists everyone and "Solo los míos" brings it back', async () => {
+        await renderAs({ isAdmin: false });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Quitar filtro de mis pacientes' }));
+        await waitFor(() => expect(lastListParams().has('doctorId')).toBe(false));
+        expect(screen.getByPlaceholderText('Filtrar por nombre de terapeuta...')).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Solo los míos' }));
+        await waitFor(() => expect(lastListParams().get('doctorId')).toBe('99'));
+        expect(screen.getByText('Sofía Bianchi (vos)')).toBeInTheDocument();
+    });
+
+    test('typing a therapist name after removing the chip filters by name, not by id', async () => {
+        await renderAs({ isAdmin: false });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Quitar filtro de mis pacientes' }));
+        fireEvent.change(screen.getByPlaceholderText('Filtrar por nombre de terapeuta...'), { target: { value: 'López' } });
+
+        await waitFor(() => expect(lastListParams().get('doctor')).toBe('López'));
+        expect(lastListParams().has('doctorId')).toBe(false);
+    });
+
+    test('"Limpiar Filtros" also removes the shortcut', async () => {
+        await renderAs({ isAdmin: true });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Limpiar Filtros' }));
+
+        await waitFor(() => expect(lastListParams().has('doctorId')).toBe(false));
+        expect(screen.getByRole('button', { name: 'Solo los míos' })).toBeInTheDocument();
+    });
+
+    test('changing a filter goes back to the first page', async () => {
+        await renderAs({ isAdmin: false });
+
+        fireEvent.change(screen.getByDisplayValue('Todos los estados'), { target: { value: 'ACTIVE' } });
+
+        await waitFor(() => expect(lastListParams().get('status')).toBe('ACTIVE'));
+        expect(lastListParams().get('page')).toBe('0');
+    });
+
+    test('without a loaded user there is no shortcut and no doctorId', async () => {
+        await renderAs({ isAdmin: false, currentUser: null });
+
+        expect(lastListParams().has('doctorId')).toBe(false);
+        expect(screen.queryByRole('button', { name: 'Solo los míos' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Quitar filtro de mis pacientes' })).not.toBeInTheDocument();
     });
 });
