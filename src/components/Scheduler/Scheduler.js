@@ -433,7 +433,7 @@ function Scheduler() {
                     hasError: true,
                     type: err.message.includes('Timeout') ? ERROR_TYPES.TIMEOUT : ERROR_TYPES.API,
                     message: err.message.includes('Timeout') 
-                        ? 'La carga de horarios está tardando demasiado. Verifique su conexión.' 
+                        ? 'La carga de horarios está tardando demasiado. Revisá tu conexión.' 
                         : 'Error al cargar los horarios.',
                     lastOperation: 'fetchSchedules',
                     timestamp: new Date(),
@@ -518,7 +518,7 @@ function Scheduler() {
     const handleSaveNewEvent = async () => {
         setSaveError('');
         if (!newEvent.selectedDoctor || !newEvent.selectedPatient || !newEvent.start || !newEvent.end) {
-            setSaveError("Por favor, completa todos los campos: Terapeuta, Paciente y horario.");
+            setSaveError("Completá todos los campos: terapeuta, paciente y horario.");
             return;
         }
 
@@ -549,7 +549,7 @@ function Scheduler() {
             resetNewEventForm();
             setShowNew(false);
         } catch (err) {
-            setSaveError(err.response?.data?.message || err.message || "Error al crear el horario. Verifique los datos.");
+            setSaveError(err.response?.data?.message || err.message || "Error al crear el horario. Revisá los datos.");
         } finally {
             setIsSaving(false);
         }
@@ -754,7 +754,7 @@ function Scheduler() {
         <Container className="scheduler-container">
             {isAdmin && (
                 <Alert variant="info" className="mb-3">
-                    <strong>Vista de Administrador:</strong> Como administrador, tiene permisos para ver todos los horarios, crear nuevos y eliminarlos.
+                    <strong>Vista de Administrador:</strong> Como administrador, podés ver todos los horarios, crear nuevos y eliminarlos.
                 </Alert>
             )}
             
@@ -1085,7 +1085,7 @@ function Scheduler() {
                 </Modal.Header>
                 <Modal.Body>
                     {deleteError && <Alert variant="danger">{deleteError}</Alert>}
-                    <p>¿Está seguro que desea eliminar este horario?</p>
+                    <p>¿Seguro que querés eliminar este horario?</p>
                     <p><strong>{scheduleToDelete?.doctorName} con {scheduleToDelete?.patientName}</strong></p>
                 </Modal.Body>
                 <Modal.Footer>

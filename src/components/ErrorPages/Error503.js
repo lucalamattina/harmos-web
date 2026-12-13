@@ -40,7 +40,7 @@ const Error503 = () => {
                                 </p>
                                 
                                 <Alert variant="info" className="mt-3">
-                                    <strong>¿Qué puedes hacer?</strong>
+                                    <strong>¿Qué podés hacer?</strong>
                                     <ul className="list-unstyled mt-2 mb-0">
                                         <li>• Intentar recargar la página</li>
                                         <li>• Esperar unos minutos y volver a intentar</li>

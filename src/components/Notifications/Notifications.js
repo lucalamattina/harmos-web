@@ -32,9 +32,9 @@ const Notifications = () => {
         } catch (error) {
             console.error('Error fetching notifications:', error);
             if (error.response?.status === 401) {
-                setError('Sesión expirada. Por favor, inicia sesión nuevamente.');
+                setError('Tu sesión expiró. Volvé a iniciar sesión.');
             } else if (error.response?.status === 403) {
-                setError('No tienes permisos para acceder a las notificaciones.');
+                setError('No tenés permisos para acceder a las notificaciones.');
             } else {
                 setError('Error al cargar las notificaciones.');
             }
@@ -67,9 +67,9 @@ const Notifications = () => {
         } catch (error) {
             console.error('Error handling notification:', error);
             if (error.response?.status === 401) {
-                setError('Sesión expirada. Por favor, inicia sesión nuevamente.');
+                setError('Tu sesión expiró. Volvé a iniciar sesión.');
             } else if (error.response?.status === 403) {
-                setError('No tienes permisos para realizar esta acción.');
+                setError('No tenés permisos para realizar esta acción.');
             } else {
                 setError('Error al procesar la notificación.');
             }

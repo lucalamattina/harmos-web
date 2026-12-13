@@ -409,7 +409,7 @@ const FileViewer = ({ show, onHide, fileData, isLoading, error, onDownload }) =>
                     <h5 className="mt-3">Vista previa no disponible</h5>
                     <p className="text-muted">
                         {message}<br />
-                        Puedes descargarlo para abrirlo en la aplicación correspondiente.
+                        Podés descargarlo para abrirlo con la aplicación que corresponda.
                     </p>
                     <Button variant="primary" onClick={handleDownload} className="mt-3">
                         <FaDownload className="me-2" />

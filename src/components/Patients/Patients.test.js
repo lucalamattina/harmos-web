@@ -15,7 +15,7 @@ jest.mock('../../api/api', () => ({
     },
 }));
 
-const PERMISSION_MSG = 'No tienes permiso para realizar esta acción';
+const PERMISSION_MSG = 'No tenés permiso para realizar esta acción';
 
 const patient = { id: 1, firstName: 'Ana', lastName: 'García', phone: '1234567', status: 'ACTIVE' };
 const patientDetails = { ...patient, doctors: [{ id: 10, name: 'Dra. Pérez', specialty: 'Fonoaudiología' }] };
@@ -81,7 +81,7 @@ describe('Patients – DOCTOR (non-admin)', () => {
         // Real backend body for this case: only `error`, no `reports`/`totalElements`.
         api.get.mockImplementation((url) =>
             url.startsWith('/api/reports/all')
-                ? Promise.reject({ response: { status: 403, data: { error: 'No tienes acceso a este paciente' } } })
+                ? Promise.reject({ response: { status: 403, data: { error: 'No tenés acceso a este paciente' } } })
                 : mockGet(url)
         );
         await renderAs({ isAdmin: false });

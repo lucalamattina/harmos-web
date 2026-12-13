@@ -37,12 +37,12 @@ const ForgotPassword = () => {
                 // El único caso no-2xx esperado es 400 (payload malformado).
                 const { message: parsedMessage } = parseApiError(
                     err,
-                    'Datos inválidos. Verifica el formato del email.'
+                    'Datos inválidos. Revisá el formato del email.'
                 );
                 setError(parsedMessage);
             } else {
                 // Fallo de red / sin respuesta del servidor.
-                setError('Error de conexión. Por favor, intenta nuevamente.');
+                setError('Error de conexión. Intentá de nuevo.');
             }
         } finally {
             setIsLoading(false);
@@ -63,7 +63,7 @@ const ForgotPassword = () => {
                     <img src={logo} alt="Harmos Logo" style={{ maxWidth: 90, marginBottom: 10 }} />
                 </div>
                 <h2>Recuperar Contraseña</h2>
-                <p>Ingresa tu correo electrónico y te enviaremos instrucciones para restablecer tu contraseña.</p>
+                <p>Ingresá tu correo electrónico y te vamos a mandar instrucciones para restablecer tu contraseña.</p>
                 
                 <Form onSubmit={handleSubmit}>
                     <Form.Group className="mb-3">
@@ -82,7 +82,7 @@ const ForgotPassword = () => {
                             aria-invalid={!emailValid && email.length > 0}
                         />
                         <Form.Control.Feedback id="forgot-email-error" type="invalid">
-                            Ingresa un correo electrónico válido.
+                            Ingresá un correo electrónico válido.
                         </Form.Control.Feedback>
                     </Form.Group>
 

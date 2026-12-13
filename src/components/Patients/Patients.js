@@ -329,7 +329,7 @@ const Patients = () => {
 
         // Si hay errores de validación, no continuar
         if (firstNameErr || lastNameErr || phoneErr) {
-            setFormError('Por favor, corrige los errores antes de continuar.');
+            setFormError('Corregí los errores antes de continuar.');
             return;
         }
 
@@ -357,7 +357,7 @@ const Patients = () => {
             }
             if (status === 400 && fieldErrors && Object.keys(fieldErrors).length > 0) {
                 setServerFieldErrors(fieldErrors);
-                setFormError('Por favor, corrige los errores indicados.');
+                setFormError('Corregí los errores indicados.');
                 return;
             }
             setServerFieldErrors({});
@@ -508,7 +508,7 @@ const Patients = () => {
             return;
         }
 
-        showConfirmation('¿Estás seguro de que deseas eliminar este paciente?', async () => {
+        showConfirmation('¿Seguro que querés eliminar este paciente?', async () => {
             try {
                 await api.delete(`/api/patients/${patient.id}`);
                 await fetchPatients();
@@ -609,7 +609,7 @@ const Patients = () => {
         setEditPhoneError(phoneErr);
 
         if (firstNameErr || lastNameErr || phoneErr) {
-            setEditFormError('Por favor, corrige los errores antes de continuar.');
+            setEditFormError('Corregí los errores antes de continuar.');
             return;
         }
 
@@ -662,7 +662,7 @@ const Patients = () => {
             }
             if (status === 400 && fieldErrors && Object.keys(fieldErrors).length > 0) {
                 setEditServerFieldErrors(fieldErrors);
-                setEditFormError('Por favor, corrige los errores indicados.');
+                setEditFormError('Corregí los errores indicados.');
                 return;
             }
             setEditServerFieldErrors({});
@@ -769,7 +769,7 @@ const Patients = () => {
         // Expresión regular para validar números de teléfono (permite espacios, guiones, paréntesis)
         const phoneRegex = /^[\d\s\-()+ ]{7,20}$/;
         if (!phoneRegex.test(value.trim())) {
-            return 'Ingrese un número de teléfono válido (7-20 dígitos).';
+            return 'Ingresá un número de teléfono válido (7-20 dígitos).';
         }
         return '';
     };
@@ -1232,7 +1232,7 @@ const Patients = () => {
                                 ) : reportsForbidden ? (
                                     <Alert variant="info" className="d-flex align-items-center mb-0">
                                         <FaExclamationCircle className="me-2" />
-                                        <div>No estás asignado a este paciente, por lo que no puedes ver sus informes.</div>
+                                        <div>No estás asignado a este paciente, así que no podés ver sus informes.</div>
                                     </Alert>
                                 ) : reportsError ? (
                                     <Alert variant="danger" className="d-flex align-items-center mb-0">
@@ -1515,7 +1515,7 @@ const Patients = () => {
                                         </div>
                                     )}
                                     <Form.Text className="text-muted">
-                                        Incluya código de área. Ej: +1234567890, (123) 456-7890
+                                        Con código de área, por ejemplo 11-4455-1023.
                                     </Form.Text>
                                 </Form.Group>
                             </Col>
@@ -1733,7 +1733,7 @@ const Patients = () => {
                                         </div>
                                     )}
                                     <Form.Text className="text-muted">
-                                        Incluya código de área. Ej: +1234567890, (123) 456-7890
+                                        Con código de área, por ejemplo 11-4455-1023.
                                     </Form.Text>
                                 </Form.Group>
                             </Col>

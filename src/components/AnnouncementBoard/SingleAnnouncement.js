@@ -45,7 +45,7 @@ const SingleAnnouncement = () => {
                 if (err.response?.status === 404) {
                     setError('Anuncio no encontrado');
                 } else if (err.response?.status === 401) {
-                    setError('No tienes permisos para ver este anuncio');
+                    setError('No tenés permisos para ver este anuncio');
                 } else {
                     setError('Error al cargar el anuncio');
                 }

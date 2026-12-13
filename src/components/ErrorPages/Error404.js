@@ -32,10 +32,10 @@ const Error404 = () => {
                             <div className="error-message mb-4">
                                 <h2 className="h3 mb-3">Página no encontrada</h2>
                                 <p className="text-muted lead">
-                                    Lo sentimos, la página que estás buscando no existe o ha sido movida.
+                                    Lo sentimos, la página que buscás no existe o se movió.
                                 </p>
                                 <p className="text-muted">
-                                    Verifica la URL o utiliza los botones de abajo para navegar.
+                                    Revisá la dirección o usá los botones de abajo para volver.
                                 </p>
                             </div>
                             

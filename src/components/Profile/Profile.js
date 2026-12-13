@@ -218,7 +218,7 @@ const Profile = () => {
                             ) : (
                                 <div className="text-center py-4">
                                     <FaUsers size={48} className="text-muted mb-3" />
-                                    <h5 className="text-muted">No tienes pacientes asignados en este momento</h5>
+                                    <h5 className="text-muted">No tenés pacientes asignados en este momento</h5>
                                 </div>
                             )}
                         </Card.Body>

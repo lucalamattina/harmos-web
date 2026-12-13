@@ -130,7 +130,7 @@ const ResetPassword = () => {
             // si no, cae al mensaje genérico en español.
             const { message: parsedMessage } = parseApiError(
                 err,
-                'Ocurrió un error al cambiar la contraseña. Intenta nuevamente.'
+                'Ocurrió un error al cambiar la contraseña. Intentá de nuevo.'
             );
             setError(parsedMessage);
         } finally {
