@@ -1032,7 +1032,7 @@ const Patients = () => {
                                     >
                                         <div className="mobile-card-header">
                                             <p className="mobile-card-title">{name}</p>
-                                            <span className={`badge bg-${statusVariant(patient.status)}`}>
+                                            <span className={`badge rounded-pill mobile-card-status bg-${statusVariant(patient.status)}`}>
                                                 {statusLabel(patient.status)}
                                             </span>
                                         </div>
