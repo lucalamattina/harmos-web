@@ -29,8 +29,17 @@ const renderAs = async ({ isAdmin = false, currentUser = { id: 99, name: 'Sofía
 
 const lastParams = () => getSchedules.mock.calls.at(-1)[0];
 
+const schedule = {
+    id: 1,
+    dayOfWeek: 'TUESDAY',
+    hourFrom: 10, minuteFrom: 0, hourTo: 10, minuteTo: 45,
+    doctor: { id: 99, firstName: 'Sofía', lastName: 'Bianchi' },
+    patient: { id: 5, firstName: 'Juan', lastName: 'Gómez' },
+};
+
 beforeEach(() => {
     jest.clearAllMocks();
+    localStorage.clear();
     jest.spyOn(console, 'log').mockImplementation(() => {});
     jest.spyOn(console, 'error').mockImplementation(() => {});
     getSchedules.mockResolvedValue([]);
@@ -77,5 +86,48 @@ describe('Scheduler – my schedules shortcut', () => {
         expect(lastParams()).toEqual({});
         expect(screen.queryByRole('button', { name: 'Solo los míos' })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Quitar filtro de mis horarios' })).not.toBeInTheDocument();
+    });
+});
+
+describe('Scheduler – card label switch', () => {
+    const pressed = (name) => screen.getByRole('button', { name }).getAttribute('aria-pressed');
+
+    beforeEach(() => {
+        getSchedules.mockResolvedValue([schedule]);
+    });
+
+    test('shows the patient on each card while "Solo los míos" is on', async () => {
+        await renderAs();
+
+        expect(await screen.findByText('Juan Gómez')).toBeInTheDocument();
+        expect(pressed('Paciente')).toBe('true');
+    });
+
+    test('shows the therapist by default once the shortcut is removed', async () => {
+        await renderAs();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Quitar filtro de mis horarios' }));
+
+        expect(await screen.findByText('Sofía Bianchi')).toBeInTheDocument();
+        expect(pressed('Terapeuta')).toBe('true');
+    });
+
+    test('switching to Terapeuta changes the cards and is remembered', async () => {
+        await renderAs();
+        await screen.findByText('Juan Gómez');
+
+        fireEvent.click(screen.getByRole('button', { name: 'Terapeuta' }));
+
+        expect(await screen.findByText('Sofía Bianchi')).toBeInTheDocument();
+        expect(screen.queryByText('Juan Gómez')).not.toBeInTheDocument();
+        expect(localStorage.getItem('harmos.scheduleCardLabel')).toBe('doctor');
+    });
+
+    test('a remembered choice wins over the default', async () => {
+        localStorage.setItem('harmos.scheduleCardLabel', 'doctor');
+        await renderAs();
+
+        expect(await screen.findByText('Sofía Bianchi')).toBeInTheDocument();
+        expect(pressed('Terapeuta')).toBe('true');
     });
 });

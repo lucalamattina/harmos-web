@@ -8,9 +8,14 @@ export function buildCalendarEvent({ id, doctorName, patientName, start, end }) 
     return {
         id,
         title: doctorName,
+        doctorName,
         start,
         end,
         patientName,
         scheduleTime: `${format(start, 'HH:mm')} - ${format(end, 'HH:mm')}`,
     };
+}
+
+export function cardTitle(event, cardLabel) {
+    return cardLabel === 'patient' ? event.patientName : event.doctorName;
 }
