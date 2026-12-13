@@ -37,13 +37,37 @@
     align-items: center;
 }
 
-.profile-info {
-    background: #f8f9fa;
-    padding: 0.75rem 1rem;
-    border-radius: 8px;
-    border: 1px solid #e9ecef;
+.profile-data {
     margin: 0;
-    color: #495057;
+}
+
+.profile-row {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.profile-row:first-child {
+    padding-top: 0;
+}
+
+.profile-row .profile-label {
+    margin: 0;
+}
+
+.profile-info {
+    margin: 0;
+    color: #212529;
+    overflow-wrap: anywhere;
+}
+
+.profile-note {
+    margin: 1.25rem 0 0;
+    font-size: 0.875rem;
+    color: #6c757d;
 }
 
 .form-label {
@@ -206,5 +230,10 @@
 
     .specialties-container {
         grid-template-columns: 1fr;
+    }
+
+    .profile-row {
+        grid-template-columns: 1fr;
+        gap: 0.25rem;
     }
 } 
