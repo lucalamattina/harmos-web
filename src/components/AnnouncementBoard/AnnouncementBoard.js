@@ -859,7 +859,6 @@ const AnnouncementBoard = () => {
     const [specialtiesList, setSpecialtiesList] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [showSpecialtiesDropdown, setShowSpecialtiesDropdown] = useState(false);
-    const [userSpecialties, setUserSpecialties] = useState([]);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [confirmMessage, setConfirmMessage] = useState('');
     const [onConfirm, setOnConfirm] = useState(() => () => {});
@@ -872,30 +871,9 @@ const AnnouncementBoard = () => {
     const [contentTouched, setContentTouched] = useState(false);
     const [formError, setFormError] = useState('');
 
-    const fetchUserSpecialties = useCallback(async () => {
-        try {
-            const userId = getTokenUserId();
-            if (!userId) {
-                setUserSpecialties([]);
-                return;
-            }
-
-            const response = await api.get(`/api/users/${userId}`);
-            setUserSpecialties(response.data.specialties || []);
-        } catch (err) {
-            setUserSpecialties([]);
-        }
-    }, []);
-
     const fetchAnnouncements = useCallback(async () => {
         try {
-            let url = `/api/announcements?page=${currentPage - 1}&size=${pageSize}`;
-            
-            if (Array.isArray(userSpecialties) && userSpecialties.length > 0) {
-                const specialtiesParam = userSpecialties.join(',');
-                url += `&specialties=${encodeURIComponent(specialtiesParam)}`;
-            }
-
+            const url = `/api/announcements?page=${currentPage - 1}&size=${pageSize}`;
             const response = await api.get(url);
             const announcements = response.data.content || [];
             
@@ -906,16 +884,11 @@ const AnnouncementBoard = () => {
             setError('Error al cargar los anuncios');
             setLoading(false);
         }
-    }, [currentPage, pageSize, userSpecialties]);
+    }, [currentPage, pageSize]);
 
     useEffect(() => {
-        fetchUserSpecialties();
-    }, [fetchUserSpecialties]);
-
-    useEffect(() => {
-        // Ejecuta siempre que userSpecialties cambie, aunque esté vacío
         fetchAnnouncements();
-    }, [userSpecialties, fetchAnnouncements]);
+    }, [fetchAnnouncements]);
 
     useEffect(() => {
         const handleResize = () => {
