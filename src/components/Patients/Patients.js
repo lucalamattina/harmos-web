@@ -11,7 +11,6 @@ import { MineChip, MineChipField, MineLink } from '../MineFilter/MineFilter';
 import { fetchReportFile, toViewerData, triggerDownload } from '../../utils/reportFiles';
 import './Patients.css';
 import '../Reports/Reports.css';
-import '../mobile-fix.css';
 import Pagination from '../Pagination/Pagination';
 
 const Patients = () => {
@@ -889,6 +888,7 @@ const Patients = () => {
                         <div className="d-flex gap-2">
                             <Button 
                                 variant="outline-secondary"
+                                className="text-nowrap"
                                 size="sm"
                                 onClick={() => {
                                     setSearchTerm('');
@@ -1269,7 +1269,7 @@ const Patients = () => {
                                                     </td>
                                                     <td>{report.doctor?.name || 'N/A'}</td>
                                                     <td>
-                                                        <div className={`report-actions ${isMobile ? 'mobile-actions' : ''}`}>
+                                                        <div className="report-actions">
                                                             <Button
                                                                 variant="outline-secondary"
                                                                 size="sm"

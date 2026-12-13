@@ -523,3 +523,10 @@
         display: none;
     }
 }
+
+@media (pointer: coarse) {
+    .card-label-switch button {
+        min-height: 36px;
+        font-size: 0.875rem;
+    }
+}

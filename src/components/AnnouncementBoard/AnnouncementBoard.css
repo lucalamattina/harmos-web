@@ -84,6 +84,20 @@
     top: 12px;
 }
 
+.announcement-actions {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    z-index: 2;
+    display: flex;
+    gap: 8px;
+}
+
+.announcement-actions .btn {
+    color: #6c757d;
+    padding: 0;
+}
+
 /* Layout responsive para footer de anuncios */
 .mobile-author-date {
     display: none; /* Oculto por defecto (desktop) */
@@ -285,8 +299,26 @@
     
     /* Ajustar cuando hay botones admin en móvil - a la izquierda */
     .announcement-card:has(.btn[title="Editar"]) .announcement-date-top {
-        right: 70px;
-        top: 8px;
+        right: 96px;
+        top: 16px;
+    }
+
+    .announcement-card:has(.announcement-actions) {
+        padding-top: 2.5rem;
+    }
+
+    .announcement-actions {
+        top: 2px;
+        right: 4px;
+        gap: 0;
+    }
+
+    .announcement-actions .btn {
+        width: 44px;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
     }
     
     /* Mejoras para crear/editar anuncios en móvil */
@@ -477,8 +509,8 @@
     
     /* Ajustar cuando hay botones admin en móvil pequeño - a la izquierda */
     .announcement-card:has(.btn[title="Editar"]) .announcement-date-top {
-        right: 60px;
-        top: 6px;
+        right: 96px;
+        top: 16px;
     }
     
     /* Modales más pequeños en móviles pequeños */
@@ -509,7 +541,7 @@
     .modal-footer .btn {
         padding: 0.6rem 1.2rem;
         font-size: 0.95rem;
-        min-height: 40px;
+        min-height: 44px;
     }
     
     .specialties-select-trigger {

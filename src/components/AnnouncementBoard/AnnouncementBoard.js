@@ -10,7 +10,6 @@ import FileViewer from '../FileViewer/FileViewer';
 import { triggerDownload } from '../../utils/reportFiles';
 import { parseApiError } from '../../utils/apiErrors';
 import { ALLOWED_DOCUMENT_TYPES, DOC_ACCEPT_ATTR, validateFiles } from '../../utils/uploadValidation';
-import '../mobile-fix.css';
 import Pagination from '../Pagination/Pagination';
 
 // Componente para popup de imagen
@@ -420,11 +419,11 @@ const Announcement = ({ id, title, content, date, authorId, specialties, images,
                 </div>
                 
                 {canModify && (
-                    <div style={{ position: 'absolute', top: 8, right: 12, zIndex: 2, display: 'flex', gap: 8 }} onClick={e => e.stopPropagation()}>
-                        <Button variant="link" size="sm" onClick={onEdit} style={{ color: '#6c757d', padding: 0 }} title="Editar">
+                    <div className="announcement-actions" onClick={e => e.stopPropagation()}>
+                        <Button variant="link" size="sm" onClick={onEdit} title="Editar">
                             <FaEdit size={18} />
                         </Button>
-                        <Button variant="link" size="sm" onClick={onDelete} style={{ color: '#6c757d', padding: 0 }} title="Eliminar">
+                        <Button variant="link" size="sm" onClick={onDelete} title="Eliminar">
                             <FaTrash size={18} />
                         </Button>
                     </div>

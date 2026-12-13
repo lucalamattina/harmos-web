@@ -776,6 +776,7 @@ function Scheduler() {
                         </Button>
                         <Button 
                             variant="outline-secondary"
+                            className="text-nowrap"
                             size="sm"
                             onClick={handleClearFilters}
                         >
