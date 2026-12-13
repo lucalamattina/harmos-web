@@ -13,7 +13,7 @@ import '../Reports/Reports.css';
 import '../mobile-fix.css';
 
 const Patients = () => {
-    const { isAdmin } = useContext(AuthContext);
+    const { isAdmin, currentUser } = useContext(AuthContext);
     const isMobile = useMobileDetection();
     
     // Debug log
@@ -41,6 +41,7 @@ const Patients = () => {
     const [selectedStatus, setSelectedStatus] = useState('');
     const [selectedSpecialty, setSelectedSpecialty] = useState('');
     const [doctorFilterTerm, setDoctorFilterTerm] = useState(''); // Campo de texto para filtrar por nombre de doctor
+    const [onlyMine, setOnlyMine] = useState(true);
     const [statuses, setStatuses] = useState([]);
     const [newPatient, setNewPatient] = useState({
         firstName: "",
@@ -138,6 +139,8 @@ const Patients = () => {
 
 
 
+    const myId = onlyMine ? currentUser?.id : null;
+
     const fetchPatients = useCallback(async () => {
         try {
             const params = new URLSearchParams();
@@ -147,8 +150,10 @@ const Patients = () => {
             if (searchTerm) {
                 params.append('name', searchTerm);
             }
-            if (doctorFilterTerm) {
-                params.append('doctor', doctorFilterTerm); // Enviar el nombre del doctor
+            if (myId) {
+                params.append('doctorId', myId);
+            } else if (doctorFilterTerm) {
+                params.append('doctor', doctorFilterTerm);
             }
             if (selectedStatus) {
                 params.append('status', selectedStatus);
@@ -168,7 +173,7 @@ const Patients = () => {
             setError('Error al cargar los pacientes');
             setLoading(false);
         }
-    }, [currentPage, pageSize, searchTerm, doctorFilterTerm, selectedStatus, selectedSpecialty]);
+    }, [currentPage, pageSize, searchTerm, doctorFilterTerm, selectedStatus, selectedSpecialty, myId]);
 
     useEffect(() => {
         fetchPatients();
@@ -178,15 +183,38 @@ const Patients = () => {
 
     const handleDoctorFilterChange = (e) => {
         setDoctorFilterTerm(e.target.value);
+        setCurrentPage(0);
     };
 
     const handleStatusFilterChange = (e) => {
         setSelectedStatus(e.target.value);
+        setCurrentPage(0);
     };
 
     const handleSpecialtyChange = (e) => {
         setSelectedSpecialty(e.target.value);
+        setCurrentPage(0);
     };
+
+    const changeOnlyMine = (value) => {
+        setOnlyMine(value);
+        setDoctorFilterTerm('');
+        setCurrentPage(0);
+    };
+
+    const showMineChip = onlyMine && currentUser?.id != null;
+
+    const activeFilterCount = [showMineChip || doctorFilterTerm, searchTerm, selectedSpecialty, selectedStatus]
+        .filter(Boolean).length;
+
+    const mineChip = (
+        <span className="mine-chip">
+            {isMobile ? 'Mis pacientes' : `${currentUser?.name || 'Mis pacientes'} (vos)`}
+            <button type="button" aria-label="Quitar filtro de mis pacientes" onClick={() => changeOnlyMine(false)}>
+                <FaTimes />
+            </button>
+        </span>
+    );
 
     const fetchDoctors = useCallback(async () => {
         try {
@@ -341,6 +369,7 @@ const Patients = () => {
 
     const handleSearchChange = (e) => {
         setSearchTerm(e.target.value);
+        setCurrentPage(0);
     };
 
     const fetchPatientDetails = async (patientId) => {
@@ -854,6 +883,7 @@ const Patients = () => {
                         >
                             <FaFilter className="me-2" />
                             Filtros
+                            {!filtersExpanded && activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
                             {filtersExpanded ? <FaChevronUp className="ms-2" /> : <FaChevronDown className="ms-2" />}
                         </Button>
                         <div className="d-flex gap-2">
@@ -863,6 +893,7 @@ const Patients = () => {
                                 onClick={() => {
                                     setSearchTerm('');
                                     setDoctorFilterTerm('');
+                                    setOnlyMine(false);
                                     setSelectedSpecialty('');
                                     setSelectedStatus('');
                                     setCurrentPage(0);
@@ -881,6 +912,9 @@ const Patients = () => {
                             )}
                         </div>
                     </div>
+                    {showMineChip && !filtersExpanded && (
+                        <div className="mb-1">{mineChip}</div>
+                    )}
                     <Collapse in={filtersExpanded}>
                         <div>
                             <Row>
@@ -902,17 +936,28 @@ const Patients = () => {
                         </Col>
                         <Col md={3}>
                             <Form.Group>
-                                <Form.Label>Terapeuta</Form.Label>
+                                <div className="d-flex justify-content-between align-items-baseline">
+                                    <Form.Label>Terapeuta</Form.Label>
+                                    {!showMineChip && currentUser?.id != null && (
+                                        <button type="button" className="mine-link" onClick={() => changeOnlyMine(true)}>
+                                            Solo los míos
+                                        </button>
+                                    )}
+                                </div>
                                 <InputGroup>
                                     <InputGroup.Text>
                                         <i className="bi bi-person"></i>
                                     </InputGroup.Text>
-                                    <Form.Control
-                                        type="text"
-                                        placeholder="Filtrar por nombre de terapeuta..."
-                                        value={doctorFilterTerm}
-                                        onChange={handleDoctorFilterChange}
-                                    />
+                                    {showMineChip ? (
+                                        <div className="form-control mine-chip-box">{mineChip}</div>
+                                    ) : (
+                                        <Form.Control
+                                            type="text"
+                                            placeholder="Filtrar por nombre de terapeuta..."
+                                            value={doctorFilterTerm}
+                                            onChange={handleDoctorFilterChange}
+                                        />
+                                    )}
                                 </InputGroup>
                             </Form.Group>
                         </Col>
