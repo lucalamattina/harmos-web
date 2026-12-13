@@ -406,6 +406,19 @@ const Reports = () => {
         setFileTouched(false);
     };
 
+    const ownSpecialty = useMemo(
+        () => specialties.find(specialty => specialty.name === user?.specialty) || null,
+        [specialties, user]
+    );
+    const canCreateReport = isAdmin || Boolean(ownSpecialty);
+    const missingSpecialty = !isAdmin && !user?.specialty;
+
+    const openCreateModal = () => {
+        setNewReport({ title: '', patientId: '', specialtyId: isAdmin ? '' : (ownSpecialty?.id || ''), file: null });
+        clearFormErrors();
+        setShowCreateModal(true);
+    };
+
     // Funciones para cerrar modales con limpieza de errores
     const handleCloseCreateModal = () => {
         setShowCreateModal(false);
@@ -869,13 +882,19 @@ const Reports = () => {
                             </Button>
                             <Button 
                                 className="create-button"
-                                onClick={() => setShowCreateModal(true)}
+                                onClick={openCreateModal}
+                                disabled={!canCreateReport}
                             >
                                 <FaPlus className="me-2" />
                                 Nuevo Informe
                             </Button>
                         </div>
                     </div>
+                    {missingSpecialty && (
+                        <Alert variant="info" className="py-2 mb-3">
+                            Para cargar informes necesitás una especialidad. Pedile a la administración que te asigne una.
+                        </Alert>
+                    )}
                     <Collapse in={filtersExpanded}>
                         <div>
                             <Row>
@@ -1189,23 +1208,27 @@ const Reports = () => {
                             <Col md={6}>
                                 <Form.Group className="mb-3">
                                     <Form.Label>Especialidad</Form.Label>
-                                    <Form.Select
-                                        value={newReport.specialtyId}
-                                        onChange={handleSpecialtyChange}
-                                        onBlur={handleSpecialtyBlur}
-                                        style={specialtyTouched && specialtyError ? { 
-                                            border: '2px solid #d00', 
-                                            background: '#fff6f6' 
-                                        } : {}}
-                                        className={specialtyTouched && specialtyError ? 'error-input' : ''}
-                                    >
-                                        <option value="">Seleccionar especialidad</option>
-                                        {specialties.map(specialty => (
-                                            <option key={specialty.id} value={specialty.id}>
-                                                {specialty.name}
-                                            </option>
-                                        ))}
-                                    </Form.Select>
+                                    {!isAdmin ? (
+                                        <Form.Control plaintext readOnly value={ownSpecialty?.name || ''} />
+                                    ) : (
+                                        <Form.Select
+                                            value={newReport.specialtyId}
+                                            onChange={handleSpecialtyChange}
+                                            onBlur={handleSpecialtyBlur}
+                                            style={specialtyTouched && specialtyError ? { 
+                                                border: '2px solid #d00', 
+                                                background: '#fff6f6' 
+                                            } : {}}
+                                            className={specialtyTouched && specialtyError ? 'error-input' : ''}
+                                        >
+                                            <option value="">Seleccionar especialidad</option>
+                                            {specialties.map(specialty => (
+                                                <option key={specialty.id} value={specialty.id}>
+                                                    {specialty.name}
+                                                </option>
+                                            ))}
+                                        </Form.Select>
+                                    )}
                                     {specialtyTouched && specialtyError && (
                                         <div className="text-danger d-flex align-items-center mt-1" style={{ fontSize: '0.875rem' }}>
                                             <FaExclamationCircle className="me-1" /> {specialtyError}
@@ -1336,23 +1359,27 @@ const Reports = () => {
                             <Col md={6}>
                                 <Form.Group className="mb-3">
                                     <Form.Label>Especialidad</Form.Label>
-                                    <Form.Select
-                                        value={editReport.specialtyId}
-                                        onChange={handleEditSpecialtyChange}
-                                        onBlur={handleEditSpecialtyBlur}
-                                        style={editSpecialtyTouched && editSpecialtyError ? { 
-                                            border: '2px solid #d00', 
-                                            background: '#fff6f6' 
-                                        } : {}}
-                                        className={editSpecialtyTouched && editSpecialtyError ? 'error-input' : ''}
-                                    >
-                                        <option value="">Seleccionar especialidad</option>
-                                        {specialties.map(specialty => (
-                                            <option key={specialty.id} value={specialty.id}>
-                                                {specialty.name}
-                                            </option>
-                                        ))}
-                                    </Form.Select>
+                                    {!isAdmin ? (
+                                        <Form.Control plaintext readOnly value={selectedReport?.specialty?.name || ''} />
+                                    ) : (
+                                        <Form.Select
+                                            value={editReport.specialtyId}
+                                            onChange={handleEditSpecialtyChange}
+                                            onBlur={handleEditSpecialtyBlur}
+                                            style={editSpecialtyTouched && editSpecialtyError ? { 
+                                                border: '2px solid #d00', 
+                                                background: '#fff6f6' 
+                                            } : {}}
+                                            className={editSpecialtyTouched && editSpecialtyError ? 'error-input' : ''}
+                                        >
+                                            <option value="">Seleccionar especialidad</option>
+                                            {specialties.map(specialty => (
+                                                <option key={specialty.id} value={specialty.id}>
+                                                    {specialty.name}
+                                                </option>
+                                            ))}
+                                        </Form.Select>
+                                    )}
                                     {editSpecialtyTouched && editSpecialtyError && (
                                         <div className="text-danger d-flex align-items-center mt-1" style={{ fontSize: '0.875rem' }}>
                                             <FaExclamationCircle className="me-1" /> {editSpecialtyError}
