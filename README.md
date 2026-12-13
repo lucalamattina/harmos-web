@@ -1,122 +1,60 @@
-# Harmos Front-End
+# Harmos Web
 
-Este proyecto es el frontend de Harmos, desarrollado en React. Incluye autenticación, rutas privadas y consumo de una API configurable por entorno.
+Frontend de Harmos, el sistema de gestión de pacientes, informes, horarios y anuncios para el equipo terapéutico de Harmos Asociación Civil. Consume la API de [harmos-api](https://github.com/lucalamattina/harmos-api).
 
----
+## Tecnologías
+
+- React 18 con Create React App
+- React Router, React Bootstrap y React Big Calendar
+- Axios para consumir la API
+- Jest y React Testing Library
 
 ## Requisitos
 
-- [Node.js](https://nodejs.org/) (v16 o superior recomendado)
-- [Yarn](https://classic.yarnpkg.com/lang/en/docs/install/) (v1.x)
+- Node.js 18
+- Yarn 1.x
 
----
+## Ejecutar localmente
 
-## Instalación
-
-1. **Clonar el repositorio**
-   ```bash
-   git clone <url-del-repo>
-   cd harmos-web
-   ```
-
-2. **Instalar dependencias**
-   ```bash
-   yarn install
-   ```
-
----
-
-## Configuración de variables de entorno
-
-El proyecto utiliza variables de entorno para definir la URL de la API y otros parámetros.  
-**Siempre usá el prefijo `REACT_APP_` para que estén disponibles en el frontend.**
-
-### Ejemplo de archivos `.env`:
-
-#### `.env.development` (para desarrollo local)
-```
-REACT_APP_API_URL=http://localhost:8080
-```
-
-#### `.env.production` (para producción)
-```
-REACT_APP_API_URL=https://harmos-api-a77d01707678.herokuapp.com
-```
-
-> **Nota:**  
-> Si cambiás alguna variable, reiniciá el servidor de desarrollo (`Ctrl+C` y luego `yarn start`).
-
----
-
-## Comandos útiles
-
-### Desarrollo (hot reload, debug, etc.)
 ```bash
+yarn install
 yarn start
 ```
-- Levanta el servidor de desarrollo en [http://localhost:3000](http://localhost:3000)
-- Usa `.env.development` y/o `.env.local` para las variables de entorno.
 
-### Build de producción
-```bash
-yarn build
-```
-- Genera la carpeta `build` optimizada para producción.
-- Usa `.env.production` para las variables de entorno.
+La app queda en `http://localhost:3000`. Necesita la API corriendo: ver el README de harmos-api.
 
-### Servir la build de producción localmente
-```bash
-yarn global add serve
-yarn build
-serve -s build
-```
-- Sirve la app en modo estático (ideal para testear la build final).
+### Variables de entorno
 
-### Tests
-```bash
-yarn test
-```
+| Variable | Uso |
+|---|---|
+| `REACT_APP_API_URL` | URL base de la API, sin `/api` al final |
 
----
+`.env.development` apunta a `http://localhost:8080` y `.env.production` a la API de Heroku. Para un valor propio, usá `.env.local`, que no se sube al repositorio. Después de cambiar una variable hay que reiniciar `yarn start`.
 
-## Estructura de carpetas principal
+## Comandos
 
-- `src/api/` — Configuración de Axios y funciones para consumir la API.
-- `src/context/` — Contexto de autenticación y lógica de login/logout.
-- `src/components/` — Componentes reutilizables y rutas privadas.
-- `src/containers/` — Vistas principales y formularios.
-- `public/` — Archivos estáticos y HTML base.
+| Comando | Qué hace |
+|---|---|
+| `yarn start` | Servidor de desarrollo con recarga automática |
+| `yarn test` | Tests en modo watch |
+| `yarn build` | Build de producción en `build/` |
 
----
+## Estructura
 
-## Autenticación y rutas privadas
+| Carpeta | Contenido |
+|---|---|
+| `src/api` | Cliente de Axios: agrega el token y, ante un 401, vuelve al login |
+| `src/context` | Sesión del usuario (`AuthContext`) |
+| `src/components` | Pantallas y componentes: anuncios, pacientes, horarios, informes, perfil, panel de administración y páginas de error |
+| `src/containers` | Contenedor de la pantalla de login |
+| `src/hooks` | Hooks propios (cache, sincronización periódica, detección de mobile) |
+| `src/utils` | Funciones auxiliares (fechas, archivos, errores de la API) |
+| `src/resources` | Imágenes |
 
-- El login se realiza enviando email y password a `/api/authenticate` (ver función `loginUser` en `src/api/api.js`).
-- Todas las rutas, excepto `/login`, son privadas y requieren estar autenticado.
-- El token se guarda en `localStorage` bajo la clave `authToken`.
+## Autenticación
 
----
+El login envía email y contraseña a `/api/authenticate` y guarda el JWT en `localStorage` con la clave `token`. Todas las rutas, salvo login y recuperación de contraseña, requieren sesión. Las opciones de administración se muestran solo a usuarios con rol de administrador; los permisos los valida la API.
 
-## Notas y buenas prácticas
+## Deploy
 
-- **Nunca subas `.env.local`** al repositorio (ya está en `.gitignore`).
-- **No pongas secretos reales** en las variables de entorno del frontend.
-- Si cambiás la URL de la API, recordá reiniciar el servidor de desarrollo.
-- Si ves errores de CORS, asegurate de que el backend permita requests desde `localhost:3000`.
-
----
-
-## ¿Problemas comunes?
-
-- **El login no redirige:**  
-  Verificá que la URL de la API tenga el protocolo (`http://` o `https://`).
-- **Siempre usa la API productiva:**  
-  Asegurate de estar usando el comando correcto (`yarn start` para desarrollo, `yarn build` para producción) y de tener el `.env` adecuado.
-- **404 al hacer `yarn start`:**  
-  Verificá que el script de `start` en `package.json` sea `"react-scripts start"`.
-
----
-
-## Contacto
-
-Para dudas o problemas, consultá con el equipo de desarrollo o revisá este README antes de preguntar.
+Heroku (`harmos-web-v2`) deploya automáticamente cada push a `main`. El build usa `.env.production` y la app se sirve con `serve`.

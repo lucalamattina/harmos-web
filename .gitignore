@@ -1,9 +1,6 @@
 # Dependencias de Node.js
 node_modules
 
-# Archivo de bloqueo de Yarn (si usas Yarn)
-yarn.lock
-
 # Archivo de bloqueo de npm (si por alguna razón lo usas)
 package-lock.json
 
