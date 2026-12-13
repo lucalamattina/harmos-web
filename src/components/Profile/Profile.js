@@ -175,7 +175,7 @@ const Profile = () => {
                                             {patients.length} paciente{patients.length !== 1 ? 's' : ''} registrado{patients.length !== 1 ? 's' : ''}
                                         </Badge>
                                     </div>
-                                    <Table responsive hover className="patients-table">
+                                    <Table responsive hover className="profile-patients-table">
                                         <thead>
                                             <tr>
                                                 <th>Nombre</th>
