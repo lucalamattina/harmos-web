@@ -82,6 +82,14 @@ export const formatDateCompact = (dateString) => {
     });
 };
 
+export const formatShortDate = (dateString) => {
+    return formatDate(dateString, {
+        month: 'short',
+        hour: undefined,
+        minute: undefined
+    });
+};
+
 /**
  * Formatea una fecha para notificaciones (formato completo pero legible)
  * @param {string|Date} dateString - Fecha en formato string o objeto Date

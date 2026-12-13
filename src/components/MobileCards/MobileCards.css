@@ -1,0 +1,100 @@
+.mobile-card-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.mobile-row-card {
+    background: #fff;
+    border: 1px solid #dfe7e8;
+    border-radius: 12px;
+    padding: 14px 14px 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    cursor: pointer;
+}
+
+.mobile-row-card:focus-visible {
+    outline: 3px solid rgba(0, 154, 158, 0.5);
+    outline-offset: 2px;
+}
+
+.mobile-card-title {
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.3;
+    color: #1f2d3d;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.mobile-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 2px;
+}
+
+.mobile-card-meta {
+    font-size: 0.875rem;
+    color: #5b6b78;
+    margin: 2px 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.mobile-card-tel {
+    color: #009A9E;
+    text-decoration: none;
+    white-space: nowrap;
+    font-size: 0.9375rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+}
+
+.mobile-card-actions-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    cursor: default;
+}
+
+.mobile-card-actions-row .btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0;
+}
+
+.more-actions-menu {
+    margin-left: auto;
+}
+
+.more-actions-menu .more-actions-toggle {
+    width: 44px;
+    justify-content: center;
+}
+
+.more-actions-menu .more-actions-toggle::after {
+    display: none;
+}
+
+.more-actions-menu .dropdown-item {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+}

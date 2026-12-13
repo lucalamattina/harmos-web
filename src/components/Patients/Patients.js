@@ -12,6 +12,19 @@ import { fetchReportFile, toViewerData, triggerDownload } from '../../utils/repo
 import './Patients.css';
 import '../Reports/Reports.css';
 import Pagination from '../Pagination/Pagination';
+import { MobileCard, MobileCardActions, MobileCardList, MoreActionsMenu } from '../MobileCards/MobileCards';
+
+const PATIENT_STATUS = {
+    ACTIVE: { label: 'Activo', variant: 'success' },
+    INACTIVE: { label: 'Inactivo', variant: 'danger' },
+    DISCHARGED: { label: 'Dado de alta', variant: 'info' },
+    PENDING: { label: 'Pendiente', variant: 'warning' },
+    REFERRED: { label: 'Derivado', variant: 'primary' },
+};
+
+const statusVariant = (status) => PATIENT_STATUS[status]?.variant || 'secondary';
+const statusLabel = (status) => PATIENT_STATUS[status]?.label || status;
+const telHref = (phone) => `tel:${String(phone || '').replace(/[^\d+]/g, '')}`;
 
 const Patients = () => {
     const { isAdmin, currentUser } = useContext(AuthContext);
@@ -1007,99 +1020,134 @@ const Patients = () => {
                     <span>Pacientes</span>
                 </Card.Header>
                 <Card.Body style={{position: 'relative', minHeight: '200px'}}>
-                    <Table responsive hover className="patients-table">
-                        <thead>
-                            <tr>
-                                <th>Nombre</th>
-                                <th>Teléfono</th>
-                                <th>Estado</th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {filteredPatients.length > 0 ? (
-                                filteredPatients.map(patient => (
-                                    <tr key={patient.id}>
-                                        <td>{`${patient.firstName} ${patient.lastName}`}</td>
-                                        <td>
-                                            <div className="d-flex align-items-center">
+                    {isMobile ? (
+                        <MobileCardList emptyText="No se encontraron pacientes con ese nombre">
+                            {filteredPatients.map(patient => {
+                                const name = `${patient.firstName} ${patient.lastName}`;
+                                return (
+                                    <MobileCard
+                                        key={patient.id}
+                                        openLabel={`Ver paciente ${name}`}
+                                        onOpen={() => fetchPatientDetails(patient.id)}
+                                    >
+                                        <div className="mobile-card-header">
+                                            <p className="mobile-card-title">{name}</p>
+                                            <span className={`badge bg-${statusVariant(patient.status)}`}>
+                                                {statusLabel(patient.status)}
+                                            </span>
+                                        </div>
+                                        {patient.phone && (
+                                            <a
+                                                className="mobile-card-tel"
+                                                href={telHref(patient.phone)}
+                                                onClick={(e) => e.stopPropagation()}
+                                            >
                                                 <i className="bi bi-telephone me-2"></i>
                                                 {patient.phone}
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span className={`badge bg-${
-                                                patient.status === 'ACTIVE' ? 'success' : 
-                                                patient.status === 'INACTIVE' ? 'danger' : 
-                                                patient.status === 'DISCHARGED' ? 'info' :
-                                                patient.status === 'PENDING' ? 'warning' :
-                                                patient.status === 'REFERRED' ? 'primary' : 'secondary'
-                                            }`}>
-                                                {patient.status === 'ACTIVE' ? 'Activo' : 
-                                                 patient.status === 'INACTIVE' ? 'Inactivo' : 
-                                                 patient.status === 'DISCHARGED' ? 'Dado de alta' :
-                                                 patient.status === 'PENDING' ? 'Pendiente' :
-                                                 patient.status === 'REFERRED' ? 'Derivado' : patient.status}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <div className="patient-actions">
-                                                <OverlayTrigger placement="top" overlay={<Tooltip id={`tooltip-view-patient-${patient.id}`}>Ver paciente</Tooltip>}>
-                                                    <Button 
-                                                        variant="outline-primary" 
-                                                        size="sm"
-                                                        className="patient-action-btn"
-                                                        aria-label="Ver paciente"
-                                                        onClick={() => fetchPatientDetails(patient.id)}
-                                                    >
-                                                        <FaEye />
-                                                    </Button>
-                                                </OverlayTrigger>
-                                                {isAdmin && (
-                                                    <>
-                                                        <OverlayTrigger placement="top" overlay={<Tooltip id={`tooltip-edit-patient-${patient.id}`}>Editar paciente</Tooltip>}>
-                                                            <Button
-                                                                variant="outline-warning"
-                                                                size="sm"
-                                                                className="patient-action-btn"
-                                                                aria-label="Editar paciente"
-                                                                onClick={(e) => {
-                                                                    e.stopPropagation();
-                                                                    handleOpenEdit(patient);
-                                                                }}
-                                                            >
-                                                                <FaEdit />
-                                                            </Button>
-                                                        </OverlayTrigger>
-                                                        <OverlayTrigger placement="top" overlay={<Tooltip id={`tooltip-delete-patient-${patient.id}`}>Eliminar paciente</Tooltip>}>
-                                                            <Button
-                                                                variant="outline-danger"
-                                                                size="sm"
-                                                                className="patient-action-btn"
-                                                                aria-label="Eliminar paciente"
-                                                                onClick={(e) => {
-                                                                    e.stopPropagation();
-                                                                    handleDeletePatient(patient);
-                                                                }}
-                                                            >
-                                                                <FaTrash />
-                                                            </Button>
-                                                        </OverlayTrigger>
-                                                    </>
-                                                )}
-                                            </div>
+                                            </a>
+                                        )}
+                                        <MobileCardActions>
+                                            <Button variant="outline-primary" onClick={() => fetchPatientDetails(patient.id)}>
+                                                <FaEye />
+                                                Ver paciente
+                                            </Button>
+                                            {isAdmin && (
+                                                <MoreActionsMenu
+                                                    label={`Más acciones para ${name}`}
+                                                    onEdit={() => handleOpenEdit(patient)}
+                                                    onDelete={() => handleDeletePatient(patient)}
+                                                />
+                                            )}
+                                        </MobileCardActions>
+                                    </MobileCard>
+                                );
+                            })}
+                        </MobileCardList>
+                    ) : (
+                        <Table responsive hover className="patients-table">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Teléfono</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {filteredPatients.length > 0 ? (
+                                    filteredPatients.map(patient => (
+                                        <tr key={patient.id}>
+                                            <td>{`${patient.firstName} ${patient.lastName}`}</td>
+                                            <td>
+                                                <div className="d-flex align-items-center">
+                                                    <i className="bi bi-telephone me-2"></i>
+                                                    {patient.phone}
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span className={`badge bg-${statusVariant(patient.status)}`}>
+                                                    {statusLabel(patient.status)}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div className="patient-actions">
+                                                    <OverlayTrigger placement="top" overlay={<Tooltip id={`tooltip-view-patient-${patient.id}`}>Ver paciente</Tooltip>}>
+                                                        <Button 
+                                                            variant="outline-primary" 
+                                                            size="sm"
+                                                            className="patient-action-btn"
+                                                            aria-label="Ver paciente"
+                                                            onClick={() => fetchPatientDetails(patient.id)}
+                                                        >
+                                                            <FaEye />
+                                                        </Button>
+                                                    </OverlayTrigger>
+                                                    {isAdmin && (
+                                                        <>
+                                                            <OverlayTrigger placement="top" overlay={<Tooltip id={`tooltip-edit-patient-${patient.id}`}>Editar paciente</Tooltip>}>
+                                                                <Button
+                                                                    variant="outline-warning"
+                                                                    size="sm"
+                                                                    className="patient-action-btn"
+                                                                    aria-label="Editar paciente"
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        handleOpenEdit(patient);
+                                                                    }}
+                                                                >
+                                                                    <FaEdit />
+                                                                </Button>
+                                                            </OverlayTrigger>
+                                                            <OverlayTrigger placement="top" overlay={<Tooltip id={`tooltip-delete-patient-${patient.id}`}>Eliminar paciente</Tooltip>}>
+                                                                <Button
+                                                                    variant="outline-danger"
+                                                                    size="sm"
+                                                                    className="patient-action-btn"
+                                                                    aria-label="Eliminar paciente"
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        handleDeletePatient(patient);
+                                                                    }}
+                                                                >
+                                                                    <FaTrash />
+                                                                </Button>
+                                                            </OverlayTrigger>
+                                                        </>
+                                                    )}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))
+                                ) : (
+                                    <tr>
+                                        <td colSpan="4" className="text-center">
+                                            No se encontraron pacientes con ese nombre
                                         </td>
                                     </tr>
-                                ))
-                            ) : (
-                                <tr>
-                                    <td colSpan="4" className="text-center">
-                                        No se encontraron pacientes con ese nombre
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </Table>
+                                )}
+                            </tbody>
+                        </Table>
+                    )}
                 </Card.Body>
             </Card>
 
