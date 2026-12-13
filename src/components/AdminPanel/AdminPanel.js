@@ -173,7 +173,7 @@ const AdminPanel = () => {
         // Verificar si hay errores
         const hasErrors = Object.values(errors).some(error => error !== '');
         if (hasErrors) {
-            setUserFormError('Por favor, corrige los errores antes de continuar.');
+            setUserFormError('Corregí los errores antes de continuar.');
             return;
         }
 
@@ -228,7 +228,7 @@ const AdminPanel = () => {
         // Verificar si hay errores
         const hasErrors = Object.values(errors).some(error => error !== '');
         if (hasErrors) {
-            setSpecialtyFormError('Por favor, corrige los errores antes de continuar.');
+            setSpecialtyFormError('Corregí los errores antes de continuar.');
             return;
         }
 
@@ -266,7 +266,7 @@ const AdminPanel = () => {
     };
 
     const handleDeleteUser = async (userId) => {
-        showConfirmation('¿Estás seguro de que deseas eliminar este usuario?', async () => {
+        showConfirmation('¿Seguro que querés eliminar este usuario?', async () => {
             try {
                 await api.delete(`/api/users/${userId}`);
                 fetchUsers(0);
@@ -280,7 +280,7 @@ const AdminPanel = () => {
         // specialtyNameOrObj puede ser el objeto de especialidad
         const specialty = typeof specialtyNameOrObj === 'object' ? specialtyNameOrObj : specialties.find(s => s.name === specialtyNameOrObj);
         if (!specialty || !specialty.id) return;
-        showConfirmation('¿Estás seguro de que deseas eliminar esta especialidad?', async () => {
+        showConfirmation('¿Seguro que querés eliminar esta especialidad?', async () => {
             try {
                 await api.delete(`/api/specialties/${specialty.id}`);
                 fetchSpecialties();
@@ -378,7 +378,7 @@ const AdminPanel = () => {
         }
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(value)) {
-            return 'Ingrese un email válido.';
+            return 'Ingresá un email válido.';
         }
         if (value.length > 100) {
             return 'El email no puede exceder 100 caracteres.';
@@ -392,7 +392,7 @@ const AdminPanel = () => {
         }
         const phoneRegex = /^[\d\s\-\(\)\+]{7,20}$/;
         if (!phoneRegex.test(value.trim())) {
-            return 'Ingrese un número de teléfono válido (7-20 dígitos).';
+            return 'Ingresá un número de teléfono válido (7-20 dígitos).';
         }
         return '';
     };
@@ -567,7 +567,7 @@ const AdminPanel = () => {
     };
 
     if (!isAdmin) {
-        return <Alert variant="danger">No tienes permisos para acceder a esta página.</Alert>;
+        return <Alert variant="danger">No tenés permisos para acceder a esta página.</Alert>;
     }
 
     return (
@@ -1029,7 +1029,7 @@ const AdminPanel = () => {
                                 </div>
                             )}
                             <Form.Text className="text-muted">
-                                Incluya código de área. Ej: +1234567890, (123) 456-7890
+                                Con código de área, por ejemplo 11-4455-1023.
                             </Form.Text>
                         </Form.Group>
                         {!selectedUser && (

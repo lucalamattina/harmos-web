@@ -312,21 +312,21 @@ const Reports = () => {
 
     const validatePatient = (value) => {
         if (!value || value === '') {
-            return 'Debe seleccionar un paciente.';
+            return 'Seleccioná un paciente.';
         }
         return '';
     };
 
     const validateSpecialty = (value) => {
         if (!value || value === '') {
-            return 'Debe seleccionar una especialidad.';
+            return 'Seleccioná una especialidad.';
         }
         return '';
     };
 
     const validateFile = (file) => {
         if (!file) {
-            return 'Debe seleccionar un archivo.';
+            return 'Seleccioná un archivo.';
         }
 
         // Validar extensión + MIME contra el allowlist combinado (docs + imágenes)
@@ -482,7 +482,7 @@ const Reports = () => {
         
         // Si hay errores de validación, no continuar
         if (titleErr || patientErr || specialtyErr || fileErr) {
-            setFormError('Por favor, corrige los errores antes de continuar.');
+            setFormError('Corregí los errores antes de continuar.');
             return;
         }
 
@@ -512,7 +512,7 @@ const Reports = () => {
             const { fieldErrors, message, status } = parseApiError(error, 'Error al crear el reporte');
 
             if (status === 403) {
-                setFormError('No tienes permiso para realizar esta acción');
+                setFormError('No tenés permiso para realizar esta acción');
                 return;
             }
 
@@ -538,7 +538,7 @@ const Reports = () => {
                     mapped = true;
                 }
                 if (mapped) {
-                    setFormError('Por favor, corrige los errores antes de continuar.');
+                    setFormError('Corregí los errores antes de continuar.');
                     return;
                 }
                 setFormError(message);
@@ -564,7 +564,7 @@ const Reports = () => {
             const { message, status } = parseApiError(error, 'Error al eliminar el reporte');
 
             if (status === 403) {
-                setError('No tienes permiso para realizar esta acción');
+                setError('No tenés permiso para realizar esta acción');
             } else if (status === 404) {
                 setError('El informe ya no existe.');
                 fetchReports(currentPage);
@@ -722,7 +722,7 @@ const Reports = () => {
         
         // Verificar si hay errores
         if (titleError || patientError || specialtyError || fileError) {
-            setEditFormError('Por favor, corrige los errores antes de continuar.');
+            setEditFormError('Corregí los errores antes de continuar.');
             return;
         }
 
@@ -746,7 +746,7 @@ const Reports = () => {
 
             // Verificar que al menos un campo ha cambiado
             if (formData.entries().next().done) {
-                setEditFormError('Debe modificar al menos un campo para actualizar el reporte.');
+                setEditFormError('Modificá al menos un campo para actualizar el informe.');
                 return;
             }
 
@@ -767,7 +767,7 @@ const Reports = () => {
             const { fieldErrors, message, status } = parseApiError(error, 'Error al actualizar el reporte');
 
             if (status === 403) {
-                setEditFormError('No tienes permiso para realizar esta acción');
+                setEditFormError('No tenés permiso para realizar esta acción');
                 return;
             }
 
@@ -802,7 +802,7 @@ const Reports = () => {
                     mapped = true;
                 }
                 if (mapped) {
-                    setEditFormError('Por favor, corrige los errores antes de continuar.');
+                    setEditFormError('Corregí los errores antes de continuar.');
                     return;
                 }
                 setEditFormError(message);
@@ -859,8 +859,8 @@ const Reports = () => {
             <Alert variant="info" className="mb-3">
                 <strong>Informes del Sistema:</strong>
                 {isAdmin
-                    ? ' Está viendo todos los informes de todos los terapeutas. Como administrador, puede eliminar cualquier informe.'
-                    : ' Está viendo los informes de sus pacientes. Solo puede eliminar los informes que usted ha creado.'}
+                    ? ' Estás viendo los informes de todos los terapeutas. Como administrador, podés eliminar cualquier informe.'
+                    : ' Estás viendo los informes de tus pacientes. Solo podés eliminar los informes que creaste vos.'}
             </Alert>
 
             {/* Filtros Colapsibles */}
@@ -1514,7 +1514,7 @@ const Reports = () => {
                     <Modal.Title>Confirmar Eliminación</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
-                    <p>¿Está seguro que desea eliminar el informe "{selectedReport?.title}"?</p>
+                    <p>¿Seguro que querés eliminar el informe "{selectedReport?.title}"?</p>
                     <Alert variant="warning">
                         <strong>Advertencia:</strong> Esta acción no se puede deshacer. El archivo asociado también será eliminado.
                     </Alert>

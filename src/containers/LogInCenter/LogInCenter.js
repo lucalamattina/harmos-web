@@ -60,7 +60,7 @@ const Center = () => {
                 setError("Usuario o contraseña incorrecta");
             }
         } catch (err) {
-            let message = "Error de autenticación. Por favor, intente nuevamente.";
+            let message = "Error de autenticación. Intentá de nuevo.";
             if (err.response && err.response.status === 401) {
                 message = "Usuario o contraseña incorrecta";
             } else if (err.response && err.response.data && err.response.data.message) {
@@ -78,7 +78,7 @@ const Center = () => {
 
     const validateEmail = (value) => {
         if (!/^\S+@\S+\.\S+$/.test(value)) {
-            return 'Ingresa un correo electrónico válido.';
+            return 'Ingresá un correo electrónico válido.';
         }
         return '';
     };

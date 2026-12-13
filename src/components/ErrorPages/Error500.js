@@ -37,7 +37,7 @@ const Error500 = () => {
                                     Ha ocurrido un error inesperado en nuestros servidores.
                                 </p>
                                 <Alert variant="warning" className="mt-3">
-                                    <strong>¿Qué puedes hacer?</strong>
+                                    <strong>¿Qué podés hacer?</strong>
                                     <ul className="list-unstyled mt-2 mb-0">
                                         <li>• Recargar la página</li>
                                         <li>• Intentar de nuevo en unos minutos</li>

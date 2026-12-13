@@ -1039,14 +1039,14 @@ const AnnouncementBoard = () => {
     };
 
     const handleDeleteAnnouncement = (id) => {
-        showConfirmation('¿Estás seguro de que deseas eliminar este anuncio?', async () => {
+        showConfirmation('¿Seguro que querés eliminar este anuncio?', async () => {
             try {
                 await api.delete(`/api/announcements/${id}`);
                 await fetchAnnouncements();
             } catch (err) {
                 const { message, status } = parseApiError(err, 'Error al eliminar el anuncio');
                 if (status === 403) {
-                    setError('No tienes permiso para realizar esta acción');
+                    setError('No tenés permiso para realizar esta acción');
                 } else if (status === 404) {
                     setError('El anuncio ya no existe.');
                     await fetchAnnouncements();
@@ -1094,7 +1094,7 @@ const AnnouncementBoard = () => {
         
         // Si hay errores de validación, no continuar
         if (titleErr || contentErr) {
-            setFormError('Por favor, corrige los errores antes de continuar.');
+            setFormError('Corregí los errores antes de continuar.');
             return;
         }
 
@@ -1209,7 +1209,7 @@ const AnnouncementBoard = () => {
         } catch (err) {
             const { fieldErrors, message, status } = parseApiError(err, 'Error al guardar el anuncio');
             if (status === 403) {
-                setFormError('No tienes permiso para realizar esta acción');
+                setFormError('No tenés permiso para realizar esta acción');
             } else if (status === 404) {
                 setFormError('El anuncio ya no existe.');
                 await fetchAnnouncements();
@@ -1448,7 +1448,7 @@ const AnnouncementBoard = () => {
                             <Form.Control
                                 as="textarea"
                                 rows={4}
-                                placeholder="Escribe el contenido del anuncio..."
+                                placeholder="Escribí el contenido del anuncio..."
                                 value={newAnnouncement.content}
                                 maxLength={5000}
                                 onChange={handleContentChange}
@@ -1523,7 +1523,7 @@ const AnnouncementBoard = () => {
                                 onChange={handleImageChange}
                             />
                             <Form.Text className="text-muted">
-                                Formatos permitidos: JPG, PNG, GIF. Tamaño máximo: 5MB por imagen. Puedes seleccionar múltiples imágenes.
+                                Formatos permitidos: JPG, PNG, GIF. Tamaño máximo: 5MB por imagen. Podés elegir varias imágenes.
                             </Form.Text>
                             {newAnnouncement.images.length > 0 && (
                                 <div className="mt-2">
@@ -1542,7 +1542,7 @@ const AnnouncementBoard = () => {
                                 onChange={handleFileChange}
                             />
                             <Form.Text className="text-muted">
-                                Puedes adjuntar documentos, PDFs, etc. Tamaño máximo: 10MB por archivo.
+                                Podés adjuntar documentos, PDF, etc. Tamaño máximo: 10MB por archivo.
                             </Form.Text>
                             {newAnnouncement.files.length > 0 && (
                                 <div className="mt-2">

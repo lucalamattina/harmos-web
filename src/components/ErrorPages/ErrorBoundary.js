@@ -55,7 +55,7 @@ class ErrorBoundary extends React.Component {
         // Por ahora, copiamos al clipboard
         navigator.clipboard.writeText(JSON.stringify(errorReport, null, 2))
             .then(() => alert('Información del error copiada al portapapeles'))
-            .catch(() => alert('Error al copiar. Revisa la consola para más detalles.'));
+            .catch(() => alert('Error al copiar. Revisá la consola para más detalles.'));
     };
 
     render() {

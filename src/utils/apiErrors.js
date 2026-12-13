@@ -1,7 +1,7 @@
 /**
  * Message shown when the backend rejects an action with 403 Forbidden.
  */
-export const PERMISSION_DENIED_MESSAGE = 'No tienes permiso para realizar esta acción';
+export const PERMISSION_DENIED_MESSAGE = 'No tenés permiso para realizar esta acción';
 
 /**
  * True when the error is an HTTP 403 Forbidden response.
