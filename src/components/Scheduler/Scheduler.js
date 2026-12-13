@@ -14,7 +14,14 @@ import { es } from 'date-fns/locale';
 import { AuthContext } from "../../context/AuthContext";
 import { FaChevronDown, FaChevronUp } from 'react-icons/fa';
 import { useMobileDetection } from '../../hooks/useMobileDetection';
-import { buildCalendarEvent } from './scheduleEvents';
+import { buildCalendarEvent, cardTitle } from './scheduleEvents';
+import { MineChip, MineChipField, MineLink } from '../MineFilter/MineFilter';
+
+const CARD_LABEL_KEY = 'harmos.scheduleCardLabel';
+const CARD_LABELS = [
+    { value: 'doctor', label: 'Terapeuta' },
+    { value: 'patient', label: 'Paciente' },
+];
 
 // Custom hook for debouncing a value
 function useDebounce(value, delay) {
@@ -115,7 +122,7 @@ const localizer = dateFnsLocalizer({
 });
 
 function Scheduler() {
-    const { isAdmin } = useContext(AuthContext);
+    const { isAdmin, currentUser } = useContext(AuthContext);
     const [show, setShow] = useState(false);
     const handleClose = () => setShow(false);
     const handleShow = () => setShow(true);
@@ -295,6 +302,24 @@ function Scheduler() {
     const [patientFilterTerm, setPatientFilterTerm] = useState('');
     const [selectedDoctorFilter, setSelectedDoctorFilter] = useState(null);
     const [selectedPatientFilter, setSelectedPatientFilter] = useState(null);
+    const [onlyMine, setOnlyMine] = useState(true);
+    const showMineChip = onlyMine && currentUser?.id != null;
+    const doctorIdFilter = showMineChip ? currentUser.id : selectedDoctorFilter?.id;
+    const [storedCardLabel, setStoredCardLabel] = useState(() => {
+        try {
+            return localStorage.getItem(CARD_LABEL_KEY);
+        } catch {
+            return null;
+        }
+    });
+    const cardLabel = storedCardLabel || (showMineChip ? 'patient' : 'doctor');
+    const changeCardLabel = (value) => {
+        setStoredCardLabel(value);
+        try {
+            localStorage.setItem(CARD_LABEL_KEY, value);
+        } catch {
+        }
+    };
     const [doctorFilterResults, setDoctorFilterResults] = useState([]);
     const [patientFilterResults, setPatientFilterResults] = useState([]);
 
@@ -315,7 +340,7 @@ function Scheduler() {
                 console.log('📅 Iniciando carga de horarios...');
                 
                 const params = {};
-                if (selectedDoctorFilter) params.doctorId = selectedDoctorFilter.id;
+                if (doctorIdFilter) params.doctorId = doctorIdFilter;
                 if (selectedPatientFilter) params.patientId = selectedPatientFilter.id;
 
                 console.log('📅 Parámetros de búsqueda:', params);
@@ -399,7 +424,7 @@ function Scheduler() {
                 
             } catch (err) {
                 const errorInfo = logError(ERROR_TYPES.API, 'fetchSchedules', err, {
-                    params: { selectedDoctorFilter, selectedPatientFilter },
+                    params: { doctorIdFilter, selectedPatientFilter },
                     networkStatus: networkStatus.isOnline
                 });
                 
@@ -422,13 +447,29 @@ function Scheduler() {
         };
 
         fetchSchedules();
-    }, [selectedDoctorFilter, selectedPatientFilter, currentDay]);
+    }, [doctorIdFilter, selectedPatientFilter, currentDay]);
 
     const handleClearFilters = () => {
         setDoctorFilterTerm('');
         setPatientFilterTerm('');
         setSelectedDoctorFilter(null);
         setSelectedPatientFilter(null);
+        setOnlyMine(false);
+    };
+
+    const changeOnlyMine = (value) => {
+        setOnlyMine(value);
+        setDoctorFilterTerm('');
+        setSelectedDoctorFilter(null);
+        setDoctorFilterResults([]);
+    };
+
+    const activeFilterCount = [showMineChip || selectedDoctorFilter, selectedPatientFilter].filter(Boolean).length;
+
+    const mineChipProps = {
+        label: isMobile ? 'Mis horarios' : `${currentUser?.name || 'Mis horarios'} (vos)`,
+        removeLabel: 'Quitar filtro de mis horarios',
+        onRemove: () => changeOnlyMine(false),
     };
 
     const handleSelectSlot = useCallback(({ start, end }) => {
@@ -729,6 +770,7 @@ function Scheduler() {
                         >
                             <i className="bi bi-funnel me-2"></i>
                             Filtros
+                            {!filtersExpanded && activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
                             {filtersExpanded ? <FaChevronUp className="ms-2" /> : <FaChevronDown className="ms-2" />}
                         </Button>
                         <Button 
@@ -739,6 +781,9 @@ function Scheduler() {
                             Limpiar Filtros
                         </Button>
                     </div>
+                    {showMineChip && !filtersExpanded && (
+                        <div className="mb-1"><MineChip {...mineChipProps} /></div>
+                    )}
                     <Collapse in={filtersExpanded}>
                         <div>
                             <Row>
@@ -777,20 +822,29 @@ function Scheduler() {
                         </Col>
                         <Col md={6}>
                             <Form.Group style={{ position: 'relative' }}>
-                                <Form.Label>Terapeuta</Form.Label>
+                                <div className="d-flex justify-content-between align-items-baseline">
+                                    <Form.Label>Terapeuta</Form.Label>
+                                    {!showMineChip && currentUser?.id != null && (
+                                        <MineLink onClick={() => changeOnlyMine(true)} />
+                                    )}
+                                </div>
                                 <InputGroup>
                                     <InputGroup.Text>
                                         <i className="bi bi-person"></i>
                                     </InputGroup.Text>
-                                    <Form.Control
-                                        type="text"
-                                        placeholder="Buscar por nombre de terapeuta..."
-                                        value={doctorFilterTerm}
-                                        onChange={e => {
-                                            setDoctorFilterTerm(e.target.value);
-                                            setSelectedDoctorFilter(null);
-                                        }}
-                                    />
+                                    {showMineChip ? (
+                                        <MineChipField {...mineChipProps} />
+                                    ) : (
+                                        <Form.Control
+                                            type="text"
+                                            placeholder="Buscar por nombre de terapeuta..."
+                                            value={doctorFilterTerm}
+                                            onChange={e => {
+                                                setDoctorFilterTerm(e.target.value);
+                                                setSelectedDoctorFilter(null);
+                                            }}
+                                        />
+                                    )}
                                 </InputGroup>
                                 {doctorFilterResults.length > 0 && (
                                     <ListGroup className="search-results-dropdown">
@@ -820,6 +874,20 @@ function Scheduler() {
                 <Card.Header>
                     <div className="d-flex justify-content-between align-items-center">
                         <span className="scheduler-card-title">Agenda por Días</span>
+                        <div className="card-label-switch" role="group" aria-label="Nombre que se muestra en cada turno">
+                            <span className="card-label-switch-caption">Mostrar:</span>
+                            {CARD_LABELS.map(({ value, label }) => (
+                                <button
+                                    key={value}
+                                    type="button"
+                                    className={cardLabel === value ? 'active' : ''}
+                                    aria-pressed={cardLabel === value}
+                                    onClick={() => changeCardLabel(value)}
+                                >
+                                    {label}
+                                </button>
+                            ))}
+                        </div>
                     </div>
 
 
@@ -863,6 +931,7 @@ function Scheduler() {
                             culture='es'
                             messages={messages}
                             components={components}
+                            titleAccessor={(event) => cardTitle(event, cardLabel)}
                             allDaySlot={false}
                             date={currentDay}
                             onNavigate={(date) => {}}
@@ -876,9 +945,10 @@ function Scheduler() {
             {/* Modals must be outside the main layout div */}
             <Modal show={show} onHide={handleClose}>
                 <Modal.Header closeButton>
-                    <Modal.Title>Turno: {seeEvent.title}</Modal.Title>
+                    <Modal.Title>Turno</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
+                    <p><strong>Terapeuta:</strong> {seeEvent.doctorName}</p>
                     <p><strong>Paciente:</strong> {seeEvent.patientName}</p>
                     <p><strong>Horario:</strong> {seeEvent.scheduleTime}</p>
 
@@ -1015,7 +1085,7 @@ function Scheduler() {
                 <Modal.Body>
                     {deleteError && <Alert variant="danger">{deleteError}</Alert>}
                     <p>¿Está seguro que desea eliminar este horario?</p>
-                    <p><strong>{scheduleToDelete?.title}</strong></p>
+                    <p><strong>{scheduleToDelete?.doctorName} con {scheduleToDelete?.patientName}</strong></p>
                 </Modal.Body>
                 <Modal.Footer>
                     <Button 
