@@ -37,3 +37,11 @@
     padding-top: 0.2rem;
     padding-bottom: 0.2rem;
 }
+
+@media (pointer: coarse) {
+    .mine-chip button {
+        min-width: 32px;
+        min-height: 32px;
+        margin: -0.25rem -0.2rem -0.25rem 0;
+    }
+}

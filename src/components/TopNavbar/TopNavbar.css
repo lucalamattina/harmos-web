@@ -142,8 +142,6 @@
   
   .nav-icon-button {
     padding: 0.4rem !important;
-    min-width: 40px;
-    min-height: 40px;
   }
   
   .notification-dropdown,
@@ -180,8 +178,6 @@
   
   .nav-icon-button {
     padding: 0.3rem !important;
-    min-width: 36px;
-    min-height: 36px;
   }
   
   .notification-dropdown,

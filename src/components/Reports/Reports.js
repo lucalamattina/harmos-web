@@ -27,7 +27,6 @@ import { ALLOWED_DOCUMENT_TYPES, validateFile as validateFileAgainstAllowlist } 
 import FileViewer from '../FileViewer/FileViewer';
 import { fetchReportFile, toViewerData, triggerDownload } from '../../utils/reportFiles';
 import './Reports.css';
-import '../mobile-fix.css';
 
 // Combined allowlist for reports: documents + a subset of images.
 // Backend now requires extension AND MIME to match simultaneously.
@@ -875,6 +874,7 @@ const Reports = () => {
                         <div className="d-flex gap-2">
                             <Button 
                                 variant="outline-secondary"
+                                className="text-nowrap"
                                 size="sm"
                                 onClick={clearFilters}
                             >
@@ -1044,7 +1044,7 @@ const Reports = () => {
                                         <td>{report.doctor?.name || 'N/A'}</td>
                                         <td className="date-text">{formatDate(report.date)}</td>
                                         <td>
-                                            <div className={`report-actions ${isMobile ? 'mobile-actions' : ''}`}>
+                                            <div className="report-actions">
                                                 <Button
                                                     variant="outline-info"
                                                     size="sm"

@@ -259,19 +259,18 @@
     }
     
     .report-actions .btn {
-        padding: 0.25rem 0.4rem !important;
-        min-width: 28px !important;
-        height: 28px !important;
-        font-size: 0.75rem !important;
-        border-radius: 4px !important;
+        padding: 0 !important;
+        min-width: 40px !important;
+        height: 44px !important;
+        border-radius: 6px !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
     }
     
     .report-actions .btn svg {
-        width: 12px !important;
-        height: 12px !important;
+        width: 16px !important;
+        height: 16px !important;
         margin: 0 !important;
     }
     
@@ -312,48 +311,9 @@
         justify-content: center !important;
     }
     
-    .report-actions .btn {
-        padding: 0.2rem 0.3rem !important;
-        min-width: 24px !important;
-        height: 24px !important;
-        font-size: 0.7rem !important;
-    }
-    
-    .report-actions .btn svg {
-        width: 10px !important;
-        height: 10px !important;
-    }
-    
     .reports-table th:first-child,
     .reports-table td:first-child {
         max-width: 100px;
-    }
-}
-
-/* Extra small mobile */
-@media (max-width: 400px) {
-    .report-actions .btn {
-        min-width: 22px !important;
-        height: 22px !important;
-        padding: 0.15rem 0.2rem !important;
-    }
-    
-    .report-actions .btn svg {
-        width: 9px !important;
-        height: 9px !important;
-    }
-}
-
-/* Landscape mobile optimization */
-@media (max-width: 768px) and (orientation: landscape) {
-    .report-actions {
-        flex-direction: row;
-        gap: 0.2rem;
-    }
-    
-    .report-actions .btn {
-        min-width: 26px;
-        height: 26px;
     }
 }
 
@@ -376,58 +336,6 @@
         min-width: 32px !important;
         height: 32px !important;
         margin: 0.1rem;
-    }
-}
-
-/* Estilos específicos para acciones móviles con clase directa */
-.mobile-actions {
-    gap: 0.2rem !important;
-    flex-direction: row !important;
-    justify-content: center !important;
-    align-items: center !important;
-}
-
-.mobile-actions .btn {
-    padding: 0.25rem 0.4rem !important;
-    min-width: 28px !important;
-    height: 28px !important;
-    font-size: 0.75rem !important;
-    border-radius: 4px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-}
-
-.mobile-actions .btn svg {
-    width: 12px !important;
-    height: 12px !important;
-    margin: 0 !important;
-}
-
-@media (max-width: 576px) {
-    .mobile-actions .btn {
-        padding: 0.2rem 0.3rem !important;
-        min-width: 24px !important;
-        height: 24px !important;
-        font-size: 0.7rem !important;
-    }
-    
-    .mobile-actions .btn svg {
-        width: 10px !important;
-        height: 10px !important;
-    }
-}
-
-@media (max-width: 400px) {
-    .mobile-actions .btn {
-        min-width: 22px !important;
-        height: 22px !important;
-        padding: 0.15rem 0.2rem !important;
-    }
-    
-    .mobile-actions .btn svg {
-        width: 9px !important;
-        height: 9px !important;
     }
 }
 
@@ -481,59 +389,4 @@
 
 .modal-body .form-label[data-optional]::after {
     display: none;
-}
-
-/* Estilos específicos para paginación de Bootstrap en móvil */
-@media (max-width: 768px) {
-    .pagination {
-        margin-bottom: 0 !important;
-        justify-content: center;
-    }
-    
-    .pagination .page-item .page-link {
-        padding: 0.25rem 0.5rem !important;
-        font-size: 0.75rem !important;
-        line-height: 1.2 !important;
-        min-width: 32px;
-        height: 32px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-    
-    .pagination .page-item:first-child .page-link,
-    .pagination .page-item:last-child .page-link {
-        padding: 0.25rem 0.4rem !important;
-        font-size: 0.7rem !important;
-    }
-}
-
-@media (max-width: 576px) {
-    .pagination .page-item .page-link {
-        padding: 0.2rem 0.4rem !important;
-        font-size: 0.7rem !important;
-        min-width: 28px;
-        height: 28px;
-    }
-    
-    .pagination .page-item:first-child .page-link,
-    .pagination .page-item:last-child .page-link {
-        padding: 0.2rem 0.3rem !important;
-        font-size: 0.65rem !important;
-    }
-}
-
-@media (max-width: 480px) {
-    .pagination .page-item .page-link {
-        padding: 0.15rem 0.3rem !important;
-        font-size: 0.65rem !important;
-        min-width: 24px;
-        height: 24px;
-    }
-    
-    .pagination .page-item:first-child .page-link,
-    .pagination .page-item:last-child .page-link {
-        padding: 0.15rem 0.25rem !important;
-        font-size: 0.6rem !important;
-    }
 }
