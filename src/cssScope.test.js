@@ -33,7 +33,6 @@ const isLoose = (selector) => {
 // Deuda conocida: reglas sueltas que ya existían. El número sólo puede bajar.
 // Cuando arregles un archivo, bajá su número (o borralo) para que no vuelva a subir.
 const KNOWN = {
-    'containers/LogInCenter/LogInCenter.css': 1,
 };
 
 const cssFiles = (dir) =>

@@ -70,13 +70,6 @@ body {
     width: 100%;
 }
 
-.input-group {
-    position: relative;
-    display: flex;
-    align-items: center;
-    width: 100%;
-}
-
 .input-icon {
     position: absolute;
     left: 14px;
