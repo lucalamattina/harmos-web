@@ -7,7 +7,7 @@
     gap: 12px;
 }
 
-/* Tablets en vertical (769 a 991 px): tarjetas en dos columnas. */
+/* Portrait tablets (769 to 991px): cards in two columns. */
 @media (min-width: 768.02px) {
     .mobile-card-list {
         display: grid;

@@ -20,7 +20,7 @@ const Notifications = () => {
         if (data) {
             setNotifications(data);
             setUnreadCount(data.filter(notif => !notif.read).length);
-            setError(''); // Limpiar error si la consulta fue exitosa
+            setError('');
         }
     }, []);
 
@@ -44,7 +44,6 @@ const Notifications = () => {
     const handleNotificationClick = async (notification) => {
         try {
             setError('');
-            // Marcar como leída
             await markNotificationAsRead(notification.id);
             setNotifications(notifications.map(notif => 
                 notif.id === notification.id 
@@ -53,12 +52,10 @@ const Notifications = () => {
             ));
             setUnreadCount(prev => Math.max(0, prev - 1));
 
-            // Obtener detalles del anuncio
             if (notification.announcementId) {
                 const announcementResponse = await api.get(`/api/announcements/${notification.announcementId}`);
                 setSelectedAnnouncement(announcementResponse.data);
                 
-                // Obtener nombre del autor
                 const authorResponse = await api.get(`/api/users/${announcementResponse.data.createdByUserId}`);
                 setAuthorName(authorResponse.data.name);
                 
@@ -76,15 +73,13 @@ const Notifications = () => {
         }
     };
 
-    // Usar el hook de sincronización periódica para notificaciones y estado del usuario
     const { syncNow } = usePeriodicSync(
-        handleNotificationsUpdate, // Callback para actualizar notificaciones
-        null, // No necesitamos callback personalizado para usuario (se maneja automáticamente en AuthContext)
-        120000 // 2 minutos
+        handleNotificationsUpdate,
+        null,
+        120000
     );
 
     useEffect(() => {
-        // Initial fetch solo si no se está sincronizando ya
         fetchNotifications();
     }, []);
 
@@ -149,7 +144,6 @@ const Notifications = () => {
                 </Dropdown.Menu>
             </Dropdown>
 
-            {/* Modal unificado para mostrar detalles del anuncio */}
             <AnnouncementModal
                 show={showAnnouncementModal}
                 onHide={() => setShowAnnouncementModal(false)}

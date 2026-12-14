@@ -70,7 +70,6 @@
     color: var(--harmos-muted);
 }
 
-/* Patients Table Styles */
 .profile-patients-table {
     margin-top: 1rem;
 }
@@ -97,7 +96,6 @@
     color: var(--harmos-primary);
 }
 
-/* Profile header for patients section */
 .profile-header h3 {
     margin: 0;
     font-weight: 600;
@@ -108,7 +106,6 @@
     animation: fadeIn 0.5s ease;
 }
 
-/* Responsive */
 @media (max-width: 768px) {
     .profile-container {
         padding: 1rem;

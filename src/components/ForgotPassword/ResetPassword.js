@@ -4,7 +4,7 @@ import { Form, Button, Alert, Spinner, InputGroup } from 'react-bootstrap';
 import api from '../../api/api';
 import { parseApiError } from '../../utils/apiErrors';
 import './ForgotPassword.css';
-import logo from '../../resources/images/Harmos-Logo-no-letras.png';
+import logo from '../../resources/images/harmos-logo-icon.png';
 import { FaExclamationCircle, FaCheckCircle, FaRegCircle, FaTimesCircle, FaEye, FaEyeSlash } from 'react-icons/fa';
 
 const ResetPassword = () => {
@@ -19,12 +19,11 @@ const ResetPassword = () => {
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
     const [isLoading, setIsLoading] = useState(false);
-    const [tokenStatus, setTokenStatus] = useState('checking'); // 'checking', 'valid', 'invalid', 'expired'
+    const [tokenStatus, setTokenStatus] = useState('checking'); // 'checking' | 'valid' | 'invalid' | 'expired'
     const [confirmTouched, setConfirmTouched] = useState(false);
     const [confirmError, setConfirmError] = useState('');
     const [submitted, setSubmitted] = useState(false);
 
-    // Requisitos de contraseña
     const passwordRequirements = [
         {
             label: 'Al menos 8 caracteres',
@@ -49,7 +48,6 @@ const ResetPassword = () => {
             setTokenStatus('invalid');
             return;
         }
-        // Validar el token con el endpoint
         const validateToken = async () => {
             try {
                 await api.get(`/api/users/validate-reset-token?token=${encodeURIComponent(token)}`);
@@ -67,7 +65,6 @@ const ResetPassword = () => {
         validateToken();
     }, [token]);
 
-    // Validación campo a campo
     const validatePassword = (value) => {
         if (value.length < 8) {
             return 'La contraseña debe tener al menos 8 caracteres.';
@@ -126,8 +123,7 @@ const ResetPassword = () => {
                 navigate('/login', { state: { resetSuccess: true } });
             }, 2000);
         } catch (err) {
-            // Usa el envelope { error } del backend cuando esté presente;
-            // si no, cae al mensaje genérico en español.
+            // Use the backend { error } envelope when present, otherwise a generic message.
             const { message: parsedMessage } = parseApiError(
                 err,
                 'Ocurrió un error al cambiar la contraseña. Intentá de nuevo.'

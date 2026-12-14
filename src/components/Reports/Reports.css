@@ -38,8 +38,6 @@
     font-size: 1.1rem;
 }
 
-/* Mejora de iconos para mejor visualización horizontal */
-
 .modal-header-reports {
     background: linear-gradient(135deg, var(--harmos-primary) 0%, var(--harmos-primary-dark) 100%);
     color: white;
@@ -89,14 +87,12 @@
     animation: fadeIn 0.5s ease;
 }
 
-/* Responsive para tablets */
 @media (max-width: 1024px) {
     .reports-container {
         padding: 1.5rem;
     }
 }
 
-/* Mobile responsive */
 @media (max-width: 768px) {
     .reports-container {
         padding: 1rem;
@@ -112,7 +108,6 @@
     
 }
 
-/* Small mobile */
 @media (max-width: 576px) {
     .reports-container {
         padding: 0.8rem;

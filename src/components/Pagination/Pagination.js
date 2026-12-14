@@ -5,7 +5,7 @@ import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import { pageItems } from './pageItems';
 import './Pagination.css';
 
-// Paginado común a todas las pantallas. `page` va en base 0, como lo devuelve la API.
+// Pagination shared by every screen. `page` is 0-based, as returned by the API.
 const Pagination = ({ page, totalPages, onChange, className = '' }) => {
     if (!totalPages || totalPages <= 1) return null;
 

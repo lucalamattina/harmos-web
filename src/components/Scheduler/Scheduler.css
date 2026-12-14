@@ -2,15 +2,13 @@
     text-align: center;
 }
 
-/* Vista desktop - asegurar que se muestren múltiples días */
 @media (min-width: 768.02px) {
-    /* 768.02 y no 769: con zoom el ancho puede ser fraccionario (768,5 px)
-     * y quedaría fuera de max-width: 768px y de min-width: 769px. */
+    /* 768.02 instead of 769: with browser zoom the width can be fractional
+     * (768.5px) and would fall outside both max-width: 768px and min-width: 769px. */
     .mobile-navigation {
         display: none !important;
     }
     
-    /* Mostrar todas las columnas en desktop */
     .rbc-time-view .rbc-time-header .rbc-header {
         display: block !important;
     }
@@ -35,8 +33,8 @@
 
 .search-results-dropdown {
     position: absolute;
-    z-index: 1050; /* Ensure it's above other elements in the modal */
-    width: calc(100% - 2rem); /* Adjust based on modal padding */
+    z-index: 1050;
+    width: calc(100% - 2rem);
     max-height: 200px;
     overflow-y: auto;
     border: 1px solid #ced4da;
@@ -52,12 +50,10 @@
     background-color: #f8f9fa;
 }
 
-/* En tu archivo CSS global o en un componente con estilos */
 .rbc-allday-cell {
   display: none !important;
 }
 
-/* Opcional: Para la vista de semana, también podrías necesitar esto */
 .rbc-time-header-content .rbc-row-bg:first-child {
   display: none !important;
 }
@@ -67,7 +63,6 @@
     font-weight: 600;
 }
 
-/* Estilos para la navegación de 3 días */
 .three-day-navigation {
     background: #f8f9fa;
     border-radius: 8px;
@@ -87,7 +82,6 @@
     white-space: nowrap;
 }
 
-/* Mejor visualización del calendario de 3 días */
 .rbc-calendar {
     font-size: 0.9rem;
 }
@@ -123,7 +117,7 @@
     border-top: 1px solid #f8f9fa;
 }
 
-/* Eliminar marcado del día actual - versión simple */
+/* Don't highlight the current day */
 .rbc-today {
     background-color: inherit !important;
     background: inherit !important;
@@ -146,7 +140,6 @@
     background: linear-gradient(135deg, var(--harmos-primary-dark) 0%, #005f62 100%);
 }
 
-/* Responsive para tablets */
 @media (max-width: 1024px) {
     .scheduler-container {
         padding: 1.5rem;
@@ -168,7 +161,6 @@
     }
 }
 
-/* Mobile responsive - Vista semanal compacta para móviles */
 @media (max-width: 768px) {
     .scheduler{
         width: 100%;
@@ -200,20 +192,18 @@
     
     .rbc-time-header {
         background: linear-gradient(135deg, var(--harmos-primary) 0%, var(--harmos-primary-dark) 100%);
-        min-width: 700px; /* Ancho mínimo para mostrar toda la semana */
+        min-width: 700px;
     }
     
-    /* Vista de semana en móviles con scroll horizontal */
     .rbc-time-view {
         overflow-x: auto;
         width: 100%;
         -webkit-overflow-scrolling: touch;
-        min-width: 700px; /* Mismo ancho mínimo */
+        min-width: 700px;
     }
     
-    /* Mejorar visualización de días en móvil */
     .rbc-time-header .rbc-header {
-        min-width: 85px; /* Ancho compacto por día */
+        min-width: 85px;
         text-align: center;
         font-size: 0.7rem;
         font-weight: 600;
@@ -223,7 +213,7 @@
     }
     
     .rbc-time-content .rbc-day-slot {
-        min-width: 85px; /* Mismo ancho que el header */
+        min-width: 85px;
         border-right: 1px solid #eee;
     }
     
@@ -252,7 +242,7 @@
     
     .rbc-time-content {
         height: 400px;
-        min-width: 700px; /* Consistente con el header */
+        min-width: 700px;
     }
     
     .rbc-event {
@@ -286,7 +276,6 @@
     }
 }
 
-/* Small mobile */
 @media (max-width: 576px) {
     .scheduler-container {
         padding: 0.8rem;
@@ -294,7 +283,7 @@
     
     .rbc-time-view {
         height: 380px;
-        min-width: 600px; /* Más compacto */
+        min-width: 600px;
     }
     
     .rbc-time-content {
@@ -307,7 +296,7 @@
     }
     
     .rbc-time-header .rbc-header {
-        min-width: 70px; /* Más compacto */
+        min-width: 70px;
         font-size: 0.65rem;
         padding: 0.3rem 0.1rem;
     }
@@ -335,7 +324,6 @@
     }
 }
 
-/* Extra small mobile */
 @media (max-width: 400px) {
     .rbc-time-view {
         height: 350px;
@@ -367,7 +355,6 @@
     }
 }
 
-/* Landscape mobile optimization */
 @media (max-width: 768px) and (orientation: landscape) {
     .three-day-navigation .d-flex {
         flex-direction: row;
@@ -383,7 +370,6 @@
     }
 }
 
-/* Touch device optimizations */
 @media (hover: none) and (pointer: coarse) {
     .rbc-event {
         min-height: 24px;
@@ -403,7 +389,6 @@
     }
 }
 
-/* High contrast mode */
 @media (prefers-contrast: high) {
     .rbc-time-header {
         background: #000 !important;
@@ -422,7 +407,6 @@
     }
 }
 
-/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
     .rbc-event,
     .three-day-navigation .btn {
@@ -437,7 +421,6 @@
 
 
 
-/* Week indicator styling */
 .scheduler-week-indicator {
     background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
     border-radius: 8px;
@@ -448,7 +431,6 @@
 
 
 
-/* Enhanced week indicator for mobile */
 @media (max-width: 768px) {
     .scheduler-week-indicator {
         margin: 8px 0;
@@ -457,9 +439,8 @@
     }
 }
 
-/* **ESTILOS ESPECÍFICOS PARA IPHONE/SAFARI** */
+/* iOS Safari */
 @supports (-webkit-touch-callout: none) {
-    /* Específico para iOS/Safari */
     .Scheduler {
         -webkit-transform: translateZ(0) !important;
         transform: translateZ(0) !important;

@@ -2,10 +2,10 @@ import fs from 'fs';
 import path from 'path';
 import postcss from 'postcss';
 
-// En CRA todo el CSS es global: una regla como `.btn-primary { … }` en el CSS de
-// una pantalla cambia los botones de toda la app. En los CSS de componentes,
-// una regla sobre una clase de Bootstrap tiene que ir detrás de una clase propia
-// (por ejemplo `.profile-container .btn-primary`). Lo global va en index.css.
+// In CRA all CSS is global: a rule like `.btn-primary { … }` in one screen's CSS
+// changes the buttons of the whole app. In component CSS, a rule on a Bootstrap
+// class must be scoped behind a class of its own (for example
+// `.profile-container .btn-primary`). Global rules go in index.css.
 const BOOTSTRAP_CLASS = new RegExp('^\\.(' + [
     'btn', 'btn-(primary|secondary|success|danger|warning|info|light|dark|link|outline-[a-z]+|sm|lg|close|check|toolbar|group[a-z-]*)',
     'form-(control|label|select|check[a-z-]*|text|range|floating|switch)', 'input-group[a-z-]*', 'is-(in)?valid', '(in)?valid-feedback',
@@ -16,22 +16,22 @@ const BOOTSTRAP_CLASS = new RegExp('^\\.(' + [
     'small', 'lead', 'list-unstyled', 'collapse', 'show', 'active', 'disabled',
     'dropdown(-[a-z-]+)?', 'nav', 'nav-(link|item|tabs|pills|fill)', 'navbar(-(brand|nav|toggler|collapse|expand[a-z-]*|light|dark|text))?',
     'list-group[a-z-]*', 'pagination(-[a-z]+)?', 'page-(item|link)', 'progress(-bar)?', 'spinner-[a-z-]+', 'container(-fluid)?',
-    // Font Awesome no es Bootstrap, pero también es global.
+    // Font Awesome is not Bootstrap, but it is global too.
     'fa-[a-z-]+',
 ].join('|') + ')$');
 
-// Suelta = el primer tramo del selector sólo tiene clases de Bootstrap.
-// `button.btn` o `.btn:not(.x)` cuentan; `.card-header.profile-header`,
-// `.dropdown-toggle#id` o `.profile-container .btn` no.
+// Loose = the first compound of the selector only has Bootstrap classes.
+// `button.btn` or `.btn:not(.x)` count; `.card-header.profile-header`,
+// `.dropdown-toggle#id` or `.profile-container .btn` don't.
 const isLoose = (selector) => {
-    // Se ignora lo que va entre paréntesis (:not(...), :has(...)).
+    // Whatever is inside parentheses (:not(...), :has(...)) is ignored.
     const first = selector.trim().split(/\s*[\s>+~]\s*/)[0].replace(/\([^)]*\)/g, '');
     const classes = first.match(/\.[\w-]+/g);
     return !!classes && !first.includes('#') && classes.every((c) => BOOTSTRAP_CLASS.test(c));
 };
 
-// Deuda conocida: reglas sueltas que ya existían. El número sólo puede bajar.
-// Cuando arregles un archivo, bajá su número (o borralo) para que no vuelva a subir.
+// Known debt: loose rules per file that predate this test. The count can only go down;
+// when you fix a file, lower its number (or remove it) so it can't grow back.
 const KNOWN = {
 };
 
@@ -67,28 +67,28 @@ const looseRules = () => {
     return found;
 };
 
-describe('CSS de componentes con alcance', () => {
+describe('scoped component CSS', () => {
     const found = looseRules();
 
-    it('no suma reglas sueltas sobre clases de Bootstrap', () => {
+    it('adds no loose rules on Bootstrap classes', () => {
         const over = Object.entries(found)
             .filter(([file, selectors]) => selectors.length > (KNOWN[file] ?? 0))
-            .map(([file, selectors]) => ({ file, permitidas: KNOWN[file] ?? 0, selectors }));
+            .map(([file, selectors]) => ({ file, allowed: KNOWN[file] ?? 0, selectors }));
         expect(over).toEqual([]);
     });
 
-    it('tiene la deuda conocida al día', () => {
+    it('keeps the known debt up to date', () => {
         const stale = Object.entries(KNOWN)
             .filter(([file, allowed]) => (found[file]?.length ?? 0) < allowed)
-            .map(([file, allowed]) => ({ file, permitidas: allowed, hay: found[file]?.length ?? 0 }));
+            .map(([file, allowed]) => ({ file, allowed, actual: found[file]?.length ?? 0 }));
         expect(stale).toEqual([]);
     });
 });
 
-// Los nombres de @keyframes también son globales: si dos archivos definen el
-// mismo nombre, gana el último que se cargó en todas las pantallas.
-describe('@keyframes sin nombres repetidos', () => {
-    it('no define el mismo @keyframes en dos lugares', () => {
+// @keyframes names are global too: if two files define the same name, the one
+// loaded last wins on every screen.
+describe('@keyframes names are unique', () => {
+    it('does not define the same @keyframes in two places', () => {
         const where = {};
         cssFiles(__dirname).forEach((file) => {
             postcss.parse(fs.readFileSync(file, 'utf8')).walkAtRules(/keyframes$/, (rule) => {

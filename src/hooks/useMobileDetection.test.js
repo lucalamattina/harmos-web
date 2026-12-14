@@ -1,8 +1,8 @@
 import { renderHook, act } from '@testing-library/react';
 import { useMobileDetection, useCardLayout, MOBILE_QUERY } from './useMobileDetection';
 
-// matchMedia falso. Con legacy=true solo ofrece addListener/removeListener,
-// como Safari < 14.
+// Fake matchMedia. With legacy=true it only offers addListener/removeListener,
+// like Safari < 14.
 const mockMatchMedia = (initial, { legacy = false } = {}) => {
     const listeners = new Set();
     const mql = { matches: initial, media: MOBILE_QUERY };
@@ -29,7 +29,7 @@ describe('useMobileDetection', () => {
         window.innerWidth = originalWidth;
     });
 
-    it('devuelve true desde el primer render en celular', () => {
+    it('returns true from the first render on a phone', () => {
         mockMatchMedia(true);
         const renders = [];
         renderHook(() => { const v = useMobileDetection(); renders.push(v); return v; });
@@ -37,7 +37,7 @@ describe('useMobileDetection', () => {
         expect(window.matchMedia).toHaveBeenCalledWith('(max-width: 768px)');
     });
 
-    it('se actualiza al cruzar el corte y limpia el listener', () => {
+    it('updates when crossing the breakpoint and removes the listener', () => {
         const media = mockMatchMedia(false);
         const { result, unmount } = renderHook(() => useMobileDetection());
         expect(result.current).toBe(false);
@@ -49,7 +49,7 @@ describe('useMobileDetection', () => {
         expect(media.listeners.size).toBe(0);
     });
 
-    it('se resincroniza si el ancho cambió entre el render y el efecto', () => {
+    it('resyncs if the width changed between render and effect', () => {
         const media = mockMatchMedia(false);
         const original = window.matchMedia;
         let calls = 0;
@@ -58,7 +58,7 @@ describe('useMobileDetection', () => {
         expect(result.current).toBe(true);
     });
 
-    it('funciona con addListener/removeListener', () => {
+    it('works with addListener/removeListener', () => {
         const media = mockMatchMedia(false, { legacy: true });
         const { result, unmount } = renderHook(() => useMobileDetection());
         act(() => media.set(true));
@@ -67,17 +67,17 @@ describe('useMobileDetection', () => {
         expect(media.listeners.size).toBe(0);
     });
 
-    describe('sin matchMedia', () => {
+    describe('without matchMedia', () => {
         beforeEach(() => { delete window.matchMedia; });
 
         it.each([[768, true], [769, false], [500, true], [1024, false]])(
-            'con %ipx de ancho devuelve %s', (width, expected) => {
+            'at %ipx wide returns %s', (width, expected) => {
                 window.innerWidth = width;
                 const { result } = renderHook(() => useMobileDetection());
                 expect(result.current).toBe(expected);
             });
 
-        it('se actualiza con resize y limpia el listener', () => {
+        it('updates on resize and removes the listener', () => {
             window.innerWidth = 1024;
             const remove = jest.spyOn(window, 'removeEventListener');
             const { result, unmount } = renderHook(() => useMobileDetection());
@@ -90,7 +90,7 @@ describe('useMobileDetection', () => {
     });
 
     describe('useCardLayout', () => {
-        it('usa el corte de 991.98px', () => {
+        it('uses the 991.98px breakpoint', () => {
             mockMatchMedia(true);
             const { result } = renderHook(() => useCardLayout());
             expect(result.current).toBe(true);
@@ -98,7 +98,7 @@ describe('useMobileDetection', () => {
         });
 
         it.each([[820, true], [991, true], [992, false]])(
-            'sin matchMedia, con %ipx de ancho devuelve %s', (width, expected) => {
+            'without matchMedia, at %ipx wide returns %s', (width, expected) => {
                 delete window.matchMedia;
                 window.innerWidth = width;
                 const { result } = renderHook(() => useCardLayout());

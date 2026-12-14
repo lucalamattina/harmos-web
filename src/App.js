@@ -24,12 +24,10 @@ const App = () => {
             <AuthProvider>
                 <div className="app-container">
                 <Routes>
-                    {/* Public routes without navigation */}
                     <Route path="/login" element={<LogIn/>}/>
                     <Route path="/forgot-password" element={<ForgotPassword/>}/>
                     <Route path="/reset-password" element={<ResetPassword/>}/>
                     
-                    {/* Protected routes with navigation */}
                     <Route element={<PrivateRoute />}>
                         <Route path="/" element={
                             <>
@@ -101,10 +99,8 @@ const App = () => {
                                 <Footer/>
                             </>
                         }/>
-                        {/* Error pages */}
                         <Route path="/error/500" element={<Error500 />} />
                         <Route path="/error/503" element={<Error503 />} />
-                        {/* Redirect old Spanish routes to English routes */}
                         <Route path="/informes" element={<Navigate to="/reports" replace />} />
                         <Route path="*" element={
                             <>

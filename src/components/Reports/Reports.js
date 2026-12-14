@@ -19,7 +19,7 @@ import api from '../../api/api';
 import { AuthContext } from '../../context/AuthContext';
 import { getTokenUserId } from '../../utils/auth';
 import { useMobileDetection, useCardLayout } from '../../hooks/useMobileDetection';
-import { usePeriodicSync } from '../../hooks/usePeriodicSync'; // Importar el hook
+import { usePeriodicSync } from '../../hooks/usePeriodicSync';
 import { formatDate, formatShortDate } from '../../utils/dateUtils';
 import { parseApiError } from '../../utils/apiErrors';
 import Pagination from '../Pagination/Pagination';
@@ -29,8 +29,7 @@ import { MobileCard, MobileCardActions, MobileCardList, MoreActionsMenu } from '
 import { fetchReportFile, toViewerData, triggerDownload } from '../../utils/reportFiles';
 import './Reports.css';
 
-// Combined allowlist for reports: documents + a subset of images.
-// Backend now requires extension AND MIME to match simultaneously.
+// Reports accept documents plus a subset of images; extension and MIME must both match.
 const REPORT_FILE_ALLOWLIST = {
     ...ALLOWED_DOCUMENT_TYPES,
     jpg:  'image/jpeg',
@@ -43,20 +42,16 @@ const REPORT_MAX_SIZE_BYTES = 25 * 1024 * 1024;
 const Reports = () => {
     const { isAdmin, currentUser: user } = useContext(AuthContext);
     const isMobile = useMobileDetection();
-    // Tarjetas en vez de tabla: celulares y tablets en vertical (hasta 991 px).
+    // Cards instead of a table on phones and portrait tablets (up to 991px).
     const showCards = useCardLayout();
     
-    // Hook para sincronización manual
-    const { syncNow } = usePeriodicSync(() => {}); // El callback es opcional si solo queremos syncNow
+    const { syncNow } = usePeriodicSync(() => {});
 
-    
-    // Estados principales
     const [reports, setReports] = useState([]);
     const [loading, setLoading] = useState(true);
     const [tableLoading, setTableLoading] = useState(false);
     const [error, setError] = useState(null);
     
-    // Estados para filtros
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedPatient, setSelectedPatient] = useState('');
     const [selectedSpecialty, setSelectedSpecialty] = useState('');
@@ -65,27 +60,23 @@ const Reports = () => {
     const [specialties, setSpecialties] = useState([]);
     const [doctors, setDoctors] = useState([]);
     
-    // Estados para modales
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [showEditModal, setShowEditModal] = useState(false);
     const [showViewModal, setShowViewModal] = useState(false);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [selectedReport, setSelectedReport] = useState(null);
     
-    // Estados para FileViewer
     const [showFileViewer, setShowFileViewer] = useState(false);
     const [selectedFileData, setSelectedFileData] = useState(null);
     const [fileViewerLoading, setFileViewerLoading] = useState(false);
     const [viewerReportId, setViewerReportId] = useState(null);
     const [fileViewerError, setFileViewerError] = useState(null);
     
-    // Estados para paginación
     const [currentPage, setCurrentPage] = useState(0);
     const [pageSize] = useState(10);
     const [totalPages, setTotalPages] = useState(0);
     const [totalElements, setTotalElements] = useState(0);
     
-    // Estados para formularios
     const [newReport, setNewReport] = useState({
         title: '',
         patientId: '',
@@ -93,7 +84,6 @@ const Reports = () => {
         file: null
     });
 
-    // Estados para formulario de edición
     const [editReport, setEditReport] = useState({
         id: null,
         title: '',
@@ -102,7 +92,6 @@ const Reports = () => {
         file: null
     });
 
-    // Estados de validación de formulario
     const [titleError, setTitleError] = useState('');
     const [patientError, setPatientError] = useState('');
     const [specialtyError, setSpecialtyError] = useState('');
@@ -113,7 +102,6 @@ const Reports = () => {
     const [fileTouched, setFileTouched] = useState(false);
     const [formError, setFormError] = useState('');
 
-    // Estados de validación para formulario de edición
     const [editTitleError, setEditTitleError] = useState('');
     const [editPatientError, setEditPatientError] = useState('');
     const [editSpecialtyError, setEditSpecialtyError] = useState('');
@@ -124,24 +112,20 @@ const Reports = () => {
     const [editFileTouched, setEditFileTouched] = useState(false);
     const [editFormError, setEditFormError] = useState('');
 
-    // Estado para evitar que se ejecuten ambos useEffect al mismo tiempo
+    // Keeps the filter effect and the page effect from both fetching at once.
     const [isFilterChange, setIsFilterChange] = useState(false);
 
-    // Estados de guardado para evitar doble submit
     const [creating, setCreating] = useState(false);
     const [updating, setUpdating] = useState(false);
     const [deleting, setDeleting] = useState(false);
 
-    // Estado para filtros colapsibles - inicializar como false y luego ajustar
     const [filtersExpanded, setFiltersExpanded] = useState(!isMobile);
 
-    // Estado para ordenamiento (default: date desc, mismo comportamiento previo)
     const [sortBy, setSortBy] = useState('date');
     const [sortDirection, setSortDirection] = useState('desc');
 
     const fetchReports = useCallback(async (page = 0) => {
         try {
-            // Si es la primera carga, usar loading completo, sino solo tabla
             if (loading) {
                 setLoading(true);
             } else {
@@ -154,16 +138,13 @@ const Reports = () => {
             params.append('sortBy', sortBy);
             params.append('sortDirection', sortDirection);
             
-            // Agregar filtros - todos los usuarios pueden usar estos filtros
             if (selectedPatient) params.append('patientId', selectedPatient);
             if (selectedSpecialty) params.append('specialtyId', selectedSpecialty);
             if (selectedDoctor) params.append('doctorId', selectedDoctor);
             if (searchTerm.trim()) params.append('title', searchTerm.trim());
             
-            // Todos los usuarios ven todos los reportes usando el endpoint /all con paginación
             const response = await api.get(`/api/reports/all?${params.toString()}`);
             
-            // Manejar la respuesta paginada
             const responseData = response.data;
             if (responseData && Array.isArray(responseData.reports)) {
                 setReports(responseData.reports);
@@ -187,44 +168,38 @@ const Reports = () => {
         }
     }, [pageSize, selectedPatient, selectedSpecialty, selectedDoctor, searchTerm, sortBy, sortDirection, loading]);
 
-    // Cargar datos iniciales
     useEffect(() => {
         fetchPatients();
         fetchSpecialties();
         fetchDoctors();
-        // Cargar reportes en el primer render
         fetchReports(0);
     }, [fetchReports]);
 
-    // Recargar reportes cuando cambien filtros (con debounce para searchTerm)
     useEffect(() => {
         const timeoutId = setTimeout(() => {
             setIsFilterChange(true);
-            setCurrentPage(0); // Reset a primera página cuando cambien filtros
+            setCurrentPage(0);
             fetchReports(0);
             setIsFilterChange(false);
-        }, searchTerm ? 500 : 0); // Debounce de 500ms para búsqueda de texto
+        }, searchTerm ? 500 : 0);
 
         return () => clearTimeout(timeoutId);
-    }, [selectedPatient, selectedSpecialty, selectedDoctor, searchTerm, sortBy, sortDirection, fetchReports]); // Agregamos fetchReports como dependencia
+    }, [selectedPatient, selectedSpecialty, selectedDoctor, searchTerm, sortBy, sortDirection, fetchReports]);
 
-    // Cargar reportes cuando cambie la página (pero no si es un cambio de filtro)
+    // Page changes fetch here, unless the change came from a filter.
     useEffect(() => {
         if (!isFilterChange) {
             fetchReports(currentPage);
         }
     }, [currentPage, fetchReports, isFilterChange]);
 
-    // Configurar filtros según el dispositivo
     useEffect(() => {
-        // En PC: expandidos, en móvil: minimizados
         setFiltersExpanded(!isMobile);
     }, [isMobile]);
 
     const fetchPatients = async () => {
         try {
-            // Los admins ven todos los pacientes. Los terapeutas sólo los propios:
-            // el backend ya no los filtra, así que se envía doctorId explícitamente.
+            // Admins see every patient; therapists only their own, so doctorId is sent explicitly.
             const params = new URLSearchParams({ page: '0', size: '1000' });
             if (!isAdmin) {
                 const userId = getTokenUserId();
@@ -272,7 +247,6 @@ const Reports = () => {
 
     const fetchDoctors = async () => {
         try {
-            // Usar parámetros para obtener todos los doctores
             const response = await api.get('/api/users?page=0&size=1000');
             const doctorsData = response.data;
             if (Array.isArray(doctorsData)) {
@@ -290,7 +264,6 @@ const Reports = () => {
         }
     };
 
-    // Funciones de validación
     const validateTitle = (value) => {
         if (!value || value.trim().length === 0) {
             return 'El título es obligatorio.';
@@ -323,13 +296,11 @@ const Reports = () => {
             return 'Seleccioná un archivo.';
         }
 
-        // Validar extensión + MIME contra el allowlist combinado (docs + imágenes)
         const mismatch = validateFileAgainstAllowlist(file, REPORT_FILE_ALLOWLIST);
         if (mismatch) {
             return mismatch;
         }
 
-        // Validar tamaño (25MB)
         if (file.size > REPORT_MAX_SIZE_BYTES) {
             return 'El archivo no puede exceder 25MB.';
         }
@@ -337,7 +308,6 @@ const Reports = () => {
         return '';
     };
 
-    // Manejadores de cambio con validación en tiempo real
     const handleTitleChange = (e) => {
         const value = e.target.value;
         setNewReport(prev => ({ ...prev, title: value }));
@@ -374,7 +344,6 @@ const Reports = () => {
         if (formError) setFormError('');
     };
 
-    // Manejadores de blur
     const handleTitleBlur = () => {
         setTitleTouched(true);
         setTitleError(validateTitle(newReport.title));
@@ -395,7 +364,6 @@ const Reports = () => {
         setFileError(validateFile(newReport.file));
     };
 
-    // Función para limpiar errores
     const clearFormErrors = () => {
         setTitleError('');
         setPatientError('');
@@ -421,17 +389,14 @@ const Reports = () => {
         setShowCreateModal(true);
     };
 
-    // Funciones para cerrar modales con limpieza de errores
     const handleCloseCreateModal = () => {
         setShowCreateModal(false);
         setNewReport({ title: '', patientId: '', specialtyId: '', file: null });
         clearFormErrors();
     };
 
-    // Los reportes ya están filtrados por el servidor - usar useMemo para optimización
     const filteredReports = useMemo(() => reports || [], [reports]);
 
-    // Funciones para manejar el archivo
     const handleFilePreview = async (report) => {
         setFileViewerError(null);
         setSelectedFileData(null);
@@ -463,20 +428,16 @@ const Reports = () => {
         }
     };
 
-    // Funciones CRUD
     const handleCreateReport = async (e) => {
         e.preventDefault();
         
-        // Limpiar errores previos
         setFormError('');
         
-        // Marcar todos los campos como touched
         setTitleTouched(true);
         setPatientTouched(true);
         setSpecialtyTouched(true);
         setFileTouched(true);
         
-        // Validar todos los campos
         const titleErr = validateTitle(newReport.title);
         const patientErr = validatePatient(newReport.patientId);
         const specialtyErr = validateSpecialty(newReport.specialtyId);
@@ -487,7 +448,6 @@ const Reports = () => {
         setSpecialtyError(specialtyErr);
         setFileError(fileErr);
         
-        // Si hay errores de validación, no continuar
         if (titleErr || patientErr || specialtyErr || fileErr) {
             setFormError('Corregí los errores antes de continuar.');
             return;
@@ -510,8 +470,8 @@ const Reports = () => {
             setShowCreateModal(false);
             setNewReport({ title: '', patientId: '', specialtyId: '', file: null });
             clearFormErrors();
-            fetchReports(0); // Volver a la primera página después de crear
-            syncNow(); // Forzar actualización de notificaciones
+            fetchReports(0);
+            syncNow();
             setCurrentPage(0);
             setError(null);
         } catch (error) {
@@ -540,7 +500,7 @@ const Reports = () => {
                     setSpecialtyError(fieldErrors.specialtyId);
                     mapped = true;
                 }
-                // doctorId is server-derived for POST, but surface it if present.
+                // doctorId is derived by the server on POST, but surface it if present.
                 if (fieldErrors.doctorId) {
                     mapped = true;
                 }
@@ -564,7 +524,7 @@ const Reports = () => {
             await api.delete(`/api/reports/${selectedReport.id}`);
             setShowDeleteModal(false);
             setSelectedReport(null);
-            fetchReports(currentPage); // Mantener la página actual después de eliminar
+            fetchReports(currentPage);
             setError(null);
         } catch (error) {
             console.error('Error al eliminar reporte:', error);
@@ -602,7 +562,6 @@ const Reports = () => {
         setShowDeleteModal(true);
     };
 
-    // Funciones para editar reportes
     const openEditModal = (report) => {
         setSelectedReport(report);
         setEditReport({
@@ -610,7 +569,7 @@ const Reports = () => {
             title: report.title || '',
             patientId: report.patient?.id || '',
             specialtyId: report.specialty?.id || '',
-            file: null // El archivo se maneja por separado
+            file: null
         });
         clearEditFormErrors();
         setShowEditModal(true);
@@ -622,17 +581,14 @@ const Reports = () => {
         clearEditFormErrors();
     };
 
-    // Funciones de validación para edición (reutilizamos las existentes)
     const validateEditTitle = (value) => validateTitle(value);
     const validateEditPatient = (value) => validatePatient(value);
     const validateEditSpecialty = (value) => validateSpecialty(value);
     const validateEditFile = (file) => {
-        // Para edición, el archivo es opcional
         if (!file) return '';
         return validateFile(file);
     };
 
-    // Manejadores de cambio para formulario de edición
     const handleEditTitleChange = (e) => {
         const value = e.target.value;
         setEditReport(prev => ({ ...prev, title: value }));
@@ -669,7 +625,6 @@ const Reports = () => {
         if (editFormError) setEditFormError('');
     };
 
-    // Manejadores de blur para formulario de edición
     const handleEditTitleBlur = () => {
         setEditTitleTouched(true);
         setEditTitleError(validateEditTitle(editReport.title));
@@ -690,7 +645,6 @@ const Reports = () => {
         setEditFileError(validateEditFile(editReport.file));
     };
 
-    // Función para limpiar errores de edición
     const clearEditFormErrors = () => {
         setEditTitleError('');
         setEditPatientError('');
@@ -703,20 +657,16 @@ const Reports = () => {
         setEditFileTouched(false);
     };
 
-    // Función para manejar la actualización del reporte
     const handleUpdateReport = async (e) => {
         e.preventDefault();
         
-        // Limpiar errores previos
         setEditFormError('');
         
-        // Marcar todos los campos como touched
         setEditTitleTouched(true);
         setEditPatientTouched(true);
         setEditSpecialtyTouched(true);
         setEditFileTouched(true);
         
-        // Validar todos los campos
         const titleError = validateEditTitle(editReport.title);
         const patientError = validateEditPatient(editReport.patientId);
         const specialtyError = validateEditSpecialty(editReport.specialtyId);
@@ -727,7 +677,6 @@ const Reports = () => {
         setEditSpecialtyError(specialtyError);
         setEditFileError(fileError);
         
-        // Verificar si hay errores
         if (titleError || patientError || specialtyError || fileError) {
             setEditFormError('Corregí los errores antes de continuar.');
             return;
@@ -737,7 +686,6 @@ const Reports = () => {
         try {
             const formData = new FormData();
 
-            // Solo agregar campos que han cambiado
             if (editReport.title !== selectedReport.title) {
                 formData.append('title', editReport.title);
             }
@@ -751,7 +699,6 @@ const Reports = () => {
                 formData.append('file', editReport.file);
             }
 
-            // Verificar que al menos un campo ha cambiado
             if (formData.entries().next().done) {
                 setEditFormError('Modificá al menos un campo para actualizar el informe.');
                 return;
@@ -766,8 +713,8 @@ const Reports = () => {
             setShowEditModal(false);
             setEditReport({ id: null, title: '', patientId: '', specialtyId: '', file: null });
             clearEditFormErrors();
-            fetchReports(currentPage); // Mantener la página actual después de editar
-            syncNow(); // Forzar actualización de notificaciones
+            fetchReports(currentPage);
+            syncNow();
             setError(null);
         } catch (error) {
             console.error('Error al actualizar reporte:', error);
@@ -822,9 +769,7 @@ const Reports = () => {
         }
     };
 
-    // La función formatDate ahora viene del utils/dateUtils.js
 
-    // Función optimizada para limpiar filtros
     const clearFilters = useCallback(() => {
         setSearchTerm('');
         setSelectedPatient('');
@@ -833,7 +778,6 @@ const Reports = () => {
         setCurrentPage(0);
     }, []);
 
-    // Funciones de paginación
     const handlePageChange = useCallback((page) => {
         setCurrentPage(page);
     }, []);
@@ -856,7 +800,6 @@ const Reports = () => {
         <Container className="reports-container">
             {error && <Alert variant="danger" dismissible onClose={() => setError(null)}>{error}</Alert>}
 
-            {/* Indicador informativo */}
             <Alert variant="info" className="mb-3">
                 <strong>Informes del Sistema:</strong>
                 {isAdmin
@@ -864,7 +807,6 @@ const Reports = () => {
                     : ' Estás viendo los informes de tus pacientes. Solo podés eliminar los informes que creaste vos.'}
             </Alert>
 
-            {/* Filtros Colapsibles */}
             <Card className="mb-4">
                 <Card.Body>
                     <div className="d-flex justify-content-between align-items-center mb-3">
@@ -975,7 +917,6 @@ const Reports = () => {
                 </Card.Body>
             </Card>
 
-            {/* Tabla de reportes */}
             <Card className="reports-table-container">
                 <Card.Header className={`d-flex justify-content-between align-items-center gap-2 ${showCards ? '' : 'flex-wrap'}`}>
                     <span>Informes</span>
@@ -1169,7 +1110,6 @@ const Reports = () => {
                     )}
                 </Card.Body>
                 
-                {/* Controles de paginación CUSTOM con flechas para móvil */}
                 {totalPages > 1 && (
                     <Card.Footer>
                         <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -1185,7 +1125,6 @@ const Reports = () => {
                 )}
             </Card>
 
-            {/* Modal Crear Reporte */}
             <Modal show={showCreateModal} onHide={handleCloseCreateModal} size="lg">
                 <Modal.Header closeButton>
                     <Modal.Title>Nuevo Informe</Modal.Title>
@@ -1312,7 +1251,6 @@ const Reports = () => {
                             </Col>
                         </Row>
                         
-                        {/* Mensaje de error general */}
                         {formError && (
                             <Alert variant="danger" className="d-flex align-items-center">
                                 <FaExclamationCircle className="me-2" />
@@ -1336,7 +1274,6 @@ const Reports = () => {
                 </Form>
             </Modal>
 
-            {/* Modal Editar Reporte */}
             <Modal show={showEditModal} onHide={handleCloseEditModal} size="lg">
                 <Modal.Header closeButton>
                     <Modal.Title>Editar Informe</Modal.Title>
@@ -1466,7 +1403,6 @@ const Reports = () => {
                             </Col>
                         </Row>
                         
-                        {/* Mensaje de error general */}
                         {editFormError && (
                             <Alert variant="danger" className="d-flex align-items-center">
                                 <FaExclamationCircle className="me-2" />
@@ -1490,7 +1426,6 @@ const Reports = () => {
                 </Form>
             </Modal>
 
-            {/* Modal Ver Reporte */}
             <Modal show={showViewModal} onHide={() => setShowViewModal(false)} size="lg">
                 <Modal.Header closeButton>
                     <Modal.Title>Detalles del Informe</Modal.Title>
@@ -1532,7 +1467,6 @@ const Reports = () => {
                 </Modal.Body>
             </Modal>
 
-            {/* Modal Eliminar Reporte */}
             <Modal show={showDeleteModal} onHide={() => setShowDeleteModal(false)}>
                 <Modal.Header closeButton>
                     <Modal.Title>Confirmar Eliminación</Modal.Title>
@@ -1553,7 +1487,6 @@ const Reports = () => {
                 </Modal.Footer>
             </Modal>
 
-            {/* FileViewer para mostrar archivos */}
             <FileViewer
                 show={showFileViewer}
                 onHide={() => setShowFileViewer(false)}

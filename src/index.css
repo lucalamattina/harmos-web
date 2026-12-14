@@ -1,4 +1,4 @@
-/* Colores de la marca. Usar estas variables en vez de escribir el color. */
+/* Brand colors. Use these variables instead of hardcoding the color. */
 :root {
   --harmos-primary: #009A9E;
   --harmos-primary-rgb: 0, 154, 158;
@@ -6,10 +6,8 @@
   --harmos-muted: #6c757d;
 }
 
-/* Animación de entrada que usan varias pantallas (Pacientes, Informes,
- * Perfil, el visor de archivos y las páginas de error). Antes cada archivo
- * tenía su propio @keyframes fadeIn con el mismo nombre, con desplazamientos
- * distintos, y ganaba el último cargado (este, el de ErrorPages.css). */
+/* Entry animation shared by several screens (patients, reports, profile,
+ * file viewer and error pages). Keyframe names are global, so it lives here once. */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -34,7 +32,6 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  /* Mejoras para móviles */
   touch-action: manipulation;
 }
 
@@ -44,12 +41,11 @@ body {
   flex-direction: column;
 }
 
-/* Botones primarios con color de identidad Harmos */
 .btn-primary {
   background-color: var(--harmos-primary) !important;
   border-color: var(--harmos-primary) !important;
   transition: all 0.3s ease;
-  min-height: 44px; /* Minimum touch target size */
+  min-height: 44px;
 }
 
 .btn-primary:hover, 
@@ -85,22 +81,18 @@ body {
   transform: translateY(0);
 }
 
-/* Responsive typography */
 html {
   font-size: 16px;
 }
 
-/* Form improvements for mobile */
 .form-control {
   min-height: 44px;
 }
 
-/* Table responsive improvements */
 .table-responsive {
   border-radius: 8px;
 }
 
-/* Card improvements */
 .card {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease;
@@ -110,7 +102,6 @@ html {
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
 
-/* Tablet breakpoint */
 @media (max-width: 1024px) {
   html {
     font-size: 15px;
@@ -123,7 +114,6 @@ html {
   }
 }
 
-/* Mobile breakpoint */
 @media (max-width: 768px) {
   html {
     font-size: 14px;
@@ -135,12 +125,12 @@ html {
     padding: 0.8rem;
     font-size: 1rem;
     margin-bottom: 0.5rem;
-    min-height: 48px; /* Larger touch target for mobile */
+    min-height: 48px;
   }
   
   .btn-primary:hover,
   .btn-outline-primary:hover {
-    transform: none; /* Remove hover effects on mobile */
+    transform: none;
   }
   
   .card {
@@ -151,7 +141,6 @@ html {
     max-width: calc(100% - 1rem);
   }
   
-  /* Improve spacing for mobile */
   .col,
   [class*="col-"] {
     padding-left: 0.5rem;
@@ -159,7 +148,6 @@ html {
   }
 }
 
-/* Small mobile breakpoint */
 @media (max-width: 576px) {
   html {
     font-size: 14px;
@@ -172,7 +160,6 @@ html {
   }
 }
 
-/* Extra small mobile */
 @media (max-width: 400px) {
   html {
     font-size: 13px;
@@ -185,7 +172,6 @@ html {
   }
 }
 
-/* Landscape mobile optimization */
 @media (max-width: 768px) and (orientation: landscape) {
   .btn-primary,
   .btn-outline-primary {
@@ -196,16 +182,13 @@ html {
   }
 }
 
-/* Touch device optimizations */
 @media (hover: none) and (pointer: coarse) {
-  /* Remove hover effects and improve touch targets */
   .btn-primary:hover,
   .btn-outline-primary:hover,
   .card:hover {
     transform: none;
   }
   
-  /* Add active state feedback */
   .btn-primary:active,
   .btn-outline-primary:active {
     transform: scale(0.98);
@@ -215,7 +198,6 @@ html {
     transform: scale(0.99);
   }
   
-  /* Improve touch targets */
   button,
   .btn,
   a,
@@ -229,13 +211,11 @@ html {
     min-width: 44px;
   }
   
-  /* Better touch scrolling */
   * {
     -webkit-overflow-scrolling: touch;
   }
 }
 
-/* High contrast mode support */
 @media (prefers-contrast: high) {
   .btn-primary {
     background-color: #000 !important;
@@ -249,7 +229,6 @@ html {
   }
 }
 
-/* Reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -260,7 +239,6 @@ html {
   }
 }
 
-/* Print styles */
 @media print {
   .btn,
   .navbar,
@@ -282,14 +260,8 @@ html {
   }
 }
 
-/* ------------------------------------------------------------------
- * Reglas sobre clases de Bootstrap que estaban sueltas en Profile.css y
- * ErrorPages.css. Se mueven tal cual para que lo global quede en un lugar.
- * Bootstrap carga después (index.js), así que a igual selector gana él.
- * Se borraron las declaraciones que perdían siempre (paso 5 de C02). Todavía
- * quedan algunas que pierden contra un selector más general de Bootstrap,
- * como el padding de .btn-primary, que pierde contra el de .btn.
- * ------------------------------------------------------------------ */
+/* Global rules on Bootstrap classes. Bootstrap loads after this file
+ * (see index.js), so on an equal selector Bootstrap wins. */
 
 .form-label {
     color: #495057;
@@ -339,7 +311,6 @@ html {
     color: #155724;
 }
 
-/* List styles in alerts */
 .alert ul {
     text-align: left;
     margin-top: 0.5rem;
@@ -365,12 +336,8 @@ html {
     color: #17a2b8 !important;
 }
 
-/* ------------------------------------------------------------------
- * Modales: formularios, errores y botones.
- * Estaban copiados en AnnouncementBoard.css, Reports.css y AdminPanel.css
- * y, como el CSS es global, aplicaban a todos los modales (ganaba el
- * último archivo cargado). Acá queda el resultado combinado, una sola vez.
- * ------------------------------------------------------------------ */
+/* Modals: forms, errors and buttons. Kept once here because modal CSS is
+ * global and used to be duplicated across several component files. */
 
 @media (max-width: 768px) {
     .modal-body .form-control {

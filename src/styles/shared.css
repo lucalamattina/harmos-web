@@ -1,12 +1,8 @@
-/* Piezas compartidas entre pantallas.
- * Estas clases las usan varias pantallas a la vez (Pacientes muestra la
- * lista de informes de cada paciente, el badge de especialidad aparece en
- * Pacientes, Informes y Perfil). Antes estaban repartidas en Patients.css,
- * Reports.css y Profile.css, y Pacientes importaba Reports.css entero.
- * Mantienen el mismo orden que tenían.
+/* Pieces shared across screens (for example, the specialty badge appears in
+ * Patients, Reports and Profile).
  *
- * Ojo: este archivo carga antes que todos los CSS de componentes. Una regla
- * de un componente con la misma especificidad le gana a la de acá. */
+ * This file loads before every component stylesheet, so a component rule
+ * with the same specificity wins over the one here. */
 
 
 .create-button {
@@ -17,7 +13,7 @@
     font-weight: 600;
     transition: all 0.3s ease;
     font-size: 1rem;
-    min-height: 44px; /* Minimum touch target size */
+    min-height: 44px;
 }
 
 .create-button:hover {
@@ -74,7 +70,7 @@
 
 @media (hover: none) and (pointer: coarse) {
     .create-button {
-        min-height: 48px; /* Larger touch target */
+        min-height: 48px;
     }
 }
 
@@ -287,8 +283,8 @@
 }
 
 @media (min-width: 768.02px) {
-    /* 768.02 y no 769: con zoom el ancho puede ser fraccionario (768,5 px)
-     * y quedaría fuera de max-width: 768px y de min-width: 769px. */
+    /* 768.02 instead of 769: with browser zoom the width can be fractional
+     * (768.5px) and would fall outside both max-width: 768px and min-width: 769px. */
     .report-actions .btn {
         min-width: 32px !important;
         height: 32px !important;
