@@ -203,7 +203,7 @@ describe('Patients – 403 fallback', () => {
             .getAllByRole('dialog')
             .find(d => within(d).queryByText('Agregar Terapeutas'));
         fireEvent.click(await within(assignDialog).findByText('Dr. López'));
-        fireEvent.click(within(assignDialog).getByRole('button', { name: 'Agregar Terapeutas Seleccionados' }));
+        fireEvent.click(within(assignDialog).getByRole('button', { name: 'Agregar (1)' }));
 
         await waitFor(() => expect(api.post).toHaveBeenCalledWith('/api/patients/1/doctors/20'));
         expect(await within(assignDialog).findByText(PERMISSION_MSG)).toBeInTheDocument();

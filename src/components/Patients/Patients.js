@@ -11,6 +11,7 @@ import { MineChip, MineChipField, MineLink } from '../MineFilter/MineFilter';
 import { fetchReportFile, toViewerData, triggerDownload } from '../../utils/reportFiles';
 import './Patients.css';
 import Pagination from '../Pagination/Pagination';
+import DoctorPicker from '../DoctorPicker/DoctorPicker';
 import { MobileCard, MobileCardActions, MobileCardList, MoreActionsMenu } from '../MobileCards/MobileCards';
 
 const PATIENT_STATUS = {
@@ -481,6 +482,9 @@ const Patients = () => {
     const handleCloseAddDoctor = () => {
         setShowAddDoctor(false);
         setAddDoctorError('');
+        setSelectedDoctors([]);
+        setDoctorSearchTerm('');
+        setDoctorSpecialty('');
     };
 
     const showConfirmation = (message, onConfirmAction) => {
@@ -1362,76 +1366,33 @@ const Patients = () => {
                 onDownload={viewerReportId ? () => handleReportDownload({ id: viewerReportId }) : undefined}
             />
 
-            <Modal show={isAdmin && showAddDoctor} onHide={handleCloseAddDoctor} size="lg">
+            <Modal
+                show={isAdmin && showAddDoctor}
+                onHide={handleCloseAddDoctor}
+                size="lg"
+                centered
+                className="modal-stacked"
+                backdropClassName="modal-stacked-backdrop"
+            >
                 <Modal.Header closeButton>
                     <Modal.Title>Agregar Terapeutas</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     <Form>
-                        <Row className="mb-2">
-                            <Col md={6}>
-                                <InputGroup>
-                                    <InputGroup.Text>
-                                        <i className="bi bi-search"></i>
-                                    </InputGroup.Text>
-                                    <Form.Control
-                                        type="text"
-                                        placeholder="Buscar terapeuta por nombre..."
-                                        value={doctorSearchTerm}
-                                        onChange={e => setDoctorSearchTerm(e.target.value)}
-                                    />
-                                </InputGroup>
-                            </Col>
-                            <Col md={6}>
-                                <Form.Select
-                                    value={doctorSpecialty}
-                                    onChange={e => setDoctorSpecialty(e.target.value)}
-                                >
-                                    <option value="">Todas las especialidades</option>
-                                    {specialties.map(specialty => (
-                                        <option key={specialty.id} value={specialty.name}>
-                                            {specialty.name}
-                                        </option>
-                                    ))}
-                                </Form.Select>
-                            </Col>
-                        </Row>
-                        <div className="doctors-list" style={{ maxHeight: '300px', overflowY: 'auto' }}>
-                            <Table striped bordered hover size="sm">
-                                <thead>
-                                    <tr>
-                                        <th>Seleccionar</th>
-                                        <th>Nombre</th>
-                                        <th>Especialidades</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {doctors.map(doctor => (
-                                        <tr key={doctor.id}
-                                            className={selectedDoctors.includes(doctor.id) ? 'table-primary' : ''}
-                                            onClick={() => {
-                                                if (selectedDoctors.includes(doctor.id)) {
-                                                    setSelectedDoctors(prev => prev.filter(id => id !== doctor.id));
-                                                } else {
-                                                    setSelectedDoctors(prev => [...prev, doctor.id]);
-                                                }
-                                            }}
-                                            style={{ cursor: 'pointer' }}
-                                        >
-                                            <td>
-                                                <Form.Check
-                                                    type="checkbox"
-                                                    checked={selectedDoctors.includes(doctor.id)}
-                                                    onChange={() => {}}
-                                                />
-                                            </td>
-                                            <td>{doctor.name}</td>
-                                            <td>{doctor.specialty || ''}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </Table>
-                        </div>
+                        <DoctorPicker
+                            doctors={doctors}
+                            selectedIds={selectedDoctors}
+                            onToggle={id => setSelectedDoctors(prev =>
+                                prev.includes(id) ? prev.filter(d => d !== id) : [...prev, id]
+                            )}
+                            excludeIds={selectedPatient?.doctors?.map(d => d.id) || []}
+                            searchTerm={doctorSearchTerm}
+                            onSearchChange={setDoctorSearchTerm}
+                            specialty={doctorSpecialty}
+                            onSpecialtyChange={setDoctorSpecialty}
+                            specialties={specialties}
+                            emptyText="No hay terapeutas disponibles para agregar"
+                        />
                         {addDoctorError && (
                             <Alert variant="danger" className="d-flex align-items-center mt-3 mb-0">
                                 <FaExclamationCircle className="me-2" />
@@ -1444,8 +1405,8 @@ const Patients = () => {
                     <Button variant="secondary" onClick={handleCloseAddDoctor}>
                         Cancelar
                     </Button>
-                    <Button variant="primary" onClick={handleAddDoctors}>
-                        Agregar Terapeutas Seleccionados
+                    <Button variant="primary" onClick={handleAddDoctors} disabled={selectedDoctors.length === 0}>
+                        {selectedDoctors.length > 0 ? `Agregar (${selectedDoctors.length})` : 'Agregar'}
                     </Button>
                 </Modal.Footer>
             </Modal>
@@ -1569,75 +1530,21 @@ const Patients = () => {
 
                         <Form.Group>
                             <Form.Label data-optional>Seleccionar Terapeuta</Form.Label>
-                            <Row className="mb-2">
-                                <Col md={6}>
-                                    <InputGroup>
-                                        <InputGroup.Text>
-                                            <i className="bi bi-search"></i>
-                                        </InputGroup.Text>
-                                        <Form.Control
-                                            type="text"
-                                            placeholder="Buscar terapeuta por nombre..."
-                                            value={doctorSearchTerm}
-                                            onChange={e => setDoctorSearchTerm(e.target.value)}
-                                        />
-                                    </InputGroup>
-                                </Col>
-                                <Col md={6}>
-                                    <Form.Select
-                                        value={doctorSpecialty}
-                                        onChange={e => setDoctorSpecialty(e.target.value)}
-                                    >
-                                        <option value="">Todas las especialidades</option>
-                                        {specialties.map(specialty => (
-                                            <option key={specialty.id} value={specialty.name}>
-                                                {specialty.name}
-                                            </option>
-                                        ))}
-                                    </Form.Select>
-                                </Col>
-                            </Row>
-                            <div className="doctors-list" style={{ maxHeight: '300px', overflowY: 'auto' }}>
-                                <Table striped bordered hover size="sm">
-                                    <thead>
-                                        <tr>
-                                            <th>Seleccionar</th>
-                                            <th>Nombre</th>
-                                            <th>Especialidades</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {doctors.map(doctor => (
-                                            <tr key={doctor.id}
-                                                className={newPatient.doctorIds.includes(doctor.id) ? 'table-primary' : ''}
-                                                onClick={() => {
-                                                    if (newPatient.doctorIds.includes(doctor.id)) {
-                                                        setNewPatient(prev => ({
-                                                            ...prev,
-                                                            doctorIds: prev.doctorIds.filter((id) => id !== doctor.id)
-                                                        }));
-                                                    } else {
-                                                        setNewPatient(prev => ({
-                                                            ...prev,
-                                                            doctorIds: [...prev.doctorIds, doctor.id]
-                                                        }));
-                                                    }
-                                                }}
-                                            >
-                                                <td>
-                                                    <Form.Check
-                                                        type="checkbox"
-                                                        checked={newPatient.doctorIds.includes(doctor.id)}
-                                                        onChange={() => {}}
-                                                    />
-                                                </td>
-                                                <td>{doctor.name}</td>
-                                                <td>{doctor.specialty || ''}</td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </Table>
-                            </div>
+                            <DoctorPicker
+                                doctors={doctors}
+                                selectedIds={newPatient.doctorIds}
+                                onToggle={id => setNewPatient(prev => ({
+                                    ...prev,
+                                    doctorIds: prev.doctorIds.includes(id)
+                                        ? prev.doctorIds.filter(d => d !== id)
+                                        : [...prev.doctorIds, id]
+                                }))}
+                                searchTerm={doctorSearchTerm}
+                                onSearchChange={setDoctorSearchTerm}
+                                specialty={doctorSpecialty}
+                                onSpecialtyChange={setDoctorSpecialty}
+                                specialties={specialties}
+                            />
                         </Form.Group>
                         
                         {formError && (
@@ -1854,88 +1761,24 @@ const Patients = () => {
                             <i className="bi bi-plus-circle me-2"></i>
                             Agregar nuevos terapeutas
                         </h6>
-                        <Row className="mb-2">
-                            <Col md={6}>
-                                <InputGroup>
-                                    <InputGroup.Text>
-                                        <i className="bi bi-search"></i>
-                                    </InputGroup.Text>
-                                    <Form.Control
-                                        type="text"
-                                        placeholder="Buscar terapeuta por nombre..."
-                                        value={editDoctorSearchTerm}
-                                        onChange={e => {
-                                            setEditDoctorSearchTerm(e.target.value);
-                                            setDoctorSearchTerm(e.target.value);
-                                        }}
-                                    />
-                                </InputGroup>
-                            </Col>
-                            <Col md={6}>
-                                <Form.Select
-                                    value={editDoctorSpecialty}
-                                    onChange={e => {
-                                        setEditDoctorSpecialty(e.target.value);
-                                        setDoctorSpecialty(e.target.value);
-                                    }}
-                                >
-                                    <option value="">Todas las especialidades</option>
-                                    {specialties.map(specialty => (
-                                        <option key={specialty.id} value={specialty.name}>
-                                            {specialty.name}
-                                        </option>
-                                    ))}
-                                </Form.Select>
-                            </Col>
-                        </Row>
-                        <div className="doctors-list" style={{ maxHeight: '250px', overflowY: 'auto' }}>
-                            <Table striped bordered hover size="sm">
-                                <thead>
-                                    <tr>
-                                        <th>Seleccionar</th>
-                                        <th>Nombre</th>
-                                        <th>Especialidades</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {doctors
-                                        .filter(doctor => !editAssignedDoctors.some(d => d.id === doctor.id))
-                                        .map(doctor => (
-                                            <tr
-                                                key={doctor.id}
-                                                className={editDoctorsToAdd.includes(doctor.id) ? 'table-primary' : ''}
-                                                onClick={() => toggleDoctorToAdd(doctor.id)}
-                                                style={{ cursor: 'pointer' }}
-                                            >
-                                                <td>
-                                                    <Form.Check
-                                                        type="checkbox"
-                                                        checked={editDoctorsToAdd.includes(doctor.id)}
-                                                        onChange={() => {}}
-                                                    />
-                                                </td>
-                                                <td>{doctor.name}</td>
-                                                <td>{doctor.specialty || ''}</td>
-                                            </tr>
-                                        ))}
-                                    {doctors.filter(doctor => !editAssignedDoctors.some(d => d.id === doctor.id)).length === 0 && (
-                                        <tr>
-                                            <td colSpan="3" className="text-center text-muted">
-                                                No hay terapeutas disponibles para agregar
-                                            </td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </Table>
-                        </div>
-
-                        {editDoctorsToAdd.length > 0 && (
-                            <div className="mt-2">
-                                <small className="text-info">
-                                    {editDoctorsToAdd.length} terapeuta{editDoctorsToAdd.length > 1 ? 's' : ''} seleccionado{editDoctorsToAdd.length > 1 ? 's' : ''} para agregar
-                                </small>
-                            </div>
-                        )}
+                        <DoctorPicker
+                            doctors={doctors}
+                            selectedIds={editDoctorsToAdd}
+                            onToggle={toggleDoctorToAdd}
+                            excludeIds={editAssignedDoctors.map(d => d.id)}
+                            searchTerm={editDoctorSearchTerm}
+                            onSearchChange={value => {
+                                setEditDoctorSearchTerm(value);
+                                setDoctorSearchTerm(value);
+                            }}
+                            specialty={editDoctorSpecialty}
+                            onSpecialtyChange={value => {
+                                setEditDoctorSpecialty(value);
+                                setDoctorSpecialty(value);
+                            }}
+                            specialties={specialties}
+                            emptyText="No hay terapeutas disponibles para agregar"
+                        />
 
                         {editFormError && (
                             <Alert variant="danger" className="d-flex align-items-center mt-3">
