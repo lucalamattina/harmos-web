@@ -116,7 +116,7 @@
 }
 
 .notification-date {
-    color: #6c757d;
+    color: var(--harmos-muted);
     display: block;
     margin-top: 0.25rem;
     font-size: 0.8rem;
@@ -160,8 +160,8 @@
 
 /* Mejoras adicionales para el dropdown */
 .dropdown-menu.notification-dropdown {
-    border: 1px solid rgba(0, 154, 158, 0.2);
-    box-shadow: 0 8px 25px rgba(0, 154, 158, 0.1);
+    border: 1px solid rgba(var(--harmos-primary-rgb), 0.2);
+    box-shadow: 0 8px 25px rgba(var(--harmos-primary-rgb), 0.1);
     border-radius: 12px !important;
 }
 

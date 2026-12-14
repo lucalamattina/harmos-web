@@ -27,13 +27,13 @@
 
 .admin-panel .nav-tabs {
     margin-bottom: 0 !important;
-    border-bottom: 2px solid #009A9E;
+    border-bottom: 2px solid var(--harmos-primary);
     padding-bottom: 0;
 }
 
 .admin-panel .nav-tabs .nav-link {
-    color: #009A9E;
-    border: 1px solid #009A9E;
+    color: var(--harmos-primary);
+    border: 1px solid var(--harmos-primary);
     border-radius: 8px 8px 0 0;
     margin-right: 5px;
     background-color: #f8f9fa;
@@ -45,16 +45,16 @@
 
 .admin-panel .nav-tabs .nav-link:hover {
     background-color: #e0f7f7;
-    border-color: #009A9E;
-    color: #007d80;
+    border-color: var(--harmos-primary);
+    color: var(--harmos-primary-dark);
 }
 
 .admin-panel .nav-tabs .nav-link.active {
-    background-color: #009A9E;
+    background-color: var(--harmos-primary);
     color: white;
-    border-color: #009A9E;
+    border-color: var(--harmos-primary);
     font-weight: 600;
-    border-bottom: 2px solid #009A9E !important;
+    border-bottom: 2px solid var(--harmos-primary) !important;
     margin-bottom: -2px !important;
     z-index: 1;
     position: relative;
@@ -91,7 +91,7 @@
 }
 
 .specialties-select-trigger:hover {
-    border-color: #009A9E;
+    border-color: var(--harmos-primary);
 }
 
 .selected-specialties {
@@ -103,7 +103,7 @@
 }
 
 .specialties-arrow {
-    color: #6c757d;
+    color: var(--harmos-muted);
     margin-left: 0.5rem;
 }
 
@@ -185,11 +185,11 @@
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         margin-bottom: 1rem;
         padding: 1rem;
-        border-left: 4px solid #009A9E;
+        border-left: 4px solid var(--harmos-primary);
     }
     
     .admin-panel .user-mobile-card h6 {
-        color: #009A9E;
+        color: var(--harmos-primary);
         margin-bottom: 0.5rem;
         font-weight: 600;
     }
@@ -208,7 +208,7 @@
     
     .admin-panel .user-mobile-card .mobile-card-label {
         font-weight: 600;
-        color: #6c757d;
+        color: var(--harmos-muted);
         font-size: 0.85rem;
     }
     

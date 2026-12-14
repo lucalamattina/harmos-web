@@ -374,7 +374,7 @@ const Announcement = ({ id, title, content, date, authorId, specialties, images,
                                         variant="link"
                                         size="sm"
                                         className="p-0"
-                                        style={{ fontSize: '0.7rem', color: '#6c757d' }}
+                                        style={{ fontSize: '0.7rem', color: 'var(--harmos-muted)' }}
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             handleFilePreview(index);
@@ -387,7 +387,7 @@ const Announcement = ({ id, title, content, date, authorId, specialties, images,
                                         variant="link"
                                         size="sm"
                                         className="p-0"
-                                        style={{ fontSize: '0.7rem', color: '#6c757d' }}
+                                        style={{ fontSize: '0.7rem', color: 'var(--harmos-muted)' }}
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             handleFileDownload(index);
@@ -687,7 +687,7 @@ export const AnnouncementModal = ({
                                                     }}
                                                     onMouseEnter={(e) => {
                                                         e.target.style.transform = 'scale(1.05)';
-                                                        e.target.style.borderColor = '#009A9E';
+                                                        e.target.style.borderColor = 'var(--harmos-primary)';
                                                     }}
                                                     onMouseLeave={(e) => {
                                                         e.target.style.transform = 'scale(1)';

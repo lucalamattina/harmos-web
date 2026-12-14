@@ -32,7 +32,7 @@
 }
 
 .announcement-card h3 {
-    color: #009A9E;
+    color: var(--harmos-primary);
     margin-bottom: 10px;
     font-size: 1.2rem;
 }
@@ -94,7 +94,7 @@
 }
 
 .announcement-actions .btn {
-    color: #6c757d;
+    color: var(--harmos-muted);
     padding: 0;
 }
 
@@ -132,7 +132,7 @@
 }
 
 .specialties-select-trigger:hover {
-    border-color: #009A9E;
+    border-color: var(--harmos-primary);
 }
 
 .selected-specialties {
@@ -144,7 +144,7 @@
 }
 
 .specialties-arrow {
-    color: #6c757d;
+    color: var(--harmos-muted);
     margin-left: 0.5rem;
 }
 
@@ -204,7 +204,7 @@
         font-size: 1.8rem;
         padding: 0 1rem 1rem 1rem;
         text-align: center;
-        color: #009A9E;
+        color: var(--harmos-primary);
         font-weight: 600;
     }
     
@@ -219,8 +219,8 @@
         background: white;
         border-radius: 16px;
         padding: 1.5rem;
-        box-shadow: 0 4px 12px rgba(0, 154, 158, 0.1);
-        border-left: 4px solid #009A9E;
+        box-shadow: 0 4px 12px rgba(var(--harmos-primary-rgb), 0.1);
+        border-left: 4px solid var(--harmos-primary);
         transition: all 0.3s ease;
         cursor: pointer;
         margin-bottom: 0.5rem;
@@ -228,12 +228,12 @@
     
     .announcement-card:hover {
         transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(0, 154, 158, 0.15);
-        border-left-color: #007A7D;
+        box-shadow: 0 6px 20px rgba(var(--harmos-primary-rgb), 0.15);
+        border-left-color: var(--harmos-primary-dark);
     }
     
     .announcement-card h3 {
-        color: #009A9E;
+        color: var(--harmos-primary);
         margin-bottom: 1rem;
         font-size: 1.4rem;
         font-weight: 600;
@@ -352,12 +352,12 @@
     }
     
     .specialty-item:hover {
-        background-color: rgba(0, 154, 158, 0.1);
+        background-color: rgba(var(--harmos-primary-rgb), 0.1);
     }
     
     .specialty-item.selected {
-        background-color: rgba(0, 154, 158, 0.15);
-        color: #009A9E;
+        background-color: rgba(var(--harmos-primary-rgb), 0.15);
+        color: var(--harmos-primary);
         font-weight: 500;
     }
 }
@@ -501,7 +501,7 @@
     background: none;
     border: none;
     font-size: 1.5rem;
-    color: #6c757d;
+    color: var(--harmos-muted);
     padding: 0.5rem;
     line-height: 1;
     cursor: pointer;
@@ -509,7 +509,7 @@
 }
 
 .btn-close-custom:hover {
-    color: #009A9E;
+    color: var(--harmos-primary);
     transform: scale(1.1);
 }
 
@@ -566,8 +566,8 @@
 }
 
 .image-modal .btn-link:hover {
-    color: #009A9E;
-    text-shadow: 0 0 5px rgba(0, 154, 158, 0.8);
+    color: var(--harmos-primary);
+    text-shadow: 0 0 5px rgba(var(--harmos-primary-rgb), 0.8);
     transform: scale(1.1);
 }
 
@@ -645,22 +645,22 @@
 }
 
 .single-announcement-card .text-primary {
-    color: #009A9E !important;
+    color: var(--harmos-primary) !important;
 }
 
 .single-announcement-card .btn-outline-primary {
-    color: #009A9E;
-    border-color: #009A9E;
+    color: var(--harmos-primary);
+    border-color: var(--harmos-primary);
 }
 
 .single-announcement-card .btn-outline-primary:hover {
-    background-color: #009A9E;
-    border-color: #009A9E;
+    background-color: var(--harmos-primary);
+    border-color: var(--harmos-primary);
 }
 
 .single-announcement-card .btn-outline-secondary:hover {
-    background-color: #6c757d;
-    border-color: #6c757d;
+    background-color: var(--harmos-muted);
+    border-color: var(--harmos-muted);
 }
 
 /* Estilos para las imágenes en vista individual */

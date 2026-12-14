@@ -164,7 +164,7 @@ const FileViewer = ({ show, onHide, fileData, isLoading, error, onDownload }) =>
                         }}
                         title={`Visualizador de ${fileData.filename}`}
                     />
-                    <p style={{ padding: '2rem', textAlign: 'center', color: '#6c757d' }}>
+                    <p style={{ padding: '2rem', textAlign: 'center', color: 'var(--harmos-muted)' }}>
                         No se puede mostrar el PDF en el navegador. 
                         <br />
                         <Button 
@@ -405,7 +405,7 @@ const FileViewer = ({ show, onHide, fileData, isLoading, error, onDownload }) =>
         return (
             <div className="download-only-container">
                 <div className="download-message">
-                    <i className={`bi ${icon}`} style={{ fontSize: '3rem', color: '#6c757d' }}></i>
+                    <i className={`bi ${icon}`} style={{ fontSize: '3rem', color: 'var(--harmos-muted)' }}></i>
                     <h5 className="mt-3">Vista previa no disponible</h5>
                     <p className="text-muted">
                         {message}<br />

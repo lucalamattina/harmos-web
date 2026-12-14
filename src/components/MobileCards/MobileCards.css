@@ -17,7 +17,7 @@
 }
 
 .mobile-row-card:focus-visible {
-    outline: 3px solid rgba(0, 154, 158, 0.5);
+    outline: 3px solid rgba(var(--harmos-primary-rgb), 0.5);
     outline-offset: 2px;
 }
 
@@ -59,7 +59,7 @@
 }
 
 .mobile-card-tel {
-    color: #009A9E;
+    color: var(--harmos-primary);
     text-decoration: none;
     white-space: nowrap;
     font-size: 0.9375rem;

@@ -74,7 +74,7 @@
 }
 
 .day-badge {
-    background: #009A9E !important;
+    background: var(--harmos-primary) !important;
     color: white;
     font-size: 0.8rem;
     padding: 0.4rem 0.8rem;
@@ -97,7 +97,7 @@
 }
 
 .rbc-time-header {
-    background: linear-gradient(135deg, #009A9E 0%, #007A7D 100%);
+    background: linear-gradient(135deg, var(--harmos-primary) 0%, var(--harmos-primary-dark) 100%);
     border: none;
 }
 
@@ -128,7 +128,7 @@
 }
 
 .rbc-event {
-    background: linear-gradient(135deg, #009A9E 0%, #007A7D 100%);
+    background: linear-gradient(135deg, var(--harmos-primary) 0%, var(--harmos-primary-dark) 100%);
     border: none;
     border-radius: 4px;
     padding: 0.2rem 0.4rem;
@@ -141,7 +141,7 @@
 }
 
 .rbc-event.rbc-selected {
-    background: linear-gradient(135deg, #007A7D 0%, #005f62 100%);
+    background: linear-gradient(135deg, var(--harmos-primary-dark) 0%, #005f62 100%);
 }
 
 /* Responsive para tablets */
@@ -197,7 +197,7 @@
     }
     
     .rbc-time-header {
-        background: linear-gradient(135deg, #009A9E 0%, #007A7D 100%);
+        background: linear-gradient(135deg, var(--harmos-primary) 0%, var(--harmos-primary-dark) 100%);
         min-width: 700px; /* Ancho mínimo para mostrar toda la semana */
     }
     
@@ -258,7 +258,7 @@
         padding: 0.1rem 0.2rem;
         border-radius: 3px;
         line-height: 1.2;
-        background: linear-gradient(135deg, #009A9E 0%, #007A7D 100%);
+        background: linear-gradient(135deg, var(--harmos-primary) 0%, var(--harmos-primary-dark) 100%);
         border: none;
         color: white;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -489,15 +489,15 @@
 
 .card-label-switch-caption {
     font-size: 0.875rem;
-    color: #6c757d;
+    color: var(--harmos-muted);
     margin-right: 0.5rem;
 }
 
 .card-label-switch button {
     min-height: 0;
-    border: 1px solid #009A9E;
+    border: 1px solid var(--harmos-primary);
     background: #fff;
-    color: #009A9E;
+    color: var(--harmos-primary);
     font-size: 0.8125rem;
     font-weight: 500;
     padding: 0.25rem 0.7rem;
@@ -513,7 +513,7 @@
 }
 
 .card-label-switch button.active {
-    background: #009A9E;
+    background: var(--harmos-primary);
     color: #fff;
     font-weight: 600;
 }

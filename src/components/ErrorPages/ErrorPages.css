@@ -27,7 +27,7 @@
 }
 
 .error-code h1 {
-    background: linear-gradient(45deg, #009A9E, #0056b3);
+    background: linear-gradient(45deg, var(--harmos-primary), #0056b3);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -61,22 +61,22 @@
 }
 
 .error-actions .btn-primary {
-    background: linear-gradient(45deg, #009A9E, #007bff);
+    background: linear-gradient(45deg, var(--harmos-primary), #007bff);
     border: none;
 }
 
 .error-actions .btn-primary:hover {
-    background: linear-gradient(45deg, #007d80, #0056b3);
+    background: linear-gradient(45deg, var(--harmos-primary-dark), #0056b3);
 }
 
 .error-actions .btn-outline-primary {
-    border-color: #009A9E;
-    color: #009A9E;
+    border-color: var(--harmos-primary);
+    color: var(--harmos-primary);
 }
 
 .error-actions .btn-outline-primary:hover {
-    background-color: #009A9E;
-    border-color: #009A9E;
+    background-color: var(--harmos-primary);
+    border-color: var(--harmos-primary);
 }
 
 .error-actions .btn-success {

@@ -1,5 +1,5 @@
 .background-child {
-  background-color: rgba(0, 154, 158, 0.9);
+  background-color: rgba(var(--harmos-primary-rgb), 0.9);
 }
 
 .background,

@@ -13,7 +13,7 @@
 #headerTitle{
   font-size: 3.5rem;
   font-weight: 600;
-  color: #009A9E;
+  color: var(--harmos-primary);
   margin: 0;
   letter-spacing: 2px;
   text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
@@ -27,11 +27,11 @@
   background: transparent;
 }
 .nav-icon-button:hover {
-  background-color: rgba(0, 154, 158, 0.1);
+  background-color: rgba(var(--harmos-primary-rgb), 0.1);
 }
 .nav-icon {
   font-size: 1.5rem;
-  color: #009A9E;
+  color: var(--harmos-primary);
   transition: transform 0.2s ease;
 }
 .nav-icon-button:hover .nav-icon {
@@ -50,7 +50,7 @@
 }
 .notification-dropdown .dropdown-header,
 .profile-dropdown .dropdown-header {
-  color: #009A9E;
+  color: var(--harmos-primary);
   font-weight: 600;
   padding: 0.5rem 1rem;
 }
@@ -60,11 +60,11 @@
   border-bottom: 1px solid #f8f9fa;
 }
 .notification-item:hover {
-  background-color: rgba(0, 154, 158, 0.05);
+  background-color: rgba(var(--harmos-primary-rgb), 0.05);
 }
 .notification-item small {
   font-size: 0.8rem;
-  color: #6c757d;
+  color: var(--harmos-muted);
 }
 /* Badge Styles */
 .badge {
