@@ -51,18 +51,11 @@
     align-items: center;
 }
 
-    .announcement-card small span:first-child {
-        font-weight: 600;
-        color: #4a5568;
-    }
-    
-    .announcement-card .mobile-author-date small {
-        display: block;
-        text-align: left;
-        justify-content: flex-start;
-    }
+.announcement-card .card-body {
+    padding-bottom: 0;
+}
 
-.announcement-date-top {
+.announcement-date {
     position: absolute;
     top: 12px;
     right: 12px;
@@ -70,16 +63,22 @@
     pointer-events: none;
 }
 
-.announcement-date-top small {
+.announcement-date small {
     color: #718096;
     font-size: 0.75rem;
     font-weight: 500;
     margin: 0;
 }
 
-.announcement-card:has(.btn[title="Editar"]) .announcement-date-top {
+.announcement-card:has(.announcement-actions) .announcement-date {
     right: 80px;
-    top: 12px;
+}
+
+.announcement-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
 }
 
 .announcement-actions {
@@ -94,14 +93,6 @@
 .announcement-actions .btn {
     color: var(--harmos-muted);
     padding: 0;
-}
-
-.mobile-author-date {
-    display: none;
-}
-
-.specialties-desktop {
-    display: block;
 }
 
 .announcement-content {
@@ -251,48 +242,22 @@
         color: #718096;
         font-size: 0.85rem;
         font-weight: 500;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-top: 0.5rem;
-        padding-top: 0.75rem;
-        border-top: 1px solid #e2e8f0;
+        display: block;
     }
-    
-    .announcement-card small span:first-child {
-        font-weight: 600;
-        color: #4a5568;
+
+    .announcement-date {
+        position: static;
+        margin-bottom: 0.5rem;
     }
-    
-    .announcement-card small span:last-child {
-        color: #718096;
-        font-size: 0.8rem;
+
+    .announcement-date small {
+        font-size: 0.85rem;
     }
-    
-    .announcement-card .d-flex.justify-content-between {
-        display: none !important;
-    }
-    
-    .announcement-card .specialties-desktop {
-        display: none !important;
-    }
-    
-    .announcement-card .mobile-author-date {
-        display: block !important;
-    }
-    
-    .announcement-date-top {
-        top: 8px;
-        right: 8px;
-    }
-    
-    .announcement-date-top small {
-        font-size: 0.7rem;
-    }
-    
-    .announcement-card:has(.btn[title="Editar"]) .announcement-date-top {
-        right: 96px;
-        top: 16px;
+
+    .announcement-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
     }
 
     .announcement-card:has(.announcement-actions) {
