@@ -66,6 +66,18 @@ export const formatDateCompact = (dateString) => {
     });
 };
 
+/**
+ * Formats a numeric date (12/12/2026) for table cells.
+ */
+export const formatNumericDate = (dateString) => {
+    return formatDate(dateString, {
+        day: '2-digit',
+        month: '2-digit',
+        hour: undefined,
+        minute: undefined
+    });
+};
+
 export const formatShortDate = (dateString) => {
     return formatDate(dateString, {
         month: 'short',
@@ -75,9 +87,9 @@ export const formatShortDate = (dateString) => {
 };
 
 /**
- * Formats a date for notifications: relative when recent, full date and time otherwise.
+ * Formats a date for lists: relative up to a week old, numeric date otherwise.
  */
-export const formatNotificationDate = (dateString) => {
+export const formatRelativeDate = (dateString) => {
     if (!dateString) {
         return 'Fecha no disponible';
     }
@@ -104,7 +116,7 @@ export const formatNotificationDate = (dateString) => {
         } else if (diffInDays < 7) {
             return `Hace ${diffInDays} día${diffInDays > 1 ? 's' : ''}`;
         } else {
-            return formatDate(dateString, { hour12: false });
+            return formatNumericDate(dateString);
         }
     } catch (err) {
         return 'Fecha no válida';

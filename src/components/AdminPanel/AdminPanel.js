@@ -6,6 +6,7 @@ import api from '../../api/api';
 import './AdminPanel.css';
 import Pagination from '../Pagination/Pagination';
 import FilterCard, { FilterField } from '../FilterCard/FilterCard';
+import { Forbidden } from '../ErrorPages';
 import { useMobileDetection } from '../../hooks/useMobileDetection';
 
 const AdminPanel = () => {
@@ -547,7 +548,7 @@ const AdminPanel = () => {
     };
 
     if (!isAdmin) {
-        return <Alert variant="danger">No tenés permisos para acceder a esta página.</Alert>;
+        return <Forbidden />;
     }
 
     return (

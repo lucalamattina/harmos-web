@@ -2,10 +2,11 @@ import React, { useState, useEffect, useCallback, useContext } from 'react';
 import { Button, Form, Modal, Container, Table, InputGroup, Row, Col, Spinner, Card, Badge, Alert, OverlayTrigger, Tooltip } from "react-bootstrap";
 import { FaExclamationCircle, FaPlus, FaTrash, FaEye, FaDownload, FaFile, FaFileAlt, FaEdit, FaTimes } from 'react-icons/fa';
 import api from '../../api/api';
+import { PATIENT_SORT } from '../../api/patients';
 import { parseApiError, isForbiddenError, PERMISSION_DENIED_MESSAGE } from '../../utils/apiErrors';
 import { AuthContext } from '../../context/AuthContext';
 import { useMobileDetection, useCardLayout } from '../../hooks/useMobileDetection';
-import { formatDate, formatShortDate } from '../../utils/dateUtils';
+import { formatNumericDate, formatShortDate } from '../../utils/dateUtils';
 import FileViewer from '../FileViewer/FileViewer';
 import { MineChip, MineChipField, MineLink } from '../MineFilter/MineFilter';
 import FilterCard, { FilterField } from '../FilterCard/FilterCard';
@@ -155,6 +156,7 @@ const Patients = () => {
             const params = new URLSearchParams();
             params.append('page', currentPage);
             params.append('size', pageSize);
+            PATIENT_SORT.forEach(([key, value]) => params.append(key, value));
             
             if (searchTerm) {
                 params.append('name', searchTerm);
@@ -1280,7 +1282,7 @@ const Patients = () => {
                                                     <td>
                                                         <strong className="report-title">{report.title}</strong>
                                                     </td>
-                                                    <td className="date-text">{formatDate(report.date)}</td>
+                                                    <td className="date-text">{formatNumericDate(report.date)}</td>
                                                     <td>
                                                         <Badge bg="info" className="specialty-badge">
                                                             {report.specialty?.name || 'N/A'}

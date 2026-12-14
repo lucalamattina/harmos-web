@@ -5,7 +5,7 @@ import api from '../../api/api';
 import { getTokenUserId } from '../../utils/auth';
 import { AuthContext } from '../../context/AuthContext';
 import { FaEdit, FaTrash, FaEye, FaDownload, FaTimes, FaChevronLeft, FaChevronRight, FaExclamationCircle, FaPlus } from 'react-icons/fa';
-import { formatDate } from '../../utils/dateUtils';
+import { formatDate, formatRelativeDate } from '../../utils/dateUtils';
 import FileViewer from '../FileViewer/FileViewer';
 import { triggerDownload } from '../../utils/reportFiles';
 import { parseApiError } from '../../utils/apiErrors';
@@ -412,7 +412,7 @@ const Announcement = ({ id, title, content, date, authorId, specialties, images,
                 <Card.Body>
                     <Card.Title>{truncateText(title, MAX_TITLE_LENGTH)}</Card.Title>
                     <div className="announcement-date">
-                        <small>{formatDate(date)}</small>
+                        <small>{formatRelativeDate(date)}</small>
                     </div>
                     <Card.Text>{truncateText(content, MAX_CONTENT_LENGTH)}</Card.Text>
                     {renderFiles(files)}

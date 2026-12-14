@@ -15,11 +15,12 @@ import {
 } from "react-bootstrap";
 import { FaEye, FaDownload, FaPlus, FaTrash, FaFile, FaExclamationCircle, FaEdit } from 'react-icons/fa';
 import api from '../../api/api';
+import { PATIENT_SORT } from '../../api/patients';
 import { AuthContext } from '../../context/AuthContext';
 import { getTokenUserId } from '../../utils/auth';
 import { useMobileDetection, useCardLayout } from '../../hooks/useMobileDetection';
 import { usePeriodicSync } from '../../hooks/usePeriodicSync';
-import { formatDate, formatShortDate } from '../../utils/dateUtils';
+import { formatDate, formatNumericDate, formatShortDate } from '../../utils/dateUtils';
 import { parseApiError } from '../../utils/apiErrors';
 import Pagination from '../Pagination/Pagination';
 import { ALLOWED_DOCUMENT_TYPES, validateFile as validateFileAgainstAllowlist } from '../../utils/uploadValidation';
@@ -200,7 +201,7 @@ const Reports = () => {
     const fetchPatients = async () => {
         try {
             // Admins see every patient; therapists only their own, so doctorId is sent explicitly.
-            const params = new URLSearchParams({ page: '0', size: '1000' });
+            const params = new URLSearchParams([['page', '0'], ['size', '1000'], ...PATIENT_SORT]);
             if (!isAdmin) {
                 const userId = getTokenUserId();
                 if (!userId) {
@@ -1026,7 +1027,7 @@ const Reports = () => {
                                                 </Badge>
                                             </td>
                                             <td>{report.doctor?.name || 'N/A'}</td>
-                                            <td className="date-text">{formatDate(report.date)}</td>
+                                            <td className="date-text">{formatNumericDate(report.date)}</td>
                                             <td>
                                                 <div className="report-actions">
                                                     <Button

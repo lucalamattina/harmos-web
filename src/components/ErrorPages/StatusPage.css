@@ -1,0 +1,72 @@
+.status-page {
+    display: flex;
+    justify-content: center;
+    padding: 3rem 1rem;
+}
+
+.status-page-card {
+    width: 100%;
+    max-width: 520px;
+    padding: 2.5rem 2rem;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    text-align: center;
+    animation: fadeIn 0.4s ease-out;
+}
+
+.status-page-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 1.25rem;
+    border-radius: 50%;
+    background: rgba(var(--harmos-primary-rgb), 0.1);
+    color: var(--harmos-primary);
+    font-size: 2rem;
+}
+
+.status-page-title {
+    margin-bottom: 0.75rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.status-page-message {
+    margin-bottom: 1.5rem;
+    color: var(--harmos-muted);
+    line-height: 1.6;
+}
+
+.status-page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.status-page-actions .btn {
+    min-height: 44px;
+    padding: 0.5rem 1.25rem;
+}
+
+@media (max-width: 767.98px) {
+    .status-page {
+        padding: 1.5rem 0.75rem;
+    }
+
+    .status-page-card {
+        padding: 2rem 1.25rem;
+    }
+
+    .status-page-actions {
+        flex-direction: column;
+    }
+
+    .status-page-actions .btn {
+        width: 100%;
+    }
+}

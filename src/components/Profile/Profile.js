@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useContext } from 'react';
 import { Container, Card, Row, Col, Alert, Badge, Table, Spinner } from 'react-bootstrap';
 import { FaUser, FaEnvelope, FaPhone, FaGraduationCap, FaUsers } from 'react-icons/fa';
 import api from '../../api/api';
+import { PATIENT_SORT } from '../../api/patients';
 import { getTokenUserId } from '../../utils/auth';
 import { AuthContext } from '../../context/AuthContext';
 import './Profile.css';
@@ -51,7 +52,7 @@ const Profile = () => {
                 return;
             }
 
-            const params = new URLSearchParams({ doctorId: userId, page: '0', size: '1000' });
+            const params = new URLSearchParams([['doctorId', userId], ['page', '0'], ['size', '1000'], ...PATIENT_SORT]);
             const response = await api.get(`/api/patients?${params.toString()}`);
             const patientsData = response.data;
             
