@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useCallback, useContext } from 'react';
 import { Button, Form, Modal, Container, Table, InputGroup, Row, Col, Spinner, Card, Badge, Alert, Collapse, OverlayTrigger, Tooltip } from "react-bootstrap";
-import { FaExclamationCircle, FaPlus, FaChevronDown, FaChevronUp, FaTrash, FaEye, FaDownload, FaFileAlt, FaFilter, FaEdit, FaTimes } from 'react-icons/fa';
+import { FaExclamationCircle, FaPlus, FaChevronDown, FaChevronUp, FaTrash, FaEye, FaDownload, FaFile, FaFileAlt, FaFilter, FaEdit, FaTimes } from 'react-icons/fa';
 import api from '../../api/api';
 import { parseApiError, isForbiddenError, PERMISSION_DENIED_MESSAGE } from '../../utils/apiErrors';
 import { AuthContext } from '../../context/AuthContext';
 import { useMobileDetection, useCardLayout } from '../../hooks/useMobileDetection';
-import { formatDate } from '../../utils/dateUtils';
+import { formatDate, formatShortDate } from '../../utils/dateUtils';
 import FileViewer from '../FileViewer/FileViewer';
 import { MineChip, MineChipField, MineLink } from '../MineFilter/MineFilter';
 import { fetchReportFile, toViewerData, triggerDownload } from '../../utils/reportFiles';
@@ -1248,6 +1248,44 @@ const Patients = () => {
                                         <FaFileAlt className="empty-state-icon" />
                                         <div>Este paciente aún no tiene informes.</div>
                                     </div>
+                                ) : showCards ? (
+                                    <MobileCardList>
+                                        {patientReports.map(report => (
+                                            <MobileCard
+                                                key={report.id}
+                                                openLabel={`Abrir ${report.title}`}
+                                                onOpen={() => report.file && handleReportPreview(report)}
+                                            >
+                                                <p className="mobile-card-title mb-1">{report.title}</p>
+                                                <div className="mobile-card-meta">
+                                                    <Badge bg="info" className="specialty-badge">
+                                                        {report.specialty?.name || 'N/A'}
+                                                    </Badge>
+                                                </div>
+                                                <div className="mobile-card-meta">
+                                                    {report.doctor?.name || 'N/A'} · {formatShortDate(report.date)}
+                                                </div>
+                                                <MobileCardActions>
+                                                    <Button
+                                                        variant="outline-secondary"
+                                                        onClick={() => handleReportPreview(report)}
+                                                        disabled={!report.file}
+                                                    >
+                                                        <FaFile />
+                                                        Abrir
+                                                    </Button>
+                                                    <Button
+                                                        variant="outline-success"
+                                                        onClick={() => handleReportDownload(report)}
+                                                        disabled={!report.file?.downloadUrl}
+                                                    >
+                                                        <FaDownload />
+                                                        Descargar
+                                                    </Button>
+                                                </MobileCardActions>
+                                            </MobileCard>
+                                        ))}
+                                    </MobileCardList>
                                 ) : (
                                     <Table responsive hover className="reports-table">
                                         <thead>
