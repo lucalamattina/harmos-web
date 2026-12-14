@@ -6,6 +6,21 @@
   --harmos-muted: #6c757d;
 }
 
+/* Animación de entrada que usan varias pantallas (Pacientes, Informes,
+ * Perfil, el visor de archivos y las páginas de error). Antes cada archivo
+ * tenía su propio @keyframes fadeIn con el mismo nombre, con desplazamientos
+ * distintos, y ganaba el último cargado (este, el de ErrorPages.css). */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 html, body, #root {
   height: 100%;
   margin: 0;

@@ -33,7 +33,6 @@ const isLoose = (selector) => {
 // Deuda conocida: reglas sueltas que ya existían. El número sólo puede bajar.
 // Cuando arregles un archivo, bajá su número (o borralo) para que no vuelva a subir.
 const KNOWN = {
-    'containers/LogInCenter/LogInCenter.css': 1,
 };
 
 const cssFiles = (dir) =>
@@ -83,5 +82,20 @@ describe('CSS de componentes con alcance', () => {
             .filter(([file, allowed]) => (found[file]?.length ?? 0) < allowed)
             .map(([file, allowed]) => ({ file, permitidas: allowed, hay: found[file]?.length ?? 0 }));
         expect(stale).toEqual([]);
+    });
+});
+
+// Los nombres de @keyframes también son globales: si dos archivos definen el
+// mismo nombre, gana el último que se cargó en todas las pantallas.
+describe('@keyframes sin nombres repetidos', () => {
+    it('no define el mismo @keyframes en dos lugares', () => {
+        const where = {};
+        cssFiles(__dirname).forEach((file) => {
+            postcss.parse(fs.readFileSync(file, 'utf8')).walkAtRules(/keyframes$/, (rule) => {
+                (where[rule.params] = where[rule.params] || []).push(path.relative(__dirname, file));
+            });
+        });
+        const repeated = Object.entries(where).filter(([, files]) => files.length > 1);
+        expect(repeated).toEqual([]);
     });
 });

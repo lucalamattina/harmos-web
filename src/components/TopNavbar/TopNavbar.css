@@ -190,10 +190,6 @@
     image-rendering: crisp-edges;
   }
 }
-/* Oculta el caret de Bootstrap en los toggles de íconos del navbar */
-.nav-icon-button.dropdown-toggle::after {
-  display: none !important;
-}
 /* Improved accessibility */
 @media (prefers-reduced-motion: reduce) {
   .Logo-Harmos,
