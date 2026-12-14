@@ -46,7 +46,7 @@
 .admin-panel .nav-tabs .nav-link:hover {
     background-color: #e0f7f7;
     border-color: var(--harmos-primary);
-    color: #007d80;
+    color: var(--harmos-primary-dark);
 }
 
 .admin-panel .nav-tabs .nav-link.active {

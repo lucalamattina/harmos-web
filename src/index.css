@@ -372,8 +372,8 @@ html {
 }
 
 .btn-primary:hover {
-    background-color: #008486;
-    border-color: #008486;
+    background-color: var(--harmos-primary-dark);
+    border-color: var(--harmos-primary-dark);
     transform: translateY(-1px);
 }
 
@@ -538,8 +538,8 @@ html {
 .modal-footer .btn-primary:hover {
     transform: translateY(-1px);
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    background-color: #007d80;
-    border-color: #007d80;
+    background-color: var(--harmos-primary-dark);
+    border-color: var(--harmos-primary-dark);
 }
 
 .modal-footer .btn-primary:active {

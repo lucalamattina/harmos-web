@@ -16,7 +16,7 @@
 }
 
 .file-viewer-header {
-    background: linear-gradient(135deg, var(--harmos-primary) 0%, #007d80 100%);
+    background: linear-gradient(135deg, var(--harmos-primary) 0%, var(--harmos-primary-dark) 100%);
     color: white;
     border-bottom: none;
     border-radius: 12px 12px 0 0 !important;
@@ -60,7 +60,7 @@
 .file-viewer-header .btn-outline-primary:hover {
     background: #f8f9fa !important;
     border-color: white !important;
-    color: #007d80 !important;
+    color: var(--harmos-primary-dark) !important;
     transform: translateY(-1px);
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 }
@@ -147,7 +147,7 @@
 .office-viewer-container {
     position: relative;
     height: 100%;
-    background: linear-gradient(135deg, var(--harmos-primary) 0%, #007d80 100%);
+    background: linear-gradient(135deg, var(--harmos-primary) 0%, var(--harmos-primary-dark) 100%);
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -168,7 +168,7 @@
 }
 
 .office-viewer-controls {
-    background: linear-gradient(135deg, var(--harmos-primary) 0%, #007d80 100%);
+    background: linear-gradient(135deg, var(--harmos-primary) 0%, var(--harmos-primary-dark) 100%);
     padding: 0.75rem 1.5rem;
     display: flex;
     justify-content: center;
@@ -189,7 +189,7 @@
 
 .office-viewer-controls .download-alternative:hover {
     background: #f8f9fa !important;
-    color: #007d80 !important;
+    color: var(--harmos-primary-dark) !important;
     transform: translateY(-1px);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
@@ -216,7 +216,7 @@
 }
 
 .image-viewer-controls {
-    background: linear-gradient(135deg, var(--harmos-primary) 0%, #007d80 100%);
+    background: linear-gradient(135deg, var(--harmos-primary) 0%, var(--harmos-primary-dark) 100%);
     padding: 0.75rem 1.5rem;
     display: flex;
     justify-content: center;
@@ -237,7 +237,7 @@
 
 .image-viewer-controls .download-alternative:hover {
     background: #f8f9fa !important;
-    color: #007d80 !important;
+    color: var(--harmos-primary-dark) !important;
     transform: translateY(-1px);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
@@ -255,7 +255,7 @@
 }
 
 .pdf-viewer-controls {
-    background: linear-gradient(135deg, var(--harmos-primary) 0%, #007d80 100%);
+    background: linear-gradient(135deg, var(--harmos-primary) 0%, var(--harmos-primary-dark) 100%);
     padding: 0.75rem 1.5rem;
     display: flex;
     justify-content: center;
@@ -276,7 +276,7 @@
 
 .pdf-viewer-controls .download-alternative:hover {
     background: #f8f9fa !important;
-    color: #007d80 !important;
+    color: var(--harmos-primary-dark) !important;
     transform: translateY(-1px);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
@@ -290,7 +290,7 @@
 }
 
 .viewer-toolbar {
-    background: linear-gradient(135deg, var(--harmos-primary) 0%, #007d80 100%);
+    background: linear-gradient(135deg, var(--harmos-primary) 0%, var(--harmos-primary-dark) 100%);
     color: white;
     padding: 1rem;
     display: flex;
@@ -439,7 +439,7 @@
 }
 
 .download-message .btn {
-    background: linear-gradient(135deg, var(--harmos-primary) 0%, #007d80 100%);
+    background: linear-gradient(135deg, var(--harmos-primary) 0%, var(--harmos-primary-dark) 100%);
     border: none;
     padding: 1rem 2.5rem;
     font-weight: 600;
@@ -541,7 +541,7 @@
 }
 
 .thumbnails-scroll::-webkit-scrollbar-thumb:hover {
-    background: #007d80;
+    background: var(--harmos-primary-dark);
 }
 
 /* Animations */
