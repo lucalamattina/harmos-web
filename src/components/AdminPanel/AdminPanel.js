@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useContext, useCallback, useRef } from 'react';
-import { Container, Tabs, Tab, Table, Button, Modal, Form, Alert, OverlayTrigger, Tooltip, InputGroup, Row, Col, Card } from 'react-bootstrap';
+import { Container, Tabs, Tab, Table, Button, Modal, Form, Alert, OverlayTrigger, Tooltip, InputGroup, Card } from 'react-bootstrap';
 import { FaTrash, FaEdit, FaPlus, FaUserPlus, FaExclamationCircle } from 'react-icons/fa';
 import { AuthContext } from '../../context/AuthContext';
 import api from '../../api/api';
 import './AdminPanel.css';
 import Pagination from '../Pagination/Pagination';
+import FilterCard, { FilterField } from '../FilterCard/FilterCard';
+import { useMobileDetection } from '../../hooks/useMobileDetection';
 
 const AdminPanel = () => {
     const { isAdmin } = useContext(AuthContext);
@@ -39,6 +41,12 @@ const AdminPanel = () => {
     const [filterEmail, setFilterEmail] = useState('');
     const [filterName, setFilterName] = useState('');
     const [filterSpecialties, setFilterSpecialties] = useState([]);
+    const isMobile = useMobileDetection();
+    const [filtersExpanded, setFiltersExpanded] = useState(!isMobile);
+
+    useEffect(() => {
+        setFiltersExpanded(!isMobile);
+    }, [isMobile]);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [confirmMessage, setConfirmMessage] = useState('');
     const [onConfirm, setOnConfirm] = useState(() => () => {});
@@ -549,83 +557,77 @@ const AdminPanel = () => {
             
             <Tabs defaultActiveKey="users" className="mb-3">
                 <Tab eventKey="users" title="Usuarios">
-                    <Card>
-                        <Card.Body>
-                            <Button 
-                                variant="primary" 
-                                className="mb-3"
+                    <FilterCard
+                        expanded={filtersExpanded}
+                        onToggle={() => setFiltersExpanded(!filtersExpanded)}
+                        activeCount={[filterName, filterEmail, filterSpecialties.length].filter(Boolean).length}
+                        onClear={() => {
+                            setFilterName('');
+                            setFilterEmail('');
+                            setFilterSpecialties([]);
+                        }}
+                        action={
+                            <Button
+                                className="create-button"
                                 onClick={() => {
                                     resetForm();
                                     setShowUserModal(true);
                                 }}
                             >
-                                <FaPlus /> Nuevo usuario
+                                <FaPlus className="me-2" />
+                                Nuevo usuario
                             </Button>
-                            
-                            <Form className="mb-3">
-                                <Row className="align-items-end">
-                                    <Col md={3}>
-                                        <InputGroup>
-                                            <InputGroup.Text>
-                                                <i className="bi bi-search"></i>
-                                            </InputGroup.Text>
-                                            <Form.Control
-                                                type="text"
-                                                placeholder="Buscar por nombre..."
-                                                value={filterName}
-                                                onChange={e => {
-                                                    setFilterName(e.target.value);
-                                                    fetchUsers(0, {
-                                                        email: filterEmail,
-                                                        name: e.target.value,
-                                                        specialties: filterSpecialties
-                                                    });
-                                                }}
-                                            />
-                                        </InputGroup>
-                                    </Col>
-                                    <Col md={3}>
-                                        <InputGroup>
-                                            <InputGroup.Text>
-                                                <i className="bi bi-search"></i>
-                                            </InputGroup.Text>
-                                            <Form.Control
-                                                type="text"
-                                                placeholder="Buscar por email..."
-                                                value={filterEmail}
-                                                onChange={e => {
-                                                    setFilterEmail(e.target.value);
-                                                    fetchUsers(0, {
-                                                        email: e.target.value,
-                                                        name: filterName,
-                                                        specialties: filterSpecialties
-                                                    });
-                                                }}
-                                            />
-                                        </InputGroup>
-                                    </Col>
-                                    <Col md={4}>
-                                        <Form.Select
-                                            value={filterSpecialties[0] || ''}
-                                            onChange={e => {
-                                                const value = e.target.value;
-                                                setFilterSpecialties(value ? [value] : []);
-                                                fetchUsers(0, {
-                                                    email: filterEmail,
-                                                    name: filterName,
-                                                    specialties: value ? [value] : []
-                                                });
-                                            }}
-                                        >
-                                            <option value="">Todas las especialidades</option>
-                                            {specialties.map(spec => (
-                                                <option key={spec.id} value={spec.name}>{spec.name}</option>
-                                            ))}
-                                        </Form.Select>
-                                    </Col>
-                                </Row>
-                            </Form>
-                            
+                        }
+                    >
+                        <FilterField md={6} lg={4}>
+                            <Form.Group controlId="admin-filter-name">
+                                <Form.Label>Buscar por nombre</Form.Label>
+                                <InputGroup>
+                                    <InputGroup.Text>
+                                        <i className="bi bi-search"></i>
+                                    </InputGroup.Text>
+                                    <Form.Control
+                                        type="text"
+                                        placeholder="Buscar usuario por nombre..."
+                                        value={filterName}
+                                        onChange={e => setFilterName(e.target.value)}
+                                    />
+                                </InputGroup>
+                            </Form.Group>
+                        </FilterField>
+                        <FilterField md={6} lg={4}>
+                            <Form.Group controlId="admin-filter-email">
+                                <Form.Label>Email</Form.Label>
+                                <InputGroup>
+                                    <InputGroup.Text>
+                                        <i className="bi bi-envelope"></i>
+                                    </InputGroup.Text>
+                                    <Form.Control
+                                        type="text"
+                                        placeholder="Buscar por email..."
+                                        value={filterEmail}
+                                        onChange={e => setFilterEmail(e.target.value)}
+                                    />
+                                </InputGroup>
+                            </Form.Group>
+                        </FilterField>
+                        <FilterField md={6} lg={4}>
+                            <Form.Group controlId="admin-filter-specialty">
+                                <Form.Label>Especialidad</Form.Label>
+                                <Form.Select
+                                    value={filterSpecialties[0] || ''}
+                                    onChange={e => setFilterSpecialties(e.target.value ? [e.target.value] : [])}
+                                >
+                                    <option value="">Todas las especialidades</option>
+                                    {specialties.map(spec => (
+                                        <option key={spec.id} value={spec.name}>{spec.name}</option>
+                                    ))}
+                                </Form.Select>
+                            </Form.Group>
+                        </FilterField>
+                    </FilterCard>
+                    <Card>
+                        <Card.Body>
                             <Table striped bordered hover>
                                 <thead>
                                     <tr>

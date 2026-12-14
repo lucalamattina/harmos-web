@@ -11,10 +11,9 @@ import {
     Spinner, 
     Alert,
     Card,
-    Badge,
-    Collapse
+    Badge
 } from "react-bootstrap";
-import { FaEye, FaDownload, FaPlus, FaTrash, FaFile, FaFilter, FaExclamationCircle, FaChevronDown, FaChevronUp, FaEdit } from 'react-icons/fa';
+import { FaEye, FaDownload, FaPlus, FaTrash, FaFile, FaExclamationCircle, FaEdit } from 'react-icons/fa';
 import api from '../../api/api';
 import { AuthContext } from '../../context/AuthContext';
 import { getTokenUserId } from '../../utils/auth';
@@ -28,6 +27,7 @@ import FileViewer from '../FileViewer/FileViewer';
 import { MobileCard, MobileCardActions, MobileCardList, MoreActionsMenu } from '../MobileCards/MobileCards';
 import { fetchReportFile, toViewerData, triggerDownload } from '../../utils/reportFiles';
 import './Reports.css';
+import FilterCard, { FilterField } from '../FilterCard/FilterCard';
 
 // Reports accept documents plus a subset of images; extension and MIME must both match.
 const REPORT_FILE_ALLOWLIST = {
@@ -770,6 +770,8 @@ const Reports = () => {
     };
 
 
+    const activeFilterCount = [searchTerm, selectedPatient, selectedSpecialty, selectedDoctor].filter(Boolean).length;
+
     const clearFilters = useCallback(() => {
         setSearchTerm('');
         setSelectedPatient('');
@@ -807,115 +809,92 @@ const Reports = () => {
                     : ' Estás viendo los informes de tus pacientes. Solo podés eliminar los informes que creaste vos.'}
             </Alert>
 
-            <Card className="mb-4">
-                <Card.Body>
-                    <div className="d-flex justify-content-between align-items-center mb-3">
-                        <Button
-                            variant="link"
-                            className="p-0 text-decoration-none d-flex align-items-center"
-                            onClick={() => setFiltersExpanded(!filtersExpanded)}
-                            style={{ color: 'var(--harmos-primary)', fontWeight: 600 }}
+            <FilterCard
+                expanded={filtersExpanded}
+                onToggle={() => setFiltersExpanded(!filtersExpanded)}
+                activeCount={activeFilterCount}
+                onClear={clearFilters}
+                action={
+                    <Button
+                        className="create-button"
+                        onClick={openCreateModal}
+                        disabled={!canCreateReport}
+                    >
+                        <FaPlus className="me-2" />
+                        Nuevo informe
+                    </Button>
+                }
+                notice={missingSpecialty && (
+                    <Alert variant="info" className="py-2">
+                        Para cargar informes necesitás una especialidad. Pedile a la administración que te asigne una.
+                    </Alert>
+                )}
+            >
+                <FilterField>
+                    <Form.Group>
+                        <Form.Label>Buscar por título</Form.Label>
+                        <InputGroup>
+                            <InputGroup.Text>
+                                <i className="bi bi-search"></i>
+                            </InputGroup.Text>
+                            <Form.Control
+                                type="text"
+                                placeholder="Buscar por título del informe..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
+                        </InputGroup>
+                    </Form.Group>
+                </FilterField>
+                <FilterField>
+                    <Form.Group>
+                        <Form.Label>Paciente</Form.Label>
+                        <Form.Select
+                            value={selectedPatient}
+                            onChange={(e) => setSelectedPatient(e.target.value)}
                         >
-                            <FaFilter className="me-2" />
-                            Filtros
-                            {filtersExpanded ? <FaChevronUp className="ms-2" /> : <FaChevronDown className="ms-2" />}
-                        </Button>
-                        <div className="d-flex gap-2">
-                            <Button 
-                                variant="outline-secondary"
-                                className="text-nowrap"
-                                size="sm"
-                                onClick={clearFilters}
-                            >
-                                Limpiar filtros
-                            </Button>
-                            <Button 
-                                className="create-button"
-                                onClick={openCreateModal}
-                                disabled={!canCreateReport}
-                            >
-                                <FaPlus className="me-2" />
-                                Nuevo informe
-                            </Button>
-                        </div>
-                    </div>
-                    {missingSpecialty && (
-                        <Alert variant="info" className="py-2 mb-3">
-                            Para cargar informes necesitás una especialidad. Pedile a la administración que te asigne una.
-                        </Alert>
-                    )}
-                    <Collapse in={filtersExpanded}>
-                        <div>
-                            <Row>
-                        <Col md={3}>
-                            <Form.Group>
-                                <Form.Label>Buscar por título</Form.Label>
-                                <InputGroup>
-                                    <InputGroup.Text>
-                                        <i className="bi bi-search"></i>
-                                    </InputGroup.Text>
-                                    <Form.Control
-                                        type="text"
-                                        placeholder="Buscar por título del informe..."
-                                        value={searchTerm}
-                                        onChange={(e) => setSearchTerm(e.target.value)}
-                                    />
-                                </InputGroup>
-                            </Form.Group>
-                        </Col>
-                        <Col md={3}>
-                            <Form.Group>
-                                <Form.Label>Paciente</Form.Label>
-                                <Form.Select
-                                    value={selectedPatient}
-                                    onChange={(e) => setSelectedPatient(e.target.value)}
-                                >
-                                    <option value="">Todos los pacientes</option>
-                                    {patients.map(patient => (
-                                        <option key={patient.id} value={patient.id}>
-                                            {`${patient.firstName} ${patient.lastName}`}
-                                        </option>
-                                    ))}
-                                </Form.Select>
-                            </Form.Group>
-                        </Col>
-                        <Col md={3}>
-                            <Form.Group>
-                                <Form.Label>Especialidad</Form.Label>
-                                <Form.Select
-                                    value={selectedSpecialty}
-                                    onChange={(e) => setSelectedSpecialty(e.target.value)}
-                                >
-                                    <option value="">Todas las especialidades</option>
-                                    {specialties.map(specialty => (
-                                        <option key={specialty.id} value={specialty.id}>
-                                            {specialty.name}
-                                        </option>
-                                    ))}
-                                </Form.Select>
-                            </Form.Group>
-                        </Col>
-                        <Col md={3}>
-                            <Form.Group>
-                                <Form.Label>Terapeuta</Form.Label>
-                                <Form.Select
-                                    value={selectedDoctor}
-                                    onChange={(e) => setSelectedDoctor(e.target.value)}
-                                >
-                                    <option value="">Todos los terapeutas</option>
-                                    {doctors.map(doctor => (
-                                        <option key={doctor.id} value={doctor.id}>
-                                            {doctor.name}
-                                        </option>
-                                    ))}
-                                </Form.Select>
-                            </Form.Group>
-                        </Col>
-                    </Row>
-                        </div>
-                    </Collapse>
-                </Card.Body>
-            </Card>
+                            <option value="">Todos los pacientes</option>
+                            {patients.map(patient => (
+                                <option key={patient.id} value={patient.id}>
+                                    {`${patient.firstName} ${patient.lastName}`}
+                                </option>
+                            ))}
+                        </Form.Select>
+                    </Form.Group>
+                </FilterField>
+                <FilterField>
+                    <Form.Group>
+                        <Form.Label>Especialidad</Form.Label>
+                        <Form.Select
+                            value={selectedSpecialty}
+                            onChange={(e) => setSelectedSpecialty(e.target.value)}
+                        >
+                            <option value="">Todas las especialidades</option>
+                            {specialties.map(specialty => (
+                                <option key={specialty.id} value={specialty.id}>
+                                    {specialty.name}
+                                </option>
+                            ))}
+                        </Form.Select>
+                    </Form.Group>
+                </FilterField>
+                <FilterField>
+                    <Form.Group>
+                        <Form.Label>Terapeuta</Form.Label>
+                        <Form.Select
+                            value={selectedDoctor}
+                            onChange={(e) => setSelectedDoctor(e.target.value)}
+                        >
+                            <option value="">Todos los terapeutas</option>
+                            {doctors.map(doctor => (
+                                <option key={doctor.id} value={doctor.id}>
+                                    {doctor.name}
+                                </option>
+                            ))}
+                        </Form.Select>
+                    </Form.Group>
+                </FilterField>
+            </FilterCard>
 
             <Card className="reports-table-container">
                 <Card.Header className={`d-flex justify-content-between align-items-center gap-2 ${showCards ? '' : 'flex-wrap'}`}>

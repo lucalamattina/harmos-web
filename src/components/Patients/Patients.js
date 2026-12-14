@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useContext } from 'react';
-import { Button, Form, Modal, Container, Table, InputGroup, Row, Col, Spinner, Card, Badge, Alert, Collapse, OverlayTrigger, Tooltip } from "react-bootstrap";
-import { FaExclamationCircle, FaPlus, FaChevronDown, FaChevronUp, FaTrash, FaEye, FaDownload, FaFile, FaFileAlt, FaFilter, FaEdit, FaTimes } from 'react-icons/fa';
+import { Button, Form, Modal, Container, Table, InputGroup, Row, Col, Spinner, Card, Badge, Alert, OverlayTrigger, Tooltip } from "react-bootstrap";
+import { FaExclamationCircle, FaPlus, FaTrash, FaEye, FaDownload, FaFile, FaFileAlt, FaEdit, FaTimes } from 'react-icons/fa';
 import api from '../../api/api';
 import { parseApiError, isForbiddenError, PERMISSION_DENIED_MESSAGE } from '../../utils/apiErrors';
 import { AuthContext } from '../../context/AuthContext';
@@ -8,6 +8,7 @@ import { useMobileDetection, useCardLayout } from '../../hooks/useMobileDetectio
 import { formatDate, formatShortDate } from '../../utils/dateUtils';
 import FileViewer from '../FileViewer/FileViewer';
 import { MineChip, MineChipField, MineLink } from '../MineFilter/MineFilter';
+import FilterCard, { FilterField } from '../FilterCard/FilterCard';
 import { fetchReportFile, toViewerData, triggerDownload } from '../../utils/reportFiles';
 import './Patients.css';
 import Pagination from '../Pagination/Pagination';
@@ -216,7 +217,7 @@ const Patients = () => {
         .filter(Boolean).length;
 
     const mineChipProps = {
-        label: isMobile ? 'Mis pacientes' : `${currentUser?.name || 'Mis pacientes'} (vos)`,
+        label: `${currentUser?.name || 'Mis pacientes'} (vos)`,
         removeLabel: 'Quitar filtro de mis pacientes',
         onRemove: () => changeOnlyMine(false),
     };
@@ -848,135 +849,107 @@ const Patients = () => {
                 </Alert>
             )}
 
-            <Card className="mb-4">
-                <Card.Body>
-                    <div className="d-flex justify-content-between align-items-center mb-3">
-                        <Button
-                            variant="link"
-                            className="p-0 text-decoration-none d-flex align-items-center"
-                            onClick={() => setFiltersExpanded(!filtersExpanded)}
-                            style={{ color: 'var(--harmos-primary)', fontWeight: 600 }}
-                        >
-                            <FaFilter className="me-2" />
-                            Filtros
-                            {!filtersExpanded && activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
-                            {filtersExpanded ? <FaChevronUp className="ms-2" /> : <FaChevronDown className="ms-2" />}
-                        </Button>
-                        <div className="d-flex gap-2">
-                            <Button 
-                                variant="outline-secondary"
-                                className="text-nowrap"
-                                size="sm"
-                                onClick={() => {
-                                    setSearchTerm('');
-                                    setDoctorFilterTerm('');
-                                    setOnlyMine(false);
-                                    setSelectedSpecialty('');
-                                    setSelectedStatus('');
-                                    setCurrentPage(0);
-                                }}
-                            >
-                                Limpiar filtros
-                            </Button>
-                            {isAdmin && (
-                                <Button 
-                                    className="create-button"
-                                    onClick={() => setShowNew(true)}
-                                >
-                                    <FaPlus className="me-2" />
-                                    Nuevo paciente
-                                </Button>
+            <FilterCard
+                expanded={filtersExpanded}
+                onToggle={() => setFiltersExpanded(!filtersExpanded)}
+                activeCount={activeFilterCount}
+                onClear={() => {
+                    setSearchTerm('');
+                    setDoctorFilterTerm('');
+                    setOnlyMine(false);
+                    setSelectedSpecialty('');
+                    setSelectedStatus('');
+                    setCurrentPage(0);
+                }}
+                action={isAdmin && (
+                    <Button
+                className="create-button"
+                onClick={() => setShowNew(true)}
+                    >
+                <FaPlus className="me-2" />
+                Nuevo paciente
+                    </Button>
+                )}
+                summary={showMineChip && <MineChip {...mineChipProps} />}
+            >
+                <FilterField>
+                    <Form.Group>
+                        <Form.Label>Buscar por nombre</Form.Label>
+                        <InputGroup>
+                            <InputGroup.Text>
+                                <i className="bi bi-search"></i>
+                            </InputGroup.Text>
+                            <Form.Control
+                                type="text"
+                                placeholder="Buscar paciente por nombre..."
+                                value={searchTerm}
+                                onChange={handleSearchChange}
+                            />
+                        </InputGroup>
+                    </Form.Group>
+                </FilterField>
+                <FilterField>
+                    <Form.Group>
+                        <div className="d-flex justify-content-between align-items-baseline">
+                            <Form.Label>Terapeuta</Form.Label>
+                            {!showMineChip && currentUser?.id != null && (
+                                <MineLink onClick={() => changeOnlyMine(true)} />
                             )}
                         </div>
-                    </div>
-                    {showMineChip && !filtersExpanded && (
-                        <div className="mb-1"><MineChip {...mineChipProps} /></div>
-                    )}
-                    <Collapse in={filtersExpanded}>
-                        <div>
-                            <Row>
-                        <Col md={3}>
-                            <Form.Group>
-                                <Form.Label>Buscar por nombre</Form.Label>
-                                <InputGroup>
-                                    <InputGroup.Text>
-                                        <i className="bi bi-search"></i>
-                                    </InputGroup.Text>
-                                    <Form.Control
-                                        type="text"
-                                        placeholder="Buscar paciente por nombre..."
-                                        value={searchTerm}
-                                        onChange={handleSearchChange}
-                                    />
-                                </InputGroup>
-                            </Form.Group>
-                        </Col>
-                        <Col md={3}>
-                            <Form.Group>
-                                <div className="d-flex justify-content-between align-items-baseline">
-                                    <Form.Label>Terapeuta</Form.Label>
-                                    {!showMineChip && currentUser?.id != null && (
-                                        <MineLink onClick={() => changeOnlyMine(true)} />
-                                    )}
-                                </div>
-                                <InputGroup>
-                                    <InputGroup.Text>
-                                        <i className="bi bi-person"></i>
-                                    </InputGroup.Text>
-                                    {showMineChip ? (
-                                        <MineChipField {...mineChipProps} />
-                                    ) : (
-                                        <Form.Control
-                                            type="text"
-                                            placeholder="Filtrar por nombre de terapeuta..."
-                                            value={doctorFilterTerm}
-                                            onChange={handleDoctorFilterChange}
-                                        />
-                                    )}
-                                </InputGroup>
-                            </Form.Group>
-                        </Col>
-                        <Col md={3}>
-                            <Form.Group>
-                                <Form.Label>Especialidad</Form.Label>
-                                <Form.Select
-                                    value={selectedSpecialty}
-                                    onChange={handleSpecialtyChange}
-                                >
-                                    <option value="">Todas las especialidades</option>
-                                    {specialties.map(specialty => (
-                                        <option key={specialty.id} value={specialty.name}>
-                                            {specialty.name}
-                                        </option>
-                                    ))}
-                                </Form.Select>
-                            </Form.Group>
-                        </Col>
-                        <Col md={3}>
-                            <Form.Group>
-                                <Form.Label>Estado</Form.Label>
-                                <Form.Select
-                                    value={selectedStatus}
-                                    onChange={handleStatusFilterChange}
-                                >
-                                    <option value="">Todos los estados</option>
-                                    {statuses.map(status => (
-                                        <option key={status} value={status}>
-                                            {status === 'ACTIVE' ? 'Activo' : 
-                                             status === 'INACTIVE' ? 'Inactivo' : 
-                                             status === 'DISCHARGED' ? 'Dado de alta' :
-                                             status === 'PENDING' ? 'Pendiente' :
-                                             status === 'REFERRED' ? 'Derivado' : status}
-                                        </option>
-                                    ))}
-                                </Form.Select>
-                            </Form.Group>
-                        </Col>
-                    </Row>
-                        </div>
-                    </Collapse>
-                </Card.Body>
-            </Card>
+                        <InputGroup>
+                            <InputGroup.Text>
+                                <i className="bi bi-person"></i>
+                            </InputGroup.Text>
+                            {showMineChip ? (
+                                <MineChipField {...mineChipProps} />
+                            ) : (
+                                <Form.Control
+                                    type="text"
+                                    placeholder="Filtrar por nombre de terapeuta..."
+                                    value={doctorFilterTerm}
+                                    onChange={handleDoctorFilterChange}
+                                />
+                            )}
+                        </InputGroup>
+                    </Form.Group>
+                </FilterField>
+                <FilterField>
+                    <Form.Group>
+                        <Form.Label>Especialidad</Form.Label>
+                        <Form.Select
+                            value={selectedSpecialty}
+                            onChange={handleSpecialtyChange}
+                        >
+                            <option value="">Todas las especialidades</option>
+                            {specialties.map(specialty => (
+                                <option key={specialty.id} value={specialty.name}>
+                                    {specialty.name}
+                                </option>
+                            ))}
+                        </Form.Select>
+                    </Form.Group>
+                </FilterField>
+                <FilterField>
+                    <Form.Group>
+                        <Form.Label>Estado</Form.Label>
+                        <Form.Select
+                            value={selectedStatus}
+                            onChange={handleStatusFilterChange}
+                        >
+                            <option value="">Todos los estados</option>
+                            {statuses.map(status => (
+                                <option key={status} value={status}>
+                                    {status === 'ACTIVE' ? 'Activo' : 
+                                     status === 'INACTIVE' ? 'Inactivo' : 
+                                     status === 'DISCHARGED' ? 'Dado de alta' :
+                                     status === 'PENDING' ? 'Pendiente' :
+                                     status === 'REFERRED' ? 'Derivado' : status}
+                                </option>
+                            ))}
+                        </Form.Select>
+                    </Form.Group>
+                </FilterField>
+            </FilterCard>
 
             <Card className="patients-table-container">
                 <Card.Header className="d-flex justify-content-between align-items-center">

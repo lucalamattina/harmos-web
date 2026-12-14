@@ -25,6 +25,18 @@
     margin-right: 5px;
 }
 
+.admin-panel .filter-card {
+    margin-bottom: 1.5rem;
+}
+
+.admin-panel .filter-card .card-body {
+    padding: 1rem;
+}
+
+.admin-panel .filter-card .btn {
+    margin-right: 0;
+}
+
 .admin-panel .nav-tabs {
     margin-bottom: 0 !important;
     border-bottom: 2px solid var(--harmos-primary);

@@ -8,14 +8,14 @@ import { Calendar, Views, dateFnsLocalizer } from "react-big-calendar";
 import React, {useCallback, useMemo, useState, useEffect, useContext} from "react";
 import "react-datepicker/dist/react-datepicker.css";
 import "react-big-calendar/lib/css/react-big-calendar.css";
-import {Button, Form, Modal, Spinner, Container, Alert, ListGroup, InputGroup, Card, Row, Col, Badge, Collapse } from "react-bootstrap";
+import {Button, Form, Modal, Spinner, Container, Alert, ListGroup, InputGroup, Card, Row, Col, Badge } from "react-bootstrap";
 import { getSchedules, getUserById, getUsers, getPatients, createSchedule, deleteSchedule, getPatientById } from "../../api/api";
 import { es } from 'date-fns/locale';
 import { AuthContext } from "../../context/AuthContext";
-import { FaChevronDown, FaChevronUp } from 'react-icons/fa';
 import { useMobileDetection } from '../../hooks/useMobileDetection';
 import { buildCalendarEvent, cardTitle } from './scheduleEvents';
 import { MineChip, MineChipField, MineLink } from '../MineFilter/MineFilter';
+import FilterCard, { FilterField } from '../FilterCard/FilterCard';
 
 const CARD_LABEL_KEY = 'harmos.scheduleCardLabel';
 const CARD_LABELS = [
@@ -444,7 +444,7 @@ function Scheduler() {
     const activeFilterCount = [showMineChip || selectedDoctorFilter, selectedPatientFilter].filter(Boolean).length;
 
     const mineChipProps = {
-        label: isMobile ? 'Mis horarios' : `${currentUser?.name || 'Mis horarios'} (vos)`,
+        label: `${currentUser?.name || 'Mis horarios'} (vos)`,
         removeLabel: 'Quitar filtro de mis horarios',
         onRemove: () => changeOnlyMine(false),
     };
@@ -727,117 +727,89 @@ function Scheduler() {
             )}
             
 
-            <Card className="mb-4">
-                <Card.Body>
-                    <div className="d-flex justify-content-between align-items-center mb-3">
-                        <Button
-                            variant="link"
-                            className="p-0 text-decoration-none d-flex align-items-center"
-                            onClick={() => setFiltersExpanded(!filtersExpanded)}
-                            style={{ color: 'var(--harmos-primary)', fontWeight: 600 }}
-                        >
-                            <i className="bi bi-funnel me-2"></i>
-                            Filtros
-                            {!filtersExpanded && activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
-                            {filtersExpanded ? <FaChevronUp className="ms-2" /> : <FaChevronDown className="ms-2" />}
-                        </Button>
-                        <Button 
-                            variant="outline-secondary"
-                            className="text-nowrap"
-                            size="sm"
-                            onClick={handleClearFilters}
-                        >
-                            Limpiar filtros
-                        </Button>
-                    </div>
-                    {showMineChip && !filtersExpanded && (
-                        <div className="mb-1"><MineChip {...mineChipProps} /></div>
-                    )}
-                    <Collapse in={filtersExpanded}>
-                        <div>
-                            <Row>
-                        <Col md={6}>
-                            <Form.Group style={{ position: 'relative' }}>
-                                <Form.Label>Paciente</Form.Label>
-                                <InputGroup>
-                                    <InputGroup.Text>
-                                        <i className="bi bi-search"></i>
-                                    </InputGroup.Text>
-                                    <Form.Control
-                                        type="text"
-                                        placeholder="Buscar por nombre de paciente..."
-                                        value={patientFilterTerm}
-                                        onChange={e => {
-                                            setPatientFilterTerm(e.target.value);
-                                            setSelectedPatientFilter(null);
-                                        }}
-                                    />
-                                </InputGroup>
-                                {patientFilterResults.length > 0 && (
-                                    <ListGroup className="search-results-dropdown">
-                                        {patientFilterResults.map(pat => (
-                                            <ListGroup.Item key={pat.id} action onClick={() => {
-                                                setSelectedPatientFilter(pat);
-                                                setPatientFilterTerm(`${pat.firstName} ${pat.lastName}`);
-                                                setPatientFilterResults([]);
-                                            }}>
-                                                {`${pat.firstName} ${pat.lastName}`}
-                                            </ListGroup.Item>
-                                        ))}
-                                    </ListGroup>
-                                )}
-                                {selectedPatientFilter && <small className="text-success d-block mt-1">Seleccionado: {`${selectedPatientFilter.firstName} ${selectedPatientFilter.lastName}`}</small>}
-                            </Form.Group>
-                        </Col>
-                        <Col md={6}>
-                            <Form.Group style={{ position: 'relative' }}>
-                                <div className="d-flex justify-content-between align-items-baseline">
-                                    <Form.Label>Terapeuta</Form.Label>
-                                    {!showMineChip && currentUser?.id != null && (
-                                        <MineLink onClick={() => changeOnlyMine(true)} />
-                                    )}
-                                </div>
-                                <InputGroup>
-                                    <InputGroup.Text>
-                                        <i className="bi bi-person"></i>
-                                    </InputGroup.Text>
-                                    {showMineChip ? (
-                                        <MineChipField {...mineChipProps} />
-                                    ) : (
-                                        <Form.Control
-                                            type="text"
-                                            placeholder="Buscar por nombre de terapeuta..."
-                                            value={doctorFilterTerm}
-                                            onChange={e => {
-                                                setDoctorFilterTerm(e.target.value);
-                                                setSelectedDoctorFilter(null);
-                                            }}
-                                        />
-                                    )}
-                                </InputGroup>
-                                {doctorFilterResults.length > 0 && (
-                                    <ListGroup className="search-results-dropdown">
-                                        {doctorFilterResults.map(doc => (
-                                            <ListGroup.Item key={doc.id} action onClick={() => {
-                                                setSelectedDoctorFilter(doc);
-                                                setDoctorFilterTerm(doc.name);
-                                                setDoctorFilterResults([]);
-                                            }}>
-                                                {doc.name} ({doc.email})
-                                            </ListGroup.Item>
-                                        ))}
-                                    </ListGroup>
-                                )}
-                                {selectedDoctorFilter && <small className="text-success d-block mt-1">Seleccionado: {selectedDoctorFilter.name}</small>}
-                            </Form.Group>
-                        </Col>
-                    </Row>
+            <FilterCard
+                expanded={filtersExpanded}
+                onToggle={() => setFiltersExpanded(!filtersExpanded)}
+                activeCount={activeFilterCount}
+                onClear={handleClearFilters}
+                summary={showMineChip && <MineChip {...mineChipProps} />}
+            >
+                <FilterField lg={6}>
+                    <Form.Group style={{ position: 'relative' }}>
+                        <Form.Label>Paciente</Form.Label>
+                        <InputGroup>
+                            <InputGroup.Text>
+                                <i className="bi bi-search"></i>
+                            </InputGroup.Text>
+                            <Form.Control
+                                type="text"
+                                placeholder="Buscar por nombre de paciente..."
+                                value={patientFilterTerm}
+                                onChange={e => {
+                                    setPatientFilterTerm(e.target.value);
+                                    setSelectedPatientFilter(null);
+                                }}
+                            />
+                        </InputGroup>
+                        {patientFilterResults.length > 0 && (
+                            <ListGroup className="search-results-dropdown">
+                                {patientFilterResults.map(pat => (
+                                    <ListGroup.Item key={pat.id} action onClick={() => {
+                                        setSelectedPatientFilter(pat);
+                                        setPatientFilterTerm(`${pat.firstName} ${pat.lastName}`);
+                                        setPatientFilterResults([]);
+                                    }}>
+                                        {`${pat.firstName} ${pat.lastName}`}
+                                    </ListGroup.Item>
+                                ))}
+                            </ListGroup>
+                        )}
+                        {selectedPatientFilter && <small className="text-success d-block mt-1">Seleccionado: {`${selectedPatientFilter.firstName} ${selectedPatientFilter.lastName}`}</small>}
+                    </Form.Group>
+                </FilterField>
+                <FilterField lg={6}>
+                    <Form.Group style={{ position: 'relative' }}>
+                        <div className="d-flex justify-content-between align-items-baseline">
+                            <Form.Label>Terapeuta</Form.Label>
+                            {!showMineChip && currentUser?.id != null && (
+                                <MineLink onClick={() => changeOnlyMine(true)} />
+                            )}
                         </div>
-                    </Collapse>
-                </Card.Body>
-            </Card>
-
-
+                        <InputGroup>
+                            <InputGroup.Text>
+                                <i className="bi bi-person"></i>
+                            </InputGroup.Text>
+                            {showMineChip ? (
+                                <MineChipField {...mineChipProps} />
+                            ) : (
+                                <Form.Control
+                                    type="text"
+                                    placeholder="Buscar por nombre de terapeuta..."
+                                    value={doctorFilterTerm}
+                                    onChange={e => {
+                                        setDoctorFilterTerm(e.target.value);
+                                        setSelectedDoctorFilter(null);
+                                    }}
+                                />
+                            )}
+                        </InputGroup>
+                        {doctorFilterResults.length > 0 && (
+                            <ListGroup className="search-results-dropdown">
+                                {doctorFilterResults.map(doc => (
+                                    <ListGroup.Item key={doc.id} action onClick={() => {
+                                        setSelectedDoctorFilter(doc);
+                                        setDoctorFilterTerm(doc.name);
+                                        setDoctorFilterResults([]);
+                                    }}>
+                                        {doc.name} ({doc.email})
+                                    </ListGroup.Item>
+                                ))}
+                            </ListGroup>
+                        )}
+                        {selectedDoctorFilter && <small className="text-success d-block mt-1">Seleccionado: {selectedDoctorFilter.name}</small>}
+                    </Form.Group>
+                </FilterField>
+            </FilterCard>
 
             <Card>
                 <Card.Header>
