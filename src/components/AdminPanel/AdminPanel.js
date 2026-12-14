@@ -998,7 +998,7 @@ const AdminPanel = () => {
                             </Form.Select>
                         </Form.Group>
                         
-                        <div className="d-flex gap-2">
+                        <div className="d-flex gap-2 modal-form-actions">
                             <Button variant="secondary" onClick={handleCloseUserModal}>
                                 Cancelar
                             </Button>
@@ -1088,7 +1088,7 @@ const AdminPanel = () => {
                             </div>
                         </Form.Group>
                         
-                        <div className="d-flex gap-2">
+                        <div className="d-flex gap-2 modal-form-actions">
                             <Button variant="secondary" onClick={handleCloseSpecialtyModal}>
                                 Cancelar
                             </Button>

@@ -12,6 +12,8 @@ import { parseApiError } from '../../utils/apiErrors';
 import { ALLOWED_DOCUMENT_TYPES, DOC_ACCEPT_ATTR, validateFiles } from '../../utils/uploadValidation';
 import Pagination from '../Pagination/Pagination';
 
+const PAGE_SIZE = 10;
+
 const ImageModal = ({ show, onHide, image, imageIndex, totalImages, onPrevious, onNext }) => {
     const getImageUrl = (img) => {
         if (typeof img === 'string') return img;
@@ -396,10 +398,6 @@ const Announcement = ({ id, title, content, date, authorId, specialties, images,
     return (
         <>
             <Card className="mb-3 announcement-card" onClick={() => setShowFull(true)}>
-                <div className="announcement-date-top">
-                    <small>{formatDate(date)}</small>
-                </div>
-                
                 {canModify && (
                     <div className="announcement-actions" onClick={e => e.stopPropagation()}>
                         <Button variant="link" size="sm" onClick={onEdit} title="Editar">
@@ -413,23 +411,15 @@ const Announcement = ({ id, title, content, date, authorId, specialties, images,
                 {renderImages(images)}
                 <Card.Body>
                     <Card.Title>{truncateText(title, MAX_TITLE_LENGTH)}</Card.Title>
+                    <div className="announcement-date">
+                        <small>{formatDate(date)}</small>
+                    </div>
                     <Card.Text>{truncateText(content, MAX_CONTENT_LENGTH)}</Card.Text>
                     {renderFiles(files)}
                     <Card.Footer className="text-muted">
-                        <div className="d-flex justify-content-between align-items-center">
-                            <div>
-                                <small>Autor: {authorName}</small>
-                            </div>
-                            <div className="specialties-desktop">
-                                <small>
-                                    Especialidades: {formatSpecialties(specialties)}
-                                </small>
-                            </div>
-                        </div>
-                        <div className="mobile-author-date">
-                            <small>
-                                <span>{authorName}</span>
-                            </small>
+                        <div className="announcement-meta">
+                            <small>Autor: {authorName}</small>
+                            <small>Especialidades: {formatSpecialties(specialties)}</small>
                         </div>
                     </Card.Footer>
                 </Card.Body>
@@ -819,7 +809,6 @@ const AnnouncementBoard = () => {
         files: []
     });
     const [currentPage, setCurrentPage] = useState(1);
-    const [pageSize, setPageSize] = useState(3);
     const [totalPages, setTotalPages] = useState(1);
     const [specialtiesList, setSpecialtiesList] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
@@ -837,7 +826,7 @@ const AnnouncementBoard = () => {
 
     const fetchAnnouncements = useCallback(async () => {
         try {
-            const url = `/api/announcements?page=${currentPage - 1}&size=${pageSize}`;
+            const url = `/api/announcements?page=${currentPage - 1}&size=${PAGE_SIZE}`;
             const response = await api.get(url);
             const announcements = response.data.content || [];
             
@@ -848,30 +837,11 @@ const AnnouncementBoard = () => {
             setError('Error al cargar los anuncios');
             setLoading(false);
         }
-    }, [currentPage, pageSize]);
+    }, [currentPage]);
 
     useEffect(() => {
         fetchAnnouncements();
     }, [fetchAnnouncements]);
-
-    useEffect(() => {
-        const handleResize = () => {
-            const height = window.innerHeight;
-            if (height < 600) {
-                setPageSize(2);
-            } else if (height > 900) {
-                setPageSize(5);
-            } else {
-                setPageSize(3);
-            }
-        };
-
-        handleResize();
-
-        window.addEventListener('resize', handleResize);
-
-        return () => window.removeEventListener('resize', handleResize);
-    }, []);
 
     useEffect(() => {
         if (showNew) {

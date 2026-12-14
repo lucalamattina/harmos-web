@@ -201,7 +201,7 @@ html {
   button,
   .btn,
   a,
-  input,
+  input:not([type="checkbox"]):not([type="radio"]),
   select,
   textarea {
     min-height: 44px;
@@ -362,6 +362,15 @@ html {
 
     .modal-footer {
         background: #f7fafc;
+        flex-wrap: nowrap;
+        gap: 0.5rem;
+    }
+
+    .modal-footer > .btn,
+    .modal-form-actions > .btn {
+        flex: 1 1 0;
+        width: auto;
+        margin: 0;
     }
 
     .modal-footer .btn {
