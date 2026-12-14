@@ -406,7 +406,7 @@ html {
     }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 576px) {
     .modal-body .form-control {
         padding: 0.6rem;
         font-size: 0.95rem;

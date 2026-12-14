@@ -35,7 +35,7 @@
 }
 
 /* En pantallas angostas entran hasta 9 elementos (página 5 de 12) sin desbordar */
-@media (max-width: 420px) {
+@media (max-width: 576px) {
     .harmos-pagination {
         gap: 0.25rem;
     }

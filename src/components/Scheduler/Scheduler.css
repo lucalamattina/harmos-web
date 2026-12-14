@@ -3,7 +3,9 @@
 }
 
 /* Vista desktop - asegurar que se muestren múltiples días */
-@media (min-width: 769px) {
+@media (min-width: 768.02px) {
+    /* 768.02 y no 769: con zoom el ancho puede ser fraccionario (768,5 px)
+     * y quedaría fuera de max-width: 768px y de min-width: 769px. */
     .mobile-navigation {
         display: none !important;
     }
@@ -518,7 +520,7 @@
     font-weight: 600;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 576px) {
     .card-label-switch-caption {
         display: none;
     }

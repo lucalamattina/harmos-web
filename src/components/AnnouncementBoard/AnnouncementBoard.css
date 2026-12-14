@@ -402,7 +402,7 @@
 }
 
 /* Mejoras adicionales para móviles muy pequeños */
-@media (max-width: 480px) {
+@media (max-width: 576px) {
     .announcement-title {
         font-size: 1.6rem;
         padding: 0 0.5rem 0.8rem 0.5rem;

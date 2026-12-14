@@ -67,14 +67,14 @@
 }
 
 /* Tablet responsive breakpoints */
-@media screen and (max-width: 1024px) {
+@media (max-width: 1024px) {
   .main-content {
     padding: 15px;
   }
 }
 
 /* Mobile responsive breakpoints */
-@media screen and (max-width: 768px) {
+@media (max-width: 768px) {
   :root {
     --navbar-height: 0px; /* No navbar horizontal en móviles */
     --footer-height: 50px;
@@ -94,7 +94,7 @@
 }
 
 /* Small mobile */
-@media screen and (max-width: 480px) {
+@media (max-width: 576px) {
   .main-content {
     padding: 10px 8px;
   }
@@ -134,7 +134,7 @@
 }
 
 /* Landscape mobile optimization */
-@media screen and (max-width: 768px) and (orientation: landscape) {
+@media (max-width: 768px) and (orientation: landscape) {
   :root {
     --mobile-navbar-height: 50px;
   }
