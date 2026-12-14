@@ -34,6 +34,33 @@ ReactDOM.render(
 
 reportWebVitals();
 
+// Service worker disabled to avoid caching issues. Kept for possible future use.
+/*
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+            .then((registration) => {
+                registration.addEventListener('updatefound', () => {
+                    const newWorker = registration.installing;
+
+                    newWorker.addEventListener('statechange', () => {
+                        if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                            // A new version is ready; reload to apply it.
+                            if (window.confirm('Nueva versión disponible. ¿Recargar la página?')) {
+                                newWorker.postMessage({ type: 'SKIP_WAITING' });
+                                window.location.reload();
+                            }
+                        }
+                    });
+                });
+            })
+            .catch(() => {});
+    });
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {});
+}
+*/
+
 // Unregister any service worker left over from older builds.
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations().then(function(registrations) {
