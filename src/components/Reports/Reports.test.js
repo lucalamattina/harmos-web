@@ -12,6 +12,7 @@ jest.mock('../../api/api', () => ({
 let mockIsMobile = false;
 jest.mock('../../hooks/useMobileDetection', () => ({
     useMobileDetection: () => mockIsMobile,
+    useCardLayout: () => mockIsMobile,
 }));
 
 const fakeJwt = (payload) => `x.${btoa(JSON.stringify(payload))}.y`;

@@ -156,7 +156,11 @@
     .admin-panel {
         padding: 1rem;
     }
-    
+}
+
+/* Tarjetas de usuarios en vez de tabla: celulares y tablets en vertical
+ * (hasta 991 px, igual que useCardLayout en Pacientes e Informes). */
+@media (max-width: 991.98px) {
     /* Ocultar tabla de usuarios en móviles - múltiples selectores para asegurar */
     .admin-panel .table-responsive,
     .admin-panel .tab-pane[data-rr-ui-event-key="users"] table,
@@ -301,9 +305,7 @@
 }
 
 /* Desktop: ocultar tarjetas móviles */
-@media (min-width: 768.02px) {
-    /* 768.02 y no 769: con zoom el ancho puede ser fraccionario (768,5 px)
-     * y quedaría fuera de max-width: 768px y de min-width: 769px. */
+@media (min-width: 992px) {
     .admin-panel .users-mobile-cards {
         display: none;
     }

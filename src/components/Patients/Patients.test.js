@@ -18,6 +18,7 @@ jest.mock('../../api/api', () => ({
 let mockIsMobile = false;
 jest.mock('../../hooks/useMobileDetection', () => ({
     useMobileDetection: () => mockIsMobile,
+    useCardLayout: () => mockIsMobile,
 }));
 
 const PERMISSION_MSG = 'No tenés permiso para realizar esta acción';

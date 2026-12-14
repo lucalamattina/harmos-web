@@ -1,5 +1,5 @@
 import { renderHook, act } from '@testing-library/react';
-import { useMobileDetection, MOBILE_QUERY } from './useMobileDetection';
+import { useMobileDetection, useCardLayout, MOBILE_QUERY } from './useMobileDetection';
 
 // matchMedia falso. Con legacy=true solo ofrece addListener/removeListener,
 // como Safari < 14.
@@ -87,5 +87,22 @@ describe('useMobileDetection', () => {
             expect(remove).toHaveBeenCalledWith('resize', expect.any(Function));
             remove.mockRestore();
         });
+    });
+
+    describe('useCardLayout', () => {
+        it('usa el corte de 991.98px', () => {
+            mockMatchMedia(true);
+            const { result } = renderHook(() => useCardLayout());
+            expect(result.current).toBe(true);
+            expect(window.matchMedia).toHaveBeenCalledWith('(max-width: 991.98px)');
+        });
+
+        it.each([[820, true], [991, true], [992, false]])(
+            'sin matchMedia, con %ipx de ancho devuelve %s', (width, expected) => {
+                delete window.matchMedia;
+                window.innerWidth = width;
+                const { result } = renderHook(() => useCardLayout());
+                expect(result.current).toBe(expected);
+            });
     });
 });

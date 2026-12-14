@@ -18,7 +18,7 @@ import { FaEye, FaDownload, FaPlus, FaTrash, FaFile, FaFilter, FaExclamationCirc
 import api from '../../api/api';
 import { AuthContext } from '../../context/AuthContext';
 import { getTokenUserId } from '../../utils/auth';
-import { useMobileDetection } from '../../hooks/useMobileDetection';
+import { useMobileDetection, useCardLayout } from '../../hooks/useMobileDetection';
 import { usePeriodicSync } from '../../hooks/usePeriodicSync'; // Importar el hook
 import { formatDate, formatShortDate } from '../../utils/dateUtils';
 import { parseApiError } from '../../utils/apiErrors';
@@ -43,6 +43,8 @@ const REPORT_MAX_SIZE_BYTES = 25 * 1024 * 1024;
 const Reports = () => {
     const { isAdmin, currentUser: user } = useContext(AuthContext);
     const isMobile = useMobileDetection();
+    // Tarjetas en vez de tabla: celulares y tablets en vertical (hasta 991 px).
+    const showCards = useCardLayout();
     
     // Hook para sincronización manual
     const { syncNow } = usePeriodicSync(() => {}); // El callback es opcional si solo queremos syncNow
@@ -975,9 +977,9 @@ const Reports = () => {
 
             {/* Tabla de reportes */}
             <Card className="reports-table-container">
-                <Card.Header className={`d-flex justify-content-between align-items-center gap-2 ${isMobile ? '' : 'flex-wrap'}`}>
+                <Card.Header className={`d-flex justify-content-between align-items-center gap-2 ${showCards ? '' : 'flex-wrap'}`}>
                     <span>Informes</span>
-                    {isMobile ? (
+                    {showCards ? (
                         <Form.Select
                             size="sm"
                             className="w-auto"
@@ -1041,7 +1043,7 @@ const Reports = () => {
                             <Spinner animation="border" variant="primary" />
                         </div>
                     )}
-                    {isMobile ? (
+                    {showCards ? (
                         <MobileCardList emptyText="No se encontraron informes">
                             {filteredReports.map(report => (
                                 <MobileCard
