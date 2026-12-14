@@ -7,6 +7,15 @@
     gap: 12px;
 }
 
+/* Tablets en vertical (769 a 991 px): tarjetas en dos columnas. */
+@media (min-width: 768.02px) {
+    .mobile-card-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+}
+
 .mobile-row-card {
     background: #fff;
     border: 1px solid #dfe7e8;

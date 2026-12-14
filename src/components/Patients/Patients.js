@@ -4,7 +4,7 @@ import { FaExclamationCircle, FaPlus, FaChevronDown, FaChevronUp, FaTrash, FaEye
 import api from '../../api/api';
 import { parseApiError, isForbiddenError, PERMISSION_DENIED_MESSAGE } from '../../utils/apiErrors';
 import { AuthContext } from '../../context/AuthContext';
-import { useMobileDetection } from '../../hooks/useMobileDetection';
+import { useMobileDetection, useCardLayout } from '../../hooks/useMobileDetection';
 import { formatDate } from '../../utils/dateUtils';
 import FileViewer from '../FileViewer/FileViewer';
 import { MineChip, MineChipField, MineLink } from '../MineFilter/MineFilter';
@@ -28,6 +28,8 @@ const telHref = (phone) => `tel:${String(phone || '').replace(/[^\d+]/g, '')}`;
 const Patients = () => {
     const { isAdmin, currentUser } = useContext(AuthContext);
     const isMobile = useMobileDetection();
+    // Tarjetas en vez de tabla: celulares y tablets en vertical (hasta 991 px).
+    const showCards = useCardLayout();
     
     // Debug log
     // Patients - isMobile detection
@@ -1019,7 +1021,7 @@ const Patients = () => {
                     <span>Pacientes</span>
                 </Card.Header>
                 <Card.Body style={{position: 'relative', minHeight: '200px'}}>
-                    {isMobile ? (
+                    {showCards ? (
                         <MobileCardList emptyText="No se encontraron pacientes con ese nombre">
                             {filteredPatients.map(patient => {
                                 const name = `${patient.firstName} ${patient.lastName}`;
