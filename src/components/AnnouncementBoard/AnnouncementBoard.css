@@ -328,44 +328,6 @@
         margin: 0.5rem auto;
     }
     
-    .modal-body {
-        padding: 1.5rem;
-    }
-    
-    .modal-body .form-control {
-        font-size: 1rem;
-        padding: 0.75rem;
-        border-radius: 8px;
-        border: 2px solid #e2e8f0;
-        transition: all 0.2s ease;
-    }
-    
-    .modal-body .form-control:focus {
-        border-color: #009A9E;
-        box-shadow: 0 0 0 3px rgba(0, 154, 158, 0.1);
-    }
-    
-    .modal-body .form-label {
-        font-weight: 600;
-        color: #2d3748;
-        margin-bottom: 0.5rem;
-        font-size: 0.95rem;
-    }
-    
-    .modal-footer {
-        padding: 1rem 1.5rem;
-        background: #f7fafc;
-        border-top: 1px solid #e2e8f0;
-    }
-    
-    .modal-footer .btn {
-        font-size: 1rem;
-        padding: 0.75rem 1.5rem;
-        border-radius: 8px;
-        font-weight: 500;
-        min-height: 44px;
-    }
-    
     /* Especialidades selector mejorado para móvil */
     .specialties-select-trigger {
         padding: 0.75rem 1rem;
@@ -520,30 +482,6 @@
         margin: 0.25rem auto;
     }
     
-    .modal-body {
-        padding: 1rem;
-    }
-    
-    .modal-body .form-control {
-        padding: 0.6rem;
-        font-size: 0.95rem;
-    }
-    
-    .modal-body .form-label {
-        font-size: 0.9rem;
-        margin-bottom: 0.4rem;
-    }
-    
-    .modal-footer {
-        padding: 0.8rem 1rem;
-    }
-    
-    .modal-footer .btn {
-        padding: 0.6rem 1.2rem;
-        font-size: 0.95rem;
-        min-height: 44px;
-    }
-    
     .specialties-select-trigger {
         padding: 0.6rem 0.8rem;
         font-size: 0.95rem;
@@ -554,38 +492,6 @@
         padding: 0.6rem 0.8rem;
         font-size: 0.95rem;
     }
-}
-
-.modal-lg {
-    max-width: 800px;
-}
-
-.modal-body {
-    max-height: 70vh;
-    overflow-y: auto;
-}
-
-.modal-footer {
-    padding: 1.5rem;
-    background-color: #f8f9fa;
-}
-
-.modal-footer .btn-primary {
-    background-color: #009A9E;
-    border-color: #009A9E;
-    transition: all 0.2s ease-in-out;
-}
-
-.modal-footer .btn-primary:hover {
-    background-color: #007d80;
-    border-color: #007d80;
-    transform: translateY(-1px);
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-
-.modal-footer .btn-primary:active {
-    transform: translateY(0);
-    box-shadow: none;
 }
 
 .btn-close-custom {
@@ -607,17 +513,6 @@
     transform: scale(1.1);
 }
 
-.modal-header {
-    position: relative;
-    padding: 1.5rem;
-    border-bottom: 1px solid #dee2e6;
-}
-
-.modal-title {
-    color: #009A9E;
-    font-weight: 600;
-}
-
 .modal-dialog-responsive {
     max-width: 90%;
     margin: 1.75rem auto;
@@ -633,55 +528,6 @@
     .modal-dialog-responsive {
         max-width: 60%;
     }
-}
-
-.modal-content {
-    max-height: 90vh;
-    display: flex;
-    flex-direction: column;
-}
-
-.modal-body {
-    overflow-y: auto;
-    flex: 1;
-}
-
-.modal-header {
-    position: relative;
-    padding: 1.5rem;
-    border-bottom: 1px solid #dee2e6;
-}
-
-.modal-title {
-    color: #009A9E;
-    font-weight: 600;
-    font-size: 1.5rem;
-    margin-right: 1rem;
-    word-break: break-word;
-}
-
-.modal-footer {
-    padding: 1.5rem;
-    background-color: #f8f9fa;
-}
-
-.modal-footer .btn-primary {
-    background-color: #009A9E;
-    border-color: #009A9E;
-    transition: all 0.2s ease-in-out;
-    min-width: 120px;
-}
-
-.modal-footer .btn-primary:hover {
-    background-color: #007d80;
-    border-color: #007d80;
-    transform: translateY(-1px);
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-
-.modal-footer .btn-primary:active {
-    transform: translateY(0);
-    box-shadow: none;
 }
 
 /* Estilos para modales de imagen y PDF */
@@ -876,52 +722,7 @@
 }
 
 /* Estilos para formularios con errores */
-.error-input {
-    border: 2px solid #dc3545 !important;
-    background-color: #fff6f6 !important;
-}
-
-.error-input:focus {
-    border-color: #dc3545 !important;
-    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
-}
-
-.text-danger {
-    color: #dc3545 !important;
-    font-size: 0.875rem;
-}
-
-.text-danger .fa-exclamation-circle {
-    font-size: 0.75rem;
-}
 
 /* Mejoras en el modal de formulario */
-.modal-body .form-group {
-    margin-bottom: 1.5rem;
-}
-
-.modal-body .form-label {
-    font-weight: 600;
-    color: #495057;
-    margin-bottom: 0.5rem;
-}
-
-.modal-body .form-control {
-    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
-}
-
-.modal-body .form-control:focus {
-    border-color: #009A9E;
-    box-shadow: 0 0 0 0.2rem rgba(0, 154, 158, 0.25);
-}
 
 /* Estilos para campos requeridos */
-.modal-body .form-label::after {
-    content: " *";
-    color: #dc3545;
-    font-weight: bold;
-}
-
-.modal-body .form-label[data-optional]::after {
-    content: "";
-}
