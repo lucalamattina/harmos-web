@@ -6,18 +6,16 @@ const PrivateRoute = () => {
     const { isAuthenticated } = useContext(AuthContext);
     const location = useLocation();
 
-    // Verificar el token en localStorage
     useEffect(() => {
         const token = localStorage.getItem('token');
         if (!token && isAuthenticated) {
-            // Si no hay token pero el estado dice que está autenticado,
-            // forzar el logout
+            // Stored state says authenticated but the token is gone: log out.
             window.dispatchEvent(new Event('auth-logout'));
         }
     }, [isAuthenticated]);
 
     if (!isAuthenticated) {
-        // Guardar la ubicación actual para redirigir después del login
+        // Remember where the user was to redirect back after login.
         return <Navigate to="/login" state={{ from: location }} replace />;
     }
 

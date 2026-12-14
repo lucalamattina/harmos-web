@@ -1,4 +1,3 @@
-/* Main navigation container */
 .side-navbar {
   background: #fff;
   box-shadow: 0 2px 4px rgba(0,0,0,0.05);
@@ -76,7 +75,6 @@
   letter-spacing: 0.5px;
 }
 
-/* Responsive adjustments */
 @media (max-width: 1024px) {
   .side-navbar-link {
     padding: 12px 6px;

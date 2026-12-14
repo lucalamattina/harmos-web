@@ -55,7 +55,6 @@ export const AuthProvider = ({ children }) => {
 
         initializeAuth();
 
-        // Listen for logout event
         const handleLogout = () => {
             setIsAuthenticated(false);
             setIsAdmin(false);

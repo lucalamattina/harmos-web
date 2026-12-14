@@ -1,8 +1,5 @@
 import axios from 'axios';
-// import { AuthContext } from '../context/AuthContext';
-// import { FaEye, FaEyeSlash } from 'react-icons/fa';
 
-// Create axios instance with base URL
 const api = axios.create({
   baseURL: process.env.REACT_APP_API_URL,
   headers: {
@@ -10,11 +7,9 @@ const api = axios.create({
   },
 });
 
-// Add request interceptor for authentication
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
   if (token) {
-    // Asegurarse de que el token se envíe con el formato correcto
     config.headers.Authorization = `Bearer ${token.trim()}`;
   }
   return config;
@@ -22,11 +17,10 @@ api.interceptors.request.use((config) => {
   return Promise.reject(error);
 });
 
-// Add response interceptor for handling auth errors
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
-    // Solo redirige si hay un token guardado (usuario autenticado)
+    // Only log out when a token was stored; otherwise the login form handles the error.
     const token = localStorage.getItem('token');
     if (error.response?.status === 401 && token) {
       localStorage.removeItem('token');
@@ -34,18 +28,15 @@ api.interceptors.response.use(
       window.dispatchEvent(new Event('auth-logout'));
       window.location.href = '/login';
     }
-    // Si no hay token, solo rechaza el error para que el login lo maneje
     return Promise.reject(error);
   }
 );
 
-// Login function
 export const loginUser = async (email, password) => {
   try {
     const response = await api.post('/api/authenticate', { email, password });
     const { token } = response.data;
     
-    // Store token
     localStorage.setItem('token', token);
     
     return response.data;
@@ -54,14 +45,12 @@ export const loginUser = async (email, password) => {
   }
 };
 
-// Logout function
 export const logoutUser = () => {
   localStorage.removeItem('token');
   localStorage.removeItem('refreshToken');
   window.dispatchEvent(new Event('auth-logout'));
 };
 
-// Password reset request function
 export const requestPasswordReset = async (email) => {
   try {
     const response = await api.post('/api/users/forgot-password', { email });
@@ -73,7 +62,6 @@ export const requestPasswordReset = async (email) => {
 
 
 
-// Obtener schedules con filtros opcionales
 export const getSchedules = async (params = {}) => {
   const response = await api.get('/api/schedules', { params });
   return response.data;
@@ -81,33 +69,27 @@ export const getSchedules = async (params = {}) => {
 
 
 
-// Obtener un usuario por ID
 export const getUserById = async (id) => {
   if (!id) throw new Error("User ID is required");
   const response = await api.get(`/api/users/${id}`);
   return response.data;
 };
 
-// Obtener un paciente por ID
 export const getPatientById = async (id) => {
   if (!id) throw new Error("Patient ID is required");
   const response = await api.get(`/api/patients/${id}`);
   return response.data;
 };
 
-// Obtener usuarios con filtros opcionales (ej. por nombre, rol)
 export const getUsers = async (params = {}) => {
   const response = await api.get('/api/users', { params });
-  // Si la respuesta es paginada y tiene 'content', devolver 'content'.
-  // De lo contrario, si la respuesta es un array, devolverla.
-  // Si no, devolver un array vacío para evitar errores en el consumidor.
+  // The endpoint is paginated; return its content, or an empty array if the shape is unexpected.
   if (response.data && Array.isArray(response.data.content)) {
     return response.data.content;
   }
   return Array.isArray(response.data) ? response.data : [];
 };
 
-// Obtener pacientes con filtros opcionales (ej. por nombre)
 export const getPatients = async (params = {}) => {
   const response = await api.get('/api/patients', { params });
   if (response.data && Array.isArray(response.data.content)) {
@@ -116,13 +98,11 @@ export const getPatients = async (params = {}) => {
   return Array.isArray(response.data) ? response.data : [];
 };
 
-// Crear un nuevo schedule
 export const createSchedule = async (scheduleData) => {
   const response = await api.post('/api/schedules', scheduleData);
   return response.data;
 };
 
-// Eliminar un schedule por ID
 export const deleteSchedule = async (id) => {
   if (!id) throw new Error("Schedule ID is required");
   await api.delete(`/api/schedules/${id}`);

@@ -12,12 +12,10 @@ import { parseApiError } from '../../utils/apiErrors';
 import { ALLOWED_DOCUMENT_TYPES, DOC_ACCEPT_ATTR, validateFiles } from '../../utils/uploadValidation';
 import Pagination from '../Pagination/Pagination';
 
-// Componente para popup de imagen
 const ImageModal = ({ show, onHide, image, imageIndex, totalImages, onPrevious, onNext }) => {
     const getImageUrl = (img) => {
         if (typeof img === 'string') return img;
         if (typeof img === 'object' && img !== null) {
-            // Usar la variante 'original' si está disponible, sino la URL original
             return img.variants?.original || img.url;
         }
         return '';
@@ -51,7 +49,6 @@ const ImageModal = ({ show, onHide, image, imageIndex, totalImages, onPrevious, 
             dialogClassName="image-modal"
         >
             <Modal.Body className="p-0 position-relative" style={{ backgroundColor: 'rgba(0,0,0,0.9)' }}>
-                {/* Botón cerrar */}
                 <Button
                     variant="link"
                     className="position-absolute text-white"
@@ -66,7 +63,6 @@ const ImageModal = ({ show, onHide, image, imageIndex, totalImages, onPrevious, 
                     <FaTimes />
                 </Button>
                 
-                {/* Navegación anterior */}
                 {totalImages > 1 && onPrevious && (
                     <Button
                         variant="link"
@@ -84,7 +80,6 @@ const ImageModal = ({ show, onHide, image, imageIndex, totalImages, onPrevious, 
                     </Button>
                 )}
                 
-                {/* Navegación siguiente */}
                 {totalImages > 1 && onNext && (
                     <Button
                         variant="link"
@@ -102,7 +97,6 @@ const ImageModal = ({ show, onHide, image, imageIndex, totalImages, onPrevious, 
                     </Button>
                 )}
 
-                {/* Imagen */}
                 <div className="text-center p-3">
                     <img 
                         src={getImageUrl(image)}
@@ -119,7 +113,6 @@ const ImageModal = ({ show, onHide, image, imageIndex, totalImages, onPrevious, 
                     />
                 </div>
 
-                {/* Contador de imágenes */}
                 {totalImages > 1 && (
                     <div 
                         className="position-absolute text-white text-center"
@@ -143,7 +136,6 @@ const ImageModal = ({ show, onHide, image, imageIndex, totalImages, onPrevious, 
 
 
 
-// Componente interno para un anuncio individual
 const Announcement = ({ id, title, content, date, authorId, specialties, images, files, canModify, onEdit, onDelete }) => {
     const [authorName, setAuthorName] = useState('Cargando...');
     const [showFull, setShowFull] = useState(false);
@@ -171,7 +163,6 @@ const Announcement = ({ id, title, content, date, authorId, specialties, images,
         fetchAuthor();
     }, [authorId]);
 
-    // Función para cargar archivos detallados del anuncio
     const fetchAnnouncementFiles = async () => {
         try {
             const response = await api.get(`/api/announcements/${id}/files`);
@@ -191,9 +182,8 @@ const Announcement = ({ id, title, content, date, authorId, specialties, images,
         return specialties.map(spec => typeof spec === 'object' ? spec.name : spec).join(', ');
     };
 
-    // Funciones para manejar modales
     const handleImageClick = async (imageIndex) => {
-        await fetchAnnouncementFiles(); // Cargar archivos detallados si no están cargados
+        await fetchAnnouncementFiles();
         const detailedImages = announcementFiles.images || images || [];
         if (detailedImages.length > 0) {
             setSelectedImage(detailedImages[imageIndex]);
@@ -222,14 +212,12 @@ const Announcement = ({ id, title, content, date, authorId, specialties, images,
             setFileViewerError(null);
             setShowFileViewer(true);
             
-            // Cargar archivos detallados y esperar la respuesta
             const response = await api.get(`/api/announcements/${id}/files`);
             const detailedFiles = response.data.files || [];
             
             if (detailedFiles.length > fileIndex) {
                 const file = detailedFiles[fileIndex];
                 
-                // Preparar los datos según la estructura esperada por FileViewer
                 const fileData = {
                     filename: file.filename || 'Documento',
                     document_type: file.document_type || 'pdf',
@@ -266,12 +254,10 @@ const Announcement = ({ id, title, content, date, authorId, specialties, images,
         }
     };
 
-    // Función para renderizar múltiples imágenes
     const renderImages = (images) => {
-        // Validación más robusta: verificar que sea un array válido con elementos
         if (!Array.isArray(images) || images.length === 0) return null;
         
-        // Filtrar imágenes válidas (pueden ser objetos o strings para retrocompatibilidad)
+        // Images can be objects or legacy URL strings.
         const validImages = images.filter(img => {
             if (typeof img === 'string') return img.trim() !== '';
             if (typeof img === 'object' && img !== null) {
@@ -282,7 +268,6 @@ const Announcement = ({ id, title, content, date, authorId, specialties, images,
         
         if (validImages.length === 0) return null;
         
-        // Función helper para obtener la URL de la imagen
         const getImageUrl = (img) => typeof img === 'string' ? img : img.url;
         
         return (
@@ -335,12 +320,10 @@ const Announcement = ({ id, title, content, date, authorId, specialties, images,
         );
     };
 
-    // Función para renderizar archivos adjuntos
     const renderFiles = (files) => {
-        // Validación más robusta: verificar que sea un array válido con elementos
         if (!Array.isArray(files) || files.length === 0) return null;
         
-        // Filtrar archivos válidos (ahora pueden ser objetos o strings para retrocompatibilidad)
+        // Files can be objects or legacy URL strings.
         const validFiles = files.filter(file => {
             if (typeof file === 'string') return file.trim() !== '';
             if (typeof file === 'object' && file !== null) {
@@ -413,7 +396,6 @@ const Announcement = ({ id, title, content, date, authorId, specialties, images,
     return (
         <>
             <Card className="mb-3 announcement-card" onClick={() => setShowFull(true)}>
-                {/* Fecha arriba a la derecha */}
                 <div className="announcement-date-top">
                     <small>{formatDate(date)}</small>
                 </div>
@@ -468,7 +450,6 @@ const Announcement = ({ id, title, content, date, authorId, specialties, images,
                 authorName={authorName}
             />
 
-            {/* Modal para imagen */}
             <ImageModal
                 show={showImageModal}
                 onHide={() => setShowImageModal(false)}
@@ -479,7 +460,6 @@ const Announcement = ({ id, title, content, date, authorId, specialties, images,
                 onNext={handleNextImage}
             />
 
-            {/* Visualizador de archivos */}
             <FileViewer
                 show={showFileViewer}
                 onHide={() => {
@@ -495,7 +475,6 @@ const Announcement = ({ id, title, content, date, authorId, specialties, images,
     );
 };
 
-// Componente reutilizable para el modal de anuncio
 export const AnnouncementModal = ({ 
     show, 
     onHide, 
@@ -516,7 +495,6 @@ export const AnnouncementModal = ({
         return specialties.map(spec => typeof spec === 'object' ? spec.name : spec).join(', ');
     };
 
-    // Función para cargar archivos detallados del anuncio
     const fetchAnnouncementFiles = async () => {
         if (!announcement?.id) return;
         try {
@@ -527,7 +505,6 @@ export const AnnouncementModal = ({
         }
     };
 
-    // Funciones para manejar modales
     const handleImageClick = async (imageIndex) => {
         await fetchAnnouncementFiles();
         const detailedImages = announcementFiles.images || announcement.images || [];
@@ -558,14 +535,12 @@ export const AnnouncementModal = ({
             setFileViewerError(null);
             setShowFileViewer(true);
             
-            // Cargar archivos detallados y esperar la respuesta
             const response = await api.get(`/api/announcements/${announcement.id}/files`);
             const detailedFiles = response.data.files || [];
             
             if (detailedFiles.length > fileIndex) {
                 const file = detailedFiles[fileIndex];
                 
-                // Preparar los datos según la estructura esperada por FileViewer
                 const fileData = {
                     filename: file.filename || 'Documento',
                     document_type: file.document_type || 'pdf',
@@ -603,7 +578,6 @@ export const AnnouncementModal = ({
         }
     };
 
-    // Función helper para obtener la URL de la imagen
     const getImageUrl = (img) => typeof img === 'string' ? img : img.url;
 
     if (!announcement) return null;
@@ -640,9 +614,8 @@ export const AnnouncementModal = ({
                 </div>
             </div>
             <Modal.Body>
-                {/* Imágenes en el modal - maneja tanto formato nuevo como viejo */}
                 {(() => {
-                    // Manejar tanto formato nuevo (images array) como viejo (imageUrl string)
+                    // Newer announcements have an images array; older ones a single imageUrl.
                     let imagesToShow = [];
                     if (Array.isArray(announcement.images) && announcement.images.length > 0) {
                         imagesToShow = announcement.images;
@@ -720,7 +693,6 @@ export const AnnouncementModal = ({
                     );
                 })()}
                 
-                {/* Archivos adjuntos en el modal */}
                 {Array.isArray(announcement.files) && announcement.files.length > 0 && (
                     <div className="mb-4">
                         <h6 className="mb-3">
@@ -737,14 +709,11 @@ export const AnnouncementModal = ({
                                     return false;
                                 })
                                 .map((file, index) => {
-                                // Manejar tanto objetos como strings (retrocompatibilidad)
                                 const viewUrl = typeof file === 'string' ? file : file.url;
                                 const downloadUrl = typeof file === 'object' && file.download_url ? file.download_url : (typeof file === 'string' ? file : file.url);
                                 const fileName = typeof file === 'object' ? 
                                     file.filename || `Archivo ${index + 1}` : 
                                     file.split('/').pop() || `Archivo ${index + 1}`;
-                                
-                                // Verificar URLs
                                 
                                 const handleDownload = (e) => {
                                     e.preventDefault();
@@ -808,7 +777,6 @@ export const AnnouncementModal = ({
                 </Button>
             </Modal.Footer>
 
-            {/* Modal para imagen */}
             <ImageModal
                 show={showImageModal}
                 onHide={() => setShowImageModal(false)}
@@ -819,7 +787,6 @@ export const AnnouncementModal = ({
                 onNext={handleNextImage}
             />
 
-            {/* Visualizador de archivos */}
             <FileViewer
                 show={showFileViewer}
                 onHide={() => {
@@ -862,7 +829,6 @@ const AnnouncementBoard = () => {
     const [onConfirm, setOnConfirm] = useState(() => () => {});
     const [editAnnouncement, setEditAnnouncement] = useState(null);
 
-    // Estados de validación de formulario
     const [titleError, setTitleError] = useState('');
     const [contentError, setContentError] = useState('');
     const [titleTouched, setTitleTouched] = useState(false);
@@ -900,17 +866,13 @@ const AnnouncementBoard = () => {
             }
         };
 
-        // Initial call
         handleResize();
 
-        // Add event listener
         window.addEventListener('resize', handleResize);
 
-        // Cleanup
         return () => window.removeEventListener('resize', handleResize);
     }, []);
 
-    // Cargar especialidades desde la API al abrir el modal
     useEffect(() => {
         if (showNew) {
             api.get('/api/specialties')
@@ -921,7 +883,6 @@ const AnnouncementBoard = () => {
 
     const handleCloseNew = () => {
         setShowNew(false);
-        // Limpiar errores cuando se cierra el modal
         setTitleError('');
         setContentError('');
         setFormError('');
@@ -951,7 +912,7 @@ const AnnouncementBoard = () => {
                 ...prev,
                 files: validFiles
             }));
-            // Resetear el input para que el usuario pueda volver a elegir
+            // Reset the input so the same file can be picked again.
             e.target.value = '';
             return;
         }
@@ -961,7 +922,6 @@ const AnnouncementBoard = () => {
         }));
     };
 
-    // Funciones de validación
     const validateTitle = (value) => {
         if (!value || value.trim().length === 0) {
             return 'El título es obligatorio.';
@@ -988,7 +948,6 @@ const AnnouncementBoard = () => {
         return '';
     };
 
-    // Manejadores de cambio con validación en tiempo real
     const handleTitleChange = (e) => {
         const value = e.target.value;
         setNewAnnouncement(prev => ({
@@ -998,7 +957,6 @@ const AnnouncementBoard = () => {
         if (titleTouched) {
             setTitleError(validateTitle(value));
         }
-        // Limpiar error general si existe
         if (formError) {
             setFormError('');
         }
@@ -1013,13 +971,11 @@ const AnnouncementBoard = () => {
         if (contentTouched) {
             setContentError(validateContent(value));
         }
-        // Limpiar error general si existe
         if (formError) {
             setFormError('');
         }
     };
 
-    // Manejadores de blur
     const handleTitleBlur = () => {
         setTitleTouched(true);
         setTitleError(validateTitle(newAnnouncement.title));
@@ -1067,7 +1023,6 @@ const AnnouncementBoard = () => {
             files: []
         });
         
-        // Limpiar errores al abrir para editar
         setTitleError('');
         setContentError('');
         setFormError('');
@@ -1076,21 +1031,17 @@ const AnnouncementBoard = () => {
     };
 
     const handleSave = async () => {
-        // Limpiar errores previos
         setFormError('');
         
-        // Marcar todos los campos como touched
         setTitleTouched(true);
         setContentTouched(true);
         
-        // Validar todos los campos
         const titleErr = validateTitle(newAnnouncement.title);
         const contentErr = validateContent(newAnnouncement.content);
         
         setTitleError(titleErr);
         setContentError(contentErr);
         
-        // Si hay errores de validación, no continuar
         if (titleErr || contentErr) {
             setFormError('Corregí los errores antes de continuar.');
             return;
@@ -1103,7 +1054,6 @@ const AnnouncementBoard = () => {
                 throw new Error('No se pudo obtener el ID del usuario');
             }
             
-            // Preparar especialidades
             let specialtiesNames = [];
             if (Array.isArray(newAnnouncement.specialties) && newAnnouncement.specialties.length > 0) {
                 specialtiesNames = specialtiesList
@@ -1111,7 +1061,6 @@ const AnnouncementBoard = () => {
                     .map(spec => spec.name);
             }
 
-            // FLUJO 1: Crear/editar anuncio básico (JSON)
             const announcementData = {
                 title: newAnnouncement.title,
                 content: newAnnouncement.content,
@@ -1120,71 +1069,49 @@ const AnnouncementBoard = () => {
 
             let announcementId;
             if (editAnnouncement) {
-                // Editar anuncio existente
                 await api.put(`/api/announcements/${editAnnouncement.id}`, announcementData);
                 announcementId = editAnnouncement.id;
             } else {
-                // Crear nuevo anuncio
                 const response = await api.post('/api/announcements', announcementData);
                 announcementId = response.data.id;
             }
 
-            // FLUJO 2: Subir archivos si existen
-            // Estado antes de subir archivos
-            
             if (announcementId && (newAnnouncement.images.length > 0 || newAnnouncement.files.length > 0)) {
                 const formData = new FormData();
                 let hasFilesToUpload = false;
                 
-                // Agregar imágenes SOLO si hay imágenes
                 if (newAnnouncement.images.length > 0) {
-                    // Agregando imágenes al FormData
                     newAnnouncement.images.forEach(image => {
                         formData.append('images', image);
                         hasFilesToUpload = true;
                     });
                 }
                 
-                // Agregar archivos SOLO si hay archivos
                 if (newAnnouncement.files.length > 0) {
-                    // Agregando archivos al FormData
                     newAnnouncement.files.forEach(file => {
                         formData.append('files', file);
                         hasFilesToUpload = true;
                     });
                 }
                 
-                // hasFilesToUpload check
-                
-                // Solo hacer la petición si realmente hay archivos que subir
                 if (hasFilesToUpload) {
-                    // Verificar contenido del FormData
                     
-                    // Eliminar el Content-Type por defecto para que axios maneje FormData automáticamente
+                    // Unset Content-Type so axios sets multipart/form-data with its boundary.
                     const uploadResponse = await api.post(`/api/announcements/${announcementId}/files`, formData, {
                         headers: {
-                            'Content-Type': undefined, // Esto permite que axios establezca automáticamente multipart/form-data
+                            'Content-Type': undefined,
                         },
                     });
                     
-                    // Debug completo de la respuesta del backend
-                                // Respuesta del backend
-                    
-                    // Manejar respuesta del backend con información detallada
                     if (uploadResponse.data) {
                         const { images: uploadedImages, files: uploadedFiles, uploaded, errors } = uploadResponse.data;
                         
-                        // Archivos subidos exitosamente
-                        
-                        // Si hay errores parciales, mostrarlos como warning pero no fallar completamente
+                        // Partial upload errors show as a warning; the announcement itself is already saved.
                         if (errors && errors.length > 0) {
-                            // Algunos archivos tuvieron problemas
                             const warningMessage = `Anuncio guardado correctamente, pero hubo problemas con algunos archivos:\n${errors.join('\n')}`;
                             setFormError(warningMessage);
-                            // No hacer throw para que el anuncio se guarde
                         }
                         
-                        // Si no se subió ningún archivo, mostrar información adicional
                         if (uploaded === 0) {
                             console.error('❌ No se subió ningún archivo');
                         }
@@ -1193,12 +1120,10 @@ const AnnouncementBoard = () => {
             }
 
             await fetchAnnouncements();
-            // Anuncios recargados después de subir archivos
             setShowNew(false);
             setEditAnnouncement(null);
             setNewAnnouncement({ title: "", content: "", date: new Date().toISOString(), specialties: undefined, images: [], files: [] });
             
-            // Limpiar errores cuando se guarda exitosamente
             setTitleError('');
             setContentError('');
             setFormError('');
@@ -1214,7 +1139,6 @@ const AnnouncementBoard = () => {
             } else if (status === 400 && fieldErrors && Object.keys(fieldErrors).length > 0) {
                 if (fieldErrors.title) setTitleError(fieldErrors.title);
                 if (fieldErrors.content) setContentError(fieldErrors.content);
-                // Si hay campos sin mapeo directo, también mostrarlos en el banner
                 const unmapped = Object.entries(fieldErrors)
                     .filter(([k]) => k !== 'title' && k !== 'content')
                     .map(([k, v]) => `${k}: ${v}`);
@@ -1244,7 +1168,7 @@ const AnnouncementBoard = () => {
 
     const handleSpecialtyToggle = (specialtyId) => {
         if (specialtyId === -1) {
-            // Si se selecciona "Todas", limpiar las demás selecciones
+            // Picking "Todas" clears every other selection.
             setNewAnnouncement(prev => ({
                 ...prev,
                 specialties: []
@@ -1469,7 +1393,6 @@ const AnnouncementBoard = () => {
                             )}
                         </Form.Group>
                         
-                        {/* Mensaje de error general */}
                         {formError && (
                             <Alert variant="danger" className="d-flex align-items-center">
                                 <FaExclamationCircle className="me-2" />

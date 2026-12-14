@@ -14,12 +14,10 @@ class ErrorBoundary extends React.Component {
     }
 
     static getDerivedStateFromError(error) {
-        // Actualiza el state para mostrar la UI de error
         return { hasError: true };
     }
 
     componentDidCatch(error, errorInfo) {
-        // Puedes registrar el error en un servicio de logging
         console.error('ErrorBoundary capturó un error:', error, errorInfo);
         
         this.setState({
@@ -27,8 +25,6 @@ class ErrorBoundary extends React.Component {
             errorInfo: errorInfo
         });
 
-        // Aquí podrías enviar el error a un servicio como Sentry
-        // logErrorToService(error, errorInfo);
     }
 
     handleReload = () => {
@@ -49,10 +45,6 @@ class ErrorBoundary extends React.Component {
             url: window.location.href
         };
 
-        // Aquí podrías enviar el reporte a tu sistema de monitoreo
-        // Reporte de error
-        
-        // Por ahora, copiamos al clipboard
         navigator.clipboard.writeText(JSON.stringify(errorReport, null, 2))
             .then(() => alert('Información del error copiada al portapapeles'))
             .catch(() => alert('Error al copiar. Revisá la consola para más detalles.'));

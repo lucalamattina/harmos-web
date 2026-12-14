@@ -10,7 +10,7 @@ jest.mock('../../api/api', () => ({
 }));
 
 let mockIsMobile = false;
-let mockShowCards = null; // null: igual que mockIsMobile
+let mockShowCards = null; // null: same as mockIsMobile
 jest.mock('../../hooks/useMobileDetection', () => ({
     useMobileDetection: () => mockIsMobile,
     useCardLayout: () => (mockShowCards ?? mockIsMobile),

@@ -39,12 +39,11 @@ const Profile = () => {
 
     const fetchMyPatients = useCallback(async () => {
         try {
-            // Limpiar errores previos
             setPatientsError('');
             setLoadingPatients(true);
             
-            // El backend devuelve todos los pacientes a cualquier usuario, así que
-            // hay que filtrar explícitamente por el id del usuario actual (claim `sub`).
+            // The backend returns every patient to any user, so filter explicitly
+            // by the current user's id (the `sub` claim).
             const userId = getTokenUserId();
             if (!userId) {
                 setPatientsError('No se pudo obtener el usuario actual');

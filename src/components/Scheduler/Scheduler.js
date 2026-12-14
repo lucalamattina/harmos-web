@@ -23,7 +23,6 @@ const CARD_LABELS = [
     { value: 'patient', label: 'Paciente' },
 ];
 
-// Custom hook for debouncing a value
 function useDebounce(value, delay) {
     const [debouncedValue, setDebouncedValue] = useState(value);
     useEffect(() => {
@@ -37,7 +36,6 @@ function useDebounce(value, delay) {
     return debouncedValue;
 }
 
-// **NUEVOS ESTADOS PARA DETECCIÓN DE ERRORES**
 const ERROR_TYPES = {
     NETWORK: 'NETWORK',
     API: 'API', 
@@ -46,7 +44,6 @@ const ERROR_TYPES = {
     DATA: 'DATA'
 };
 
-// **FUNCIÓN HELPER PARA LOGGING DETALLADO**
 const logError = (type, operation, error, additionalInfo = {}) => {
     const timestamp = new Date().toISOString();
     const errorInfo = {
@@ -66,11 +63,9 @@ const logError = (type, operation, error, additionalInfo = {}) => {
     
     console.error(`🚨 [SCHEDULER ERROR] ${type} - ${operation}:`, errorInfo);
     
-    // Guardar en localStorage para debugging
     try {
         const savedErrors = JSON.parse(localStorage.getItem('scheduler_errors') || '[]');
         savedErrors.push(errorInfo);
-        // Mantener solo los últimos 10 errores
         if (savedErrors.length > 10) {
             savedErrors.shift();
         }
@@ -82,7 +77,6 @@ const logError = (type, operation, error, additionalInfo = {}) => {
     return errorInfo;
 };
 
-// **FUNCIÓN PARA TIMEOUT CON PROMESAS**
 const withTimeout = (promise, timeoutMs = 10000, operation = 'API Call') => {
     return Promise.race([
         promise,
@@ -127,13 +121,11 @@ function Scheduler() {
     const handleClose = () => setShow(false);
     const handleShow = () => setShow(true);
 
-    // Hook para detección móvil
     const isMobile = useMobileDetection();
     
-    // Estado para evitar problemas de renderizado antes de la detección inicial
+    // Avoids rendering the calendar before the first mobile detection.
     const [isInitialized, setIsInitialized] = useState(false);
     
-    // **NUEVOS ESTADOS PARA DETECCIÓN DE ERRORES**
     const [errorDetails, setErrorDetails] = useState({
         hasError: false,
         type: null,
@@ -164,7 +156,6 @@ function Scheduler() {
     });
     
     useEffect(() => {
-        // Pequeño delay para asegurar que la detección móvil esté completa
         const timer = setTimeout(() => {
             setIsInitialized(true);
             setLoadingStates(prev => ({ ...prev, initializing: false }));
@@ -173,7 +164,6 @@ function Scheduler() {
         return () => clearTimeout(timer);
     }, []);
     
-    // **MONITOR DE CONEXIÓN**
     useEffect(() => {
         const handleOnline = () => {
             setNetworkStatus(prev => ({ 
@@ -202,17 +192,13 @@ function Scheduler() {
         };
     }, []);
 
-    // Estado para filtros colapsibles - inicializar como false y luego ajustar
     const [filtersExpanded, setFiltersExpanded] = useState(!isMobile);
 
-    // Estado para navegación de días - inicializar con lunes por defecto
     const [currentDay, setCurrentDay] = useState(() => {
         const today = new Date();
-        // Usar startOfWeek para obtener el lunes de la semana actual
         return startOfWeek(today, { weekStartsOn: 1 });
     });
 
-    // **FUNCIÓN PARA LIMPIAR ERRORES**
     const clearError = () => {
         setErrorDetails({
             hasError: false,
@@ -225,33 +211,27 @@ function Scheduler() {
         });
     };
     
-    // **FUNCIÓN PARA RETRY OPERATIONS**
     const retryLastOperation = () => {
         if (errorDetails.canRetry && errorDetails.retryCount < 3) {
             console.log(`🔄 Reintentando operación: ${errorDetails.lastOperation}`);
             clearError();
             
-            // Reload the page to force a re-fetch of all data
             window.location.reload();
         }
     };
 
-    // Ajustar currentDay para que siempre inicie en lunes de la semana actual
     useEffect(() => {
         if (!isInitialized) return;
         
         const today = new Date();
-        // Tanto móvil como desktop: siempre lunes de la semana actual
         const targetDay = startOfWeek(today, { weekStartsOn: 1 });
         
         setCurrentDay(targetDay);
     }, [isInitialized]);
 
-    // Configurar filtros según el dispositivo cuando la detección móvil esté lista
     useEffect(() => {
         if (!isInitialized) return;
         
-        // En PC: expandidos, en móvil: minimizados
         setFiltersExpanded(!isMobile);
     }, [isMobile, isInitialized]);
 
@@ -259,7 +239,7 @@ function Scheduler() {
 
     const [seeEvent, setSeeEvent] = useState({
         title: "",
-        id: null, // Para saber qué evento eliminar
+        id: null,
         patientName: "",
         scheduleTime: ""
     });
@@ -297,12 +277,11 @@ function Scheduler() {
     const [error, setError] = useState(null);
     const [allEvents, setAllEvents] = useState([]);
 
-    // Filter states
     const [doctorFilterTerm, setDoctorFilterTerm] = useState('');
     const [patientFilterTerm, setPatientFilterTerm] = useState('');
     const [selectedDoctorFilter, setSelectedDoctorFilter] = useState(null);
     const [selectedPatientFilter, setSelectedPatientFilter] = useState(null);
-    // La admin no tiene pacientes ni turnos propios: entra viendo todos.
+    // Admins have no patients or schedules of their own, so they start seeing everyone.
     const [onlyMine, setOnlyMine] = useState(!isAdmin);
     const showMineChip = onlyMine && currentUser?.id != null;
     const doctorIdFilter = showMineChip ? currentUser.id : selectedDoctorFilter?.id;
@@ -346,7 +325,6 @@ function Scheduler() {
 
                 console.log('📅 Parámetros de búsqueda:', params);
                 
-                // Verificar conectividad antes de hacer la llamada
                 if (!networkStatus.isOnline) {
                     throw new Error('Sin conexión a internet');
                 }
@@ -363,14 +341,12 @@ function Scheduler() {
                     FRIDAY: 5, SATURDAY: 6, SUNDAY: 0,
                 };
 
-                // Usar la semana del currentDay en lugar de la semana actual
                 const weekStart = startOfWeek(currentDay, { weekStartsOn: 1 });
 
                 console.log('🔄 Procesando eventos del calendario...');
                 console.log('📅 Semana objetivo:', format(weekStart, 'dd/MM/yyyy'), '-', format(addDays(weekStart, 6), 'dd/MM/yyyy'));
                 console.log('🎯 CurrentDay:', format(currentDay, 'dd/MM/yyyy'));
 
-                // Process schedules in chunks to avoid overwhelming the browser
                 const CHUNK_SIZE = 10;
                 const events = [];
 
@@ -474,9 +450,7 @@ function Scheduler() {
     };
 
     const handleSelectSlot = useCallback(({ start, end }) => {
-        // handleSelectSlot called
         if (!isAdmin) {
-            // User is not admin, cannot create events
             return;
         }
         handleShowNew();
@@ -577,10 +551,8 @@ function Scheduler() {
         try {
             await deleteSchedule(scheduleToDelete.id);
             
-            // Update the UI by removing the event
             setAllEvents(prev => prev.filter(event => event.id !== scheduleToDelete.id));
             
-            // Close all modals and reset state
             setShowDeleteConfirm(false);
             handleClose(); 
             setScheduleToDelete(null);
@@ -589,13 +561,12 @@ function Scheduler() {
             const errorMessage = err.response?.data?.message || err.message || "Ocurrió un error inesperado al eliminar el horario.";
             setDeleteError(errorMessage);
             console.error("Error deleting schedule:", err);
-            // Keep the confirmation modal open to show the error
+            // Keep the confirmation modal open to show the error.
         } finally {
             setIsDeleting(false);
         }
     };
 
-    // Effects for debounced search in filters
     useEffect(() => {
         const search = async (term, searchFn, resultsSetter) => {
             if (term.length < 2) {
@@ -634,7 +605,6 @@ function Scheduler() {
     }, [debouncedPatientFilterTerm]);
 
 
-    // Effects for debounced search in modal
     useEffect(() => {
         const search = async (term, searchFn, resultsSetter, searchingSetter) => {
             if (term.length < 2) {
@@ -701,7 +671,6 @@ function Scheduler() {
 
     
 
-    // **PANEL DE ERROR DETALLADO**
     if (errorDetails.hasError) {
         return (
             <Container className="d-flex flex-column justify-content-center align-items-center" style={{ minHeight: '400px' }}>
@@ -736,7 +705,6 @@ function Scheduler() {
         </Container>
     );
 
-    // Mostrar loading mientras se inicializa la detección móvil
     if (!isInitialized) {
         return (
             <Container className="d-flex justify-content-center align-items-center" style={{ minHeight: '200px' }}>
@@ -759,7 +727,6 @@ function Scheduler() {
             )}
             
 
-            {/* Filters Card */}
             <Card className="mb-4">
                 <Card.Body>
                     <div className="d-flex justify-content-between align-items-center mb-3">
@@ -905,7 +872,7 @@ function Scheduler() {
                     >
                         
                         <Calendar 
-                            key={`calendar-${isMobile ? 'mobile' : 'desktop'}-${isInitialized ? 'ready' : 'loading'}-${allEvents.length}`} // Incluir count de eventos
+                            key={`calendar-${isMobile ? 'mobile' : 'desktop'}-${isInitialized ? 'ready' : 'loading'}-${allEvents.length}`}
                                                     views={[Views.WORK_WEEK]}
                         defaultView={Views.WORK_WEEK}
                         view={Views.WORK_WEEK}
@@ -922,7 +889,7 @@ function Scheduler() {
                                 height: isMobile ? 500 : 600, 
                                 margin: "0",
                                 minHeight: isMobile ? '500px' : '600px',
-                                backgroundColor: 'white' // Asegurar fondo blanco
+                                backgroundColor: 'white'
                             }}
                             step={15}
                             timeslots={4}
@@ -944,7 +911,6 @@ function Scheduler() {
                 </Card.Body>
             </Card>
 
-            {/* Modals must be outside the main layout div */}
             <Modal show={show} onHide={handleClose}>
                 <Modal.Header closeButton>
                     <Modal.Title>Turno</Modal.Title>
@@ -1079,7 +1045,6 @@ function Scheduler() {
                 </Modal.Footer>
             </Modal>
 
-            {/* Modal de Confirmación de Eliminación */}
             <Modal show={showDeleteConfirm} onHide={() => setShowDeleteConfirm(false)} centered>
                 <Modal.Header closeButton>
                     <Modal.Title>Confirmar Eliminación</Modal.Title>
@@ -1094,7 +1059,7 @@ function Scheduler() {
                         variant="secondary" 
                         onClick={() => {
                             setShowDeleteConfirm(false);
-                            setDeleteError(''); // Limpiar error al cancelar
+                            setDeleteError('');
                         }}
                         disabled={isDeleting}
                     >

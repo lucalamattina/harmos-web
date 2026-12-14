@@ -3,7 +3,6 @@
     min-height: 100vh;
 }
 
-/* Estilos para filtros colapsibles */
 .filters-toggle-btn {
     color: var(--harmos-primary) !important;
     font-weight: 600;
@@ -78,7 +77,7 @@
     transition: background-color 0.2s ease;
 }
 
-/* Botones de acciones con tamaño fijo (no dependen de la altura de fila) */
+/* Fixed-size action buttons, independent of the row height */
 .patients-table .patient-action-btn {
     width: 32px !important;
     height: 32px !important;
@@ -104,7 +103,7 @@
     gap: 0.5rem;
 }
 
-/* Alta especificidad para no ser pisado por reglas globales */
+/* High specificity so global rules don't override it */
 .patients-table td .patient-actions .patient-action-btn.btn {
     box-sizing: border-box !important;
     border-width: 1px !important;
@@ -125,7 +124,6 @@
     animation: fadeIn 0.5s ease;
 }
 
-/* Tablet Responsive */
 @media (max-width: 1024px) {
     .patients-container {
         padding: 1.5rem;
@@ -142,7 +140,6 @@
     }
 }
 
-/* Mobile Responsive */
 @media (max-width: 768px) {
     .patients-container {
         padding: 1rem;
@@ -152,7 +149,6 @@
         font-size: 0.95rem;
     }
     
-    /* Hide table on mobile, show cards instead */
     .patients-table-container {
         display: none;
     }
@@ -176,7 +172,6 @@
     }
 }
 
-/* Small Mobile */
 @media (max-width: 576px) {
     .patients-container {
         padding: 0.8rem;
@@ -191,14 +186,12 @@
     }
 }
 
-/* Extra Small Mobile */
 @media (max-width: 400px) {
     .patients-container {
         padding: 0.5rem;
     }
 }
 
-/* Landscape Mobile */
 @media (max-width: 768px) and (orientation: landscape) {
     .patients-container {
         padding: 0.8rem;
@@ -214,7 +207,6 @@
     }
 }
 
-/* Touch device optimizations */
 @media (hover: none) and (pointer: coarse) {
     
     .filters-toggle-btn {
@@ -236,7 +228,6 @@
     }
 }
 
-/* High contrast mode support */
 @media (prefers-contrast: high) {
     .patients-table th {
         background: #000;
@@ -248,7 +239,6 @@
     }
 }
 
-/* Reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
     .patients-container > *,
     .patients-table tbody tr,
@@ -259,7 +249,6 @@
     }
 }
 
-/* Ocultar texto de botones en móviles y remover bordes */
 @media (max-width: 768px) {
     .patients-table .btn-text {
         display: none;

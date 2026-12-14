@@ -1,7 +1,7 @@
 import './LogInCenter.css'
 import React, { useState } from 'react';
-import logo from "../../resources/images/Harmos-Logo-no-letras.png"
-import letrasLogo from "../../resources/images/Harmos Logo Letras.jpg"
+import logo from "../../resources/images/harmos-logo-icon.png"
+import wordmarkLogo from "../../resources/images/harmos-logo-wordmark.jpg"
 import { Link, useNavigate } from "react-router-dom";
 import { useContext } from "react";
 import { AuthContext } from "../../context/AuthContext";
@@ -9,7 +9,6 @@ import { loginUser } from "../../api/api";
 import { FaEnvelope, FaLock, FaSpinner, FaEye, FaEyeSlash, FaExclamationCircle } from 'react-icons/fa';
 
 const Center = () => {
-    // const navigate = useNavigate(); // Removido para evitar warning de unused
     const { login } = useContext(AuthContext);
     
     const [formData, setFormData] = useState({
@@ -102,7 +101,7 @@ const Center = () => {
             <div className="login-box">
                 <div className="login-header">
                     <img className="harmos-logo" src={logo} alt="Harmos Logo Icon" />
-                    <img className="login-logo" src={letrasLogo} alt="Harmos Logo" />
+                    <img className="login-logo" src={wordmarkLogo} alt="Harmos Logo" />
                 </div>
                 
                 <form onSubmit={handleSubmit} className="login-form">

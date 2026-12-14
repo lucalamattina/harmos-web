@@ -3,7 +3,7 @@ import { Spinner } from "react-bootstrap";
 import ReactDOM from "react-dom";
 import { BrowserRouter } from "react-router-dom";
 import "./index.css";
-import "./styles/compartido.css";
+import "./styles/shared.css";
 import App from "./App";
 import reportWebVitals from "./reportWebVitals";
 import "bootstrap/dist/css/bootstrap.min.css";
@@ -34,27 +34,18 @@ ReactDOM.render(
 
 reportWebVitals();
 
-// Service Worker DESHABILITADO para desarrollo
-// Para evitar problemas de cache durante desarrollo
+// Service worker disabled to avoid caching issues. Kept for possible future use.
 /*
-// Registrar Service Worker para cacheo
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js')
             .then((registration) => {
-                // Service Worker registrado
-
-                // Escuchar por actualizaciones
                 registration.addEventListener('updatefound', () => {
                     const newWorker = registration.installing;
-                    // Nueva versión del SW disponible
 
                     newWorker.addEventListener('statechange', () => {
                         if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                            // Nueva versión disponible
-                            // Nueva versión lista, reinicia la app para aplicar cambios
-
-                            // Opcional: mostrar notificación al usuario
+                            // A new version is ready; reload to apply it.
                             if (window.confirm('Nueva versión disponible. ¿Recargar la página?')) {
                                 newWorker.postMessage({ type: 'SKIP_WAITING' });
                                 window.location.reload();
@@ -63,19 +54,14 @@ if ('serviceWorker' in navigator) {
                     });
                 });
             })
-                  .catch((error) => {
-        // Error al registrar Service Worker
-      });
+            .catch(() => {});
     });
 
-    // Escuchar cuando el SW toma control
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-    // Service Worker ha tomado control
-  });
+    navigator.serviceWorker.addEventListener('controllerchange', () => {});
 }
 */
 
-// LIMPIAR SERVICE WORKER EXISTENTE si hay uno registrado
+// Unregister any service worker left over from older builds.
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations().then(function(registrations) {
         for(let registration of registrations) {

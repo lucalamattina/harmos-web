@@ -4,10 +4,10 @@ import { getNotifications } from '../api/notifications';
 import api from '../api/api';
 
 /**
- * Hook personalizado para manejar sincronización periódica de notificaciones y estado del usuario
- * @param {Function} onNotificationsUpdate - Callback para actualizar notificaciones
- * @param {Function} onUserUpdate - Callback para actualizar datos del usuario (opcional)
- * @param {number} intervalMs - Intervalo en milisegundos (default: 2 minutos)
+ * Periodically syncs notifications and the current user's data.
+ * @param {Function} onNotificationsUpdate - Called with the latest notifications
+ * @param {Function} onUserUpdate - Called when the user's data changed (optional)
+ * @param {number} intervalMs - Interval in milliseconds (default: 2 minutes)
  */
 export const usePeriodicSync = (onNotificationsUpdate, onUserUpdate = null, intervalMs = 120000) => {
     const { isAuthenticated, currentUser, setCurrentUser, setIsAdmin } = useContext(AuthContext);
@@ -18,11 +18,9 @@ export const usePeriodicSync = (onNotificationsUpdate, onUserUpdate = null, inte
     };
 
     const syncData = useCallback(async () => {
-        // Solo hacer sync si el usuario está autenticado
         if (!isAuthenticated) return;
 
         try {
-            // Hacer ambas consultas en paralelo para ser más eficiente
             const promises = [
                 getNotifications().catch(error => {
                     console.error('Error fetching notifications during sync:', error);
@@ -30,12 +28,11 @@ export const usePeriodicSync = (onNotificationsUpdate, onUserUpdate = null, inte
                 })
             ];
 
-            // Solo agregar consulta de usuario si hay un callback o si queremos verificar cambios
             if (onUserUpdate || currentUser) {
                 promises.push(
                     api.get('/api/users/me').catch(error => {
                         console.error('Error fetching user during sync:', error);
-                        // Si hay error 401, el interceptor de axios ya maneja el logout
+                        // A 401 is already handled by the axios interceptor (logout).
                         return null;
                     })
                 );
@@ -44,45 +41,37 @@ export const usePeriodicSync = (onNotificationsUpdate, onUserUpdate = null, inte
             const results = await Promise.all(promises);
             const [notificationsData, userResponse] = results;
 
-            // Actualizar notificaciones si se obtuvieron correctamente
             if (notificationsData && onNotificationsUpdate) {
                 onNotificationsUpdate(notificationsData);
             }
 
-            // Actualizar datos del usuario si hay cambios
             if (userResponse?.data) {
                 const userData = userResponse.data;
                 
-                // Solo actualizar si hay cambios para evitar re-renders innecesarios
+                // Only update on changes to avoid unnecessary re-renders.
                 if (JSON.stringify(currentUser) !== JSON.stringify(userData)) {
                     setCurrentUser?.(userData);
                     setIsAdmin?.(checkUserRoles(userData));
                     
-                    // Llamar callback personalizado si existe
                     if (onUserUpdate) {
                         onUserUpdate(userData);
                     }
                 }
             }
         } catch (error) {
-            // Error during periodic sync
         }
     }, [isAuthenticated, onNotificationsUpdate, onUserUpdate, currentUser, setCurrentUser, setIsAdmin]);
 
     useEffect(() => {
         if (!isAuthenticated) return;
 
-        // Ejecutar sync inicial inmediatamente
         syncData();
 
-        // Configurar polling cada 2 minutos
         const pollInterval = setInterval(syncData, intervalMs);
 
-        // Limpiar intervalo al desmontar
         return () => clearInterval(pollInterval);
     }, [isAuthenticated, syncData, intervalMs]);
 
-    // Retornar función para sincronización manual
     return { syncNow: syncData };
 };
 

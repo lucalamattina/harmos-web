@@ -62,7 +62,6 @@
         justify-content: flex-start;
     }
 
-/* Fecha arriba a la derecha */
 .announcement-date-top {
     position: absolute;
     top: 12px;
@@ -78,9 +77,8 @@
     margin: 0;
 }
 
-/* Posición cuando hay botones de admin - a la izquierda de los botones */
 .announcement-card:has(.btn[title="Editar"]) .announcement-date-top {
-    right: 80px; /* A la izquierda de los botones de admin */
+    right: 80px;
     top: 12px;
 }
 
@@ -98,13 +96,12 @@
     padding: 0;
 }
 
-/* Layout responsive para footer de anuncios */
 .mobile-author-date {
-    display: none; /* Oculto por defecto (desktop) */
+    display: none;
 }
 
 .specialties-desktop {
-    display: block; /* Visible por defecto (desktop) */
+    display: block;
 }
 
 .announcement-content {
@@ -113,7 +110,6 @@
     font-size: 1.1rem;
 }
 
-/* Estilos para el selector de especialidades */
 .specialties-select-container {
     position: relative;
     width: 100%;
@@ -192,7 +188,6 @@
     color: #495057;
 }
 
-/* Responsive adjustments - Mejoras principales para móviles */
 @media (max-width: 768px) {
     .announcement {
         width: 100%;
@@ -274,20 +269,18 @@
         font-size: 0.8rem;
     }
     
-    /* Responsive: ocultar especialidades en móvil */
     .announcement-card .d-flex.justify-content-between {
-        display: none !important; /* Ocultar layout desktop */
+        display: none !important;
     }
     
     .announcement-card .specialties-desktop {
-        display: none !important; /* Ocultar especialidades */
+        display: none !important;
     }
     
     .announcement-card .mobile-author-date {
-        display: block !important; /* Mostrar layout móvil */
+        display: block !important;
     }
     
-    /* Fecha arriba a la derecha - estilos móvil */
     .announcement-date-top {
         top: 8px;
         right: 8px;
@@ -297,7 +290,6 @@
         font-size: 0.7rem;
     }
     
-    /* Ajustar cuando hay botones admin en móvil - a la izquierda */
     .announcement-card:has(.btn[title="Editar"]) .announcement-date-top {
         right: 96px;
         top: 16px;
@@ -321,14 +313,12 @@
         justify-content: center;
     }
     
-    /* Mejoras para crear/editar anuncios en móvil */
     .modal-dialog-responsive {
         width: 95vw;
         max-width: 95vw;
         margin: 0.5rem auto;
     }
     
-    /* Especialidades selector mejorado para móvil */
     .specialties-select-trigger {
         padding: 0.75rem 1rem;
         border-radius: 8px;
@@ -362,7 +352,6 @@
     }
 }
 
-/* Responsive adjustments for small heights */
 @media screen and (max-height: 600px) {
     .announcement {
         padding-top: 0px;
@@ -401,7 +390,6 @@
     }
 }
 
-/* Mejoras adicionales para móviles muy pequeños */
 @media (max-width: 576px) {
     .announcement-title {
         font-size: 1.6rem;
@@ -446,7 +434,6 @@
         font-size: 0.75rem;
     }
     
-    /* Responsive: mantener ocultas las especialidades en móviles pequeños */
     .announcement-card .d-flex.justify-content-between {
         display: none !important;
     }
@@ -459,7 +446,6 @@
         display: block !important;
     }
     
-    /* Fecha arriba a la derecha - estilos móvil pequeño */
     .announcement-date-top {
         top: 6px;
         right: 6px;
@@ -469,13 +455,11 @@
         font-size: 0.65rem;
     }
     
-    /* Ajustar cuando hay botones admin en móvil pequeño - a la izquierda */
     .announcement-card:has(.btn[title="Editar"]) .announcement-date-top {
         right: 96px;
         top: 16px;
     }
     
-    /* Modales más pequeños en móviles pequeños */
     .modal-dialog-responsive {
         width: 98vw;
         max-width: 98vw;
@@ -530,7 +514,6 @@
     }
 }
 
-/* Estilos para modales de imagen y PDF */
 .image-modal .modal-dialog {
     max-width: 90vw;
     width: 90vw;
@@ -615,7 +598,6 @@
     cursor: pointer;
 }
 
-/* Responsive adjustments for modals */
 @media (max-width: 768px) {
     .image-modal .modal-dialog {
         max-width: 95vw;
@@ -638,7 +620,6 @@
     }
 }
 
-/* Estilos para SingleAnnouncement */
 .single-announcement-card .card-header {
     background-color: #f8f9fa;
     border-bottom: 1px solid #dee2e6;
@@ -663,7 +644,6 @@
     border-color: var(--harmos-muted);
 }
 
-/* Estilos para las imágenes en vista individual */
 .single-announcement-images {
     display: flex;
     flex-wrap: wrap;
@@ -703,7 +683,6 @@
     background-color: #e9ecef;
 }
 
-/* Responsive para vista individual */
 @media (max-width: 768px) {
     .single-announcement-card .d-flex.justify-content-between {
         flex-direction: column;

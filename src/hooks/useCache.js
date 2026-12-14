@@ -9,15 +9,7 @@ const useCache = () => {
     });
 
     useEffect(() => {
-        // Service Worker deshabilitado temporalmente para desarrollo
-        // if (cacheStatus.isSupported) {
-        //     navigator.serviceWorker.ready.then(() => {
-        //         setCacheStatus(prev => ({ ...prev, isRegistered: true }));
-        //         updateCacheInfo();
-        //     });
-        // }
         
-        // Simular estado sin service worker
         setCacheStatus(prev => ({ 
             ...prev, 
             isSupported: false,
@@ -25,7 +17,6 @@ const useCache = () => {
         }));
     }, []);
 
-    // Obtener información del caché
     const updateCacheInfo = useCallback(async () => {
         if (!cacheStatus.isSupported) return;
 
@@ -49,19 +40,16 @@ const useCache = () => {
         }
     }, [cacheStatus.isSupported]);
 
-    // Limpiar todo el caché
     const clearAllCache = useCallback(async () => {
         if (!cacheStatus.isSupported) return false;
 
         try {
-            // Enviar mensaje al Service Worker para limpiar caché
             if (navigator.serviceWorker.controller) {
                 navigator.serviceWorker.controller.postMessage({
                     type: 'CLEAR_CACHE'
                 });
             }
 
-            // También limpiar desde aquí como backup
             const cacheNames = await caches.keys();
             await Promise.all(
                 cacheNames.map(cacheName => caches.delete(cacheName))
@@ -73,7 +61,6 @@ const useCache = () => {
                 lastUpdate: new Date()
             }));
 
-            // Caché limpiado exitosamente
             return true;
         } catch (error) {
             console.error('Error al limpiar caché:', error);
@@ -81,7 +68,6 @@ const useCache = () => {
         }
     }, [cacheStatus.isSupported]);
 
-    // Limpiar caché específico
     const clearSpecificCache = useCallback(async (cacheName) => {
         if (!cacheStatus.isSupported) return false;
 
@@ -89,7 +75,6 @@ const useCache = () => {
             const deleted = await caches.delete(cacheName);
             if (deleted) {
                 updateCacheInfo();
-                // Caché eliminado
             }
             return deleted;
         } catch (error) {
@@ -98,7 +83,6 @@ const useCache = () => {
         }
     }, [cacheStatus.isSupported, updateCacheInfo]);
 
-    // Precargar recursos específicos
     const preloadResources = useCallback(async (urls) => {
         if (!cacheStatus.isSupported) return false;
 
@@ -113,7 +97,6 @@ const useCache = () => {
         }
     }, [cacheStatus.isSupported, updateCacheInfo]);
 
-    // Verificar si un recurso está en caché
     const isResourceCached = useCallback(async (url) => {
         if (!cacheStatus.isSupported) return false;
 
@@ -126,7 +109,6 @@ const useCache = () => {
         }
     }, [cacheStatus.isSupported]);
 
-    // Obtener estadísticas detalladas del caché
     const getCacheStats = useCallback(async () => {
         if (!cacheStatus.isSupported) return null;
 
@@ -145,7 +127,6 @@ const useCache = () => {
 
             return stats;
         } catch (error) {
-            // Error al obtener estadísticas
             return null;
         }
     }, [cacheStatus.isSupported]);

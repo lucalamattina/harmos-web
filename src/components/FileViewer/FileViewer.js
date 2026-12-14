@@ -128,7 +128,7 @@ const FileViewer = ({ show, onHide, fileData, isLoading, error, onDownload }) =>
     };
 
     const renderPdfViewer = () => {
-        // Usar embed directo del PDF ya que el viewer externo tiene problemas de CORS
+        // Embed the PDF directly: the external viewer has CORS issues.
         const pdfUrl = fileData.embed_url || fileData.direct_url || fileData.url;
 
         return (
@@ -178,7 +178,6 @@ const FileViewer = ({ show, onHide, fileData, isLoading, error, onDownload }) =>
                     </p>
                 </object>
                 
-                {/* Botón de descarga como alternativa */}
                 <div className="pdf-viewer-controls">
                     <Button 
                         variant="outline-primary" 
@@ -243,7 +242,6 @@ const FileViewer = ({ show, onHide, fileData, isLoading, error, onDownload }) =>
                     />
                 </div>
 
-                {/* Navegación por miniaturas si hay múltiples páginas */}
                 {totalPages > 1 && (
                     <div className="thumbnails-container">
                         <div className="thumbnails-scroll">
@@ -278,17 +276,14 @@ const FileViewer = ({ show, onHide, fileData, isLoading, error, onDownload }) =>
 
         switch (type) {
             case 'docx':
-                // Microsoft Office Online Viewer para Word
                 viewerUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${fileUrl}`;
                 typeName = 'documento de Word';
                 break;
             case 'excel':
-                // Microsoft Office Online Viewer para Excel
                 viewerUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${fileUrl}`;
                 typeName = 'hoja de cálculo de Excel';
                 break;
             case 'powerpoint':
-                // Microsoft Office Online Viewer para PowerPoint
                 viewerUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${fileUrl}`;
                 typeName = 'presentación de PowerPoint';
                 break;
@@ -319,7 +314,6 @@ const FileViewer = ({ show, onHide, fileData, isLoading, error, onDownload }) =>
                     }}
                     title={`Visualizador de ${fileData.filename}`}
                 />
-                {/* Botón de descarga como alternativa */}
                 <div className="office-viewer-controls">
                     <Button 
                         variant="outline-primary" 
@@ -380,7 +374,6 @@ const FileViewer = ({ show, onHide, fileData, isLoading, error, onDownload }) =>
     };
 
     const renderTextViewer = () => {
-        // Para archivos de texto, solo ofrecemos descarga por ahora
         return renderDownloadOnly();
     };
 

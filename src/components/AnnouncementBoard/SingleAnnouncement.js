@@ -24,13 +24,11 @@ const SingleAnnouncement = () => {
                 setLoading(true);
                 setError(null);
                 
-                // Obtener el anuncio específico
                 const response = await api.get(`/api/announcements/${id}`);
                 const announcementData = response.data;
                 
                 setAnnouncement(announcementData);
                 
-                // Obtener información del autor
                 if (announcementData.createdByUserId) {
                     try {
                         const authorResponse = await api.get(`/api/users/${announcementData.createdByUserId}`);
@@ -58,8 +56,6 @@ const SingleAnnouncement = () => {
             fetchAnnouncement();
         }
     }, [id]);
-
-    // La función formatDate ahora viene del utils/dateUtils.js
 
     const formatSpecialties = (specialties) => {
         if (!specialties || specialties.length === 0) return 'Todas las especialidades';
@@ -237,7 +233,6 @@ const SingleAnnouncement = () => {
                 </Card.Body>
             </Card>
 
-            {/* Modal para vista completa */}
             {announcement && (
                 <AnnouncementModal
                     show={showModal}

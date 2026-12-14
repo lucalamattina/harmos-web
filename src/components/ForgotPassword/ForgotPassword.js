@@ -4,11 +4,10 @@ import { requestPasswordReset } from '../../api/api';
 import { parseApiError } from '../../utils/apiErrors';
 import './ForgotPassword.css';
 import { Link } from 'react-router-dom';
-import logo from '../../resources/images/Harmos-Logo-no-letras.png';
+import logo from '../../resources/images/harmos-logo-icon.png';
 
-// Mensaje genérico mostrado ante cualquier respuesta 200 del backend.
-// El backend ahora siempre responde 200 OK independientemente de si el correo
-// está registrado, para evitar fugas de información (enumeración de usuarios).
+// The backend always answers 200 whether or not the email is registered, to avoid
+// user enumeration, so the same generic message is always shown.
 const GENERIC_SUCCESS_MESSAGE =
     'Si el correo está registrado, recibirás instrucciones para restablecer tu contraseña en breve.';
 
@@ -26,22 +25,18 @@ const ForgotPassword = () => {
         setMessage('');
 
         try {
-            // El backend siempre devuelve 200 con { message: "..." }.
-            // Se ignora el cuerpo: se muestra un mensaje genérico para no
-            // filtrar si el correo está registrado o no.
             await requestPasswordReset(email);
             setMessage(GENERIC_SUCCESS_MESSAGE);
             setEmail('');
         } catch (err) {
             if (err && err.response) {
-                // El único caso no-2xx esperado es 400 (payload malformado).
+                // The only expected non-2xx response is 400 (malformed payload).
                 const { message: parsedMessage } = parseApiError(
                     err,
                     'Datos inválidos. Revisá el formato del email.'
                 );
                 setError(parsedMessage);
             } else {
-                // Fallo de red / sin respuesta del servidor.
                 setError('Error de conexión. Intentá de nuevo.');
             }
         } finally {
@@ -52,7 +47,7 @@ const ForgotPassword = () => {
     const handleEmailChange = (e) => {
         const value = e.target.value;
         setEmail(value);
-        // Validación de email que coincide con el backend
+        // Same email validation as the backend.
         setEmailValid(/^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(value));
     };
 

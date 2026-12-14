@@ -37,7 +37,6 @@
 .nav-icon-button:hover .nav-icon {
   transform: scale(1.1);
 }
-/* Dropdown Styles */
 .notification-dropdown,
 .profile-dropdown {
   min-width: 300px;
@@ -54,7 +53,6 @@
   font-weight: 600;
   padding: 0.5rem 1rem;
 }
-/* Tablet Responsive Styles */
 @media (max-width: 1024px) {
   #headerTitle {
     font-size: 2.5rem;
@@ -70,10 +68,9 @@
     min-width: 280px;
   }
 }
-/* Mobile Responsive Styles */
 @media (max-width: 768px) {
   .navbar-shadow {
-    display: none; /* Ocultar en móviles para dar espacio al menú hamburguesa */
+    display: none;
   }
   
   #headerTitle {
@@ -89,27 +86,24 @@
     min-width: 250px;
     max-width: 90vw;
     max-height: 300px;
-    /* Mejora para móviles */
     right: 0 !important;
     left: auto !important;
     margin-right: 1rem;
   }
   
-  /* Íconos de navegación consistentes en móvil */
   .nav-icon {
-    font-size: 1.5rem !important; /* Tamaño consistente para todos los íconos */
+    font-size: 1.5rem !important;
   }
   
   .nav-icon-button {
-    padding: 0.5rem !important; /* Área de toque consistente */
-    min-width: 44px; /* Tamaño mínimo recomendado para touch */
+    padding: 0.5rem !important;
+    min-width: 44px;
     min-height: 44px;
     display: flex;
     align-items: center;
     justify-content: center;
   }
 }
-/* Small Mobile Styles */
 @media (max-width: 576px) {
   #headerTitle {
     font-size: 1.5rem;
@@ -136,7 +130,6 @@
     margin-right: 0.5rem;
   }
 }
-/* Extra small mobile */
 @media (max-width: 400px) {
   #headerTitle {
     font-size: 1.2rem;
@@ -163,7 +156,6 @@
     margin-right: 0.25rem;
   }
 }
-/* Landscape mobile optimization */
 @media (max-width: 768px) and (orientation: landscape) {
   .navbar-shadow {
     padding: 0.3rem 0;
@@ -177,20 +169,17 @@
     height: 45px;
   }
 }
-/* Touch device optimizations */
 @media (hover: none) and (pointer: coarse) {
   .nav-icon-button {
-    padding: 0.6rem; /* Área de toque más grande */
+    padding: 0.6rem;
   }
 }
-/* High DPI displays */
 @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
   .Logo-Harmos {
     image-rendering: -webkit-optimize-contrast;
     image-rendering: crisp-edges;
   }
 }
-/* Improved accessibility */
 @media (prefers-reduced-motion: reduce) {
   .Logo-Harmos,
   .nav-icon,

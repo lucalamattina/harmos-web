@@ -72,7 +72,6 @@
     margin-bottom: 20px;
 }
 
-/* Selector visual de especialidades */
 .specialties-select-container {
     position: relative;
     width: 100%;
@@ -151,24 +150,22 @@
     color: #495057;
 }
 
-/* Tarjetas de usuarios: ocultas en escritorio; el bloque de 991.98px de
- * abajo las muestra. Va sin @media para que no quede ningún ancho
- * (fraccionario, con zoom) en el que se vean tabla y tarjetas a la vez. */
+/* User cards are hidden on desktop and shown by the 991.98px block below.
+ * No @media here so there is no (fractional, zoomed) width where both the
+ * table and the cards show. */
 .admin-panel .users-mobile-cards {
     display: none;
 }
 
-/* Mobile responsive para usuarios */
 @media (max-width: 768px) {
     .admin-panel {
         padding: 1rem;
     }
 }
 
-/* Tarjetas de usuarios en vez de tabla: celulares y tablets en vertical
- * (hasta 991 px, igual que useCardLayout en Pacientes e Informes). */
+/* User cards instead of the table on phones and portrait tablets
+ * (up to 991px, same as useCardLayout in Patients and Reports). */
 @media (max-width: 991.98px) {
-    /* Ocultar tabla de usuarios en móviles - múltiples selectores para asegurar */
     .admin-panel .table-responsive,
     .admin-panel .tab-pane[data-rr-ui-event-key="users"] table,
     .admin-panel .tab-pane[data-rr-ui-event-key="users"] .table,
@@ -177,20 +174,18 @@
         display: none !important;
     }
     
-    /* Permitir que otras tablas se vean en móviles */
     .admin-panel .tab-pane[data-rr-ui-event-key="specialties"] table,
     .admin-panel .tab-pane[data-rr-ui-event-key="specialties"] .table {
         display: table !important;
     }
     
-    /* Mostrar tarjetas en móviles */
     .admin-panel .users-mobile-cards {
         display: block !important;
         width: 100% !important;
         margin-top: 1rem;
     }
 
-    /* Tablets en vertical: tarjetas en dos columnas. */
+    /* Portrait tablets: cards in two columns. */
     @media (min-width: 768.02px) {
         .admin-panel .users-mobile-cards {
             display: grid !important;
@@ -270,7 +265,6 @@
         justify-content: center !important;
     }
     
-    /* Icono de editar - azul */
     .admin-panel .user-mobile-card .btn[title*="Editar"] {
         color: #007bff !important;
     }
@@ -281,7 +275,6 @@
         transform: scale(1.1);
     }
     
-    /* Icono de asignar especialidad - verde */
     .admin-panel .user-mobile-card .btn[title*="Asignar especialidad"] {
         color: #28a745 !important;
     }
@@ -292,7 +285,6 @@
         transform: scale(1.1);
     }
     
-    /* Icono de eliminar - rojo */
     .admin-panel .user-mobile-card .btn[title*="Eliminar"] {
         color: #dc3545 !important;
     }
@@ -303,7 +295,6 @@
         transform: scale(1.1);
     }
     
-    /* Estilos alternativos usando variantes de Bootstrap como respaldo */
     .admin-panel .user-mobile-card .btn-info {
         color: #007bff !important;
     }
@@ -316,7 +307,6 @@
         color: #dc3545 !important;
     }
     
-    /* Estilo general para el hover de todos los botones */
     .admin-panel .user-mobile-card .btn:focus,
     .admin-panel .user-mobile-card .btn:active {
         outline: none !important;

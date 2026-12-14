@@ -28,18 +28,16 @@ const telHref = (phone) => `tel:${String(phone || '').replace(/[^\d+]/g, '')}`;
 const Patients = () => {
     const { isAdmin, currentUser } = useContext(AuthContext);
     const isMobile = useMobileDetection();
-    // Tarjetas en vez de tabla: celulares y tablets en vertical (hasta 991 px).
+    // Cards instead of a table on phones and portrait tablets (up to 991px).
     const showCards = useCardLayout();
     
-    // Debug log
-    // Patients - isMobile detection
     const [patients, setPatients] = useState([]);
     const [filteredPatients, setFilteredPatients] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    // Error de una acción puntual (p. ej. 403 al eliminar). Se muestra como
-    // banner descartable sin reemplazar el listado.
+    // Error from a single action (e.g. 403 on delete), shown as a dismissible
+    // banner without replacing the list.
     const [actionError, setActionError] = useState(null);
     const [addDoctorError, setAddDoctorError] = useState('');
     const [showNew, setShowNew] = useState(false);
@@ -47,7 +45,6 @@ const Patients = () => {
     const [selectedPatient, setSelectedPatient] = useState(null);
     const [doctors, setDoctors] = useState([]);
 
-    // Estado para filtros colapsibles - inicializar como false y luego ajustar
     const [filtersExpanded, setFiltersExpanded] = useState(!isMobile);
 
     const [doctorSearchTerm, setDoctorSearchTerm] = useState('');
@@ -55,8 +52,8 @@ const Patients = () => {
     const [specialties, setSpecialties] = useState([]);
     const [selectedStatus, setSelectedStatus] = useState('');
     const [selectedSpecialty, setSelectedSpecialty] = useState('');
-    const [doctorFilterTerm, setDoctorFilterTerm] = useState(''); // Campo de texto para filtrar por nombre de doctor
-    // La admin no tiene pacientes ni turnos propios: entra viendo todos.
+    const [doctorFilterTerm, setDoctorFilterTerm] = useState('');
+    // Admins have no patients or schedules of their own, so they start seeing everyone.
     const [onlyMine, setOnlyMine] = useState(!isAdmin);
     const [statuses, setStatuses] = useState([]);
     const [newPatient, setNewPatient] = useState({
@@ -70,17 +67,14 @@ const Patients = () => {
     const [showAddDoctor, setShowAddDoctor] = useState(false);
     const [selectedDoctors, setSelectedDoctors] = useState([]);
     
-    // Estados para paginación
     const [currentPage, setCurrentPage] = useState(0);
     const [pageSize] = useState(10);
     const [totalPages, setTotalPages] = useState(0);
 
-    // Estado para el modal de confirmación
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [confirmMessage, setConfirmMessage] = useState('');
     const [onConfirm, setOnConfirm] = useState(() => () => {});
 
-    // Estados de validación de formulario
     const [firstNameError, setFirstNameError] = useState('');
     const [lastNameError, setLastNameError] = useState('');
     const [phoneError, setPhoneError] = useState('');
@@ -88,11 +82,10 @@ const Patients = () => {
     const [lastNameTouched, setLastNameTouched] = useState(false);
     const [phoneTouched, setPhoneTouched] = useState(false);
     const [formError, setFormError] = useState('');
-    // Errores devueltos por el backend (400 con { errors: { campo: msg } })
+    // Field errors returned by the backend (400 with { errors: { field: msg } }).
     const [serverFieldErrors, setServerFieldErrors] = useState({});
     const [saving, setSaving] = useState(false);
 
-    // Estados para el modal de edición de paciente
     const [showEdit, setShowEdit] = useState(false);
     const [editPatient, setEditPatient] = useState({
         id: null,
@@ -114,17 +107,15 @@ const Patients = () => {
     const [editFirstNameTouched, setEditFirstNameTouched] = useState(false);
     const [editLastNameTouched, setEditLastNameTouched] = useState(false);
     const [editPhoneTouched, setEditPhoneTouched] = useState(false);
-    // Errores devueltos por el backend (400 con { errors: { campo: msg } }) en edición
+    // Field errors returned by the backend for the edit form.
     const [editServerFieldErrors, setEditServerFieldErrors] = useState({});
 
-    // Estados para informes del paciente (modal de detalles)
     const [patientReports, setPatientReports] = useState([]);
     const [reportsLoading, setReportsLoading] = useState(false);
     const [reportsError, setReportsError] = useState(null);
-    // 403 al pedir informes: el terapeuta no está asignado a este paciente.
+    // 403 when fetching reports: the therapist is not assigned to this patient.
     const [reportsForbidden, setReportsForbidden] = useState(false);
 
-    // Estados para el visor de archivos
     const [showFileViewer, setShowFileViewer] = useState(false);
     const [selectedFileData, setSelectedFileData] = useState(null);
     const [fileViewerLoading, setFileViewerLoading] = useState(false);
@@ -233,7 +224,7 @@ const Patients = () => {
         try {
             const params = new URLSearchParams();
             params.append('page', '0');
-            params.append('size', '1000'); // Cargar muchos doctores
+            params.append('size', '1000');
             
             if (doctorSearchTerm) {
                 params.append('name', doctorSearchTerm);
@@ -250,27 +241,22 @@ const Patients = () => {
         }
     }, [doctorSearchTerm, doctorSpecialty]);
 
-    // Cargar doctores y especialidades cuando se abre el modal
     useEffect(() => {
         if (showNew || showDetails || showEdit) {
-            // Cargar especialidades
             api.get('/api/specialties')
                 .then(res => setSpecialties(res.data))
                 .catch(() => setSpecialties([]));
 
-            // Cargar doctores iniciales
             fetchDoctors();
         }
     }, [showNew, showDetails, showEdit, fetchDoctors]);
 
-    // Actualizar doctores cuando cambie el término de búsqueda o la especialidad
     useEffect(() => {
         if (showNew || showDetails || showEdit) {
             fetchDoctors();
         }
     }, [fetchDoctors, showNew, showDetails, showEdit]);
 
-    // Función de búsqueda con debounce
     const debouncedSearch = useCallback(
         (term) => {
             if (term.trim() === '') {
@@ -285,7 +271,6 @@ const Patients = () => {
         [patients]
     );
 
-    // Actualizar el useEffect para usar el debounce
     useEffect(() => {
         const timeoutId = setTimeout(() => {
             debouncedSearch(searchTerm);
@@ -293,9 +278,7 @@ const Patients = () => {
         return () => clearTimeout(timeoutId);
     }, [searchTerm, debouncedSearch]);
 
-    // Configurar filtros según el dispositivo
     useEffect(() => {
-        // En PC: expandidos, en móvil: minimizados
         setFiltersExpanded(!isMobile);
     }, [isMobile]);
 
@@ -315,23 +298,19 @@ const Patients = () => {
     };
 
     const handleSave = async () => {
-        // Defensa adicional: el botón ya está oculto para no-admins, pero
-        // protegemos el handler en caso de invocación directa.
+        // The button is already hidden for non-admins; this guards direct calls.
         if (!isAdmin) {
             setFormError('Solo los administradores pueden crear pacientes');
             return;
         }
 
-        // Limpiar errores previos
         setFormError('');
         setServerFieldErrors({});
 
-        // Marcar todos los campos como touched
         setFirstNameTouched(true);
         setLastNameTouched(true);
         setPhoneTouched(true);
 
-        // Validar todos los campos
         const firstNameErr = validateFirstName(newPatient.firstName);
         const lastNameErr = validateLastName(newPatient.lastName);
         const phoneErr = validatePhone(newPatient.phone);
@@ -340,7 +319,6 @@ const Patients = () => {
         setLastNameError(lastNameErr);
         setPhoneError(phoneErr);
 
-        // Si hay errores de validación, no continuar
         if (firstNameErr || lastNameErr || phoneErr) {
             setFormError('Corregí los errores antes de continuar.');
             return;
@@ -470,7 +448,6 @@ const Patients = () => {
     };
 
     const handleAddDoctors = async () => {
-        // Verificar que el usuario sea administrador
         if (!isAdmin) {
             setAddDoctorError(PERMISSION_DENIED_MESSAGE);
             return;
@@ -506,16 +483,13 @@ const Patients = () => {
         setAddDoctorError('');
     };
 
-    // Función para mostrar el modal de confirmación
     const showConfirmation = (message, onConfirmAction) => {
         setConfirmMessage(message);
         setOnConfirm(() => onConfirmAction);
         setShowConfirmModal(true);
     };
 
-    // Eliminar paciente
     const handleDeletePatient = (patient) => {
-        // Verificar que el usuario sea administrador
         if (!isAdmin) {
             setActionError(PERMISSION_DENIED_MESSAGE);
             return;
@@ -535,7 +509,6 @@ const Patients = () => {
         });
     };
 
-    // Abrir modal de edición de paciente (solo admin)
     const handleOpenEdit = async (patient) => {
         if (!isAdmin) {
             setActionError(PERMISSION_DENIED_MESSAGE);
@@ -543,7 +516,6 @@ const Patients = () => {
         }
 
         try {
-            // Obtener detalles completos incluyendo terapeutas asignados
             const response = await api.get(`/api/patients/${patient.id}`);
             const patientData = response.data;
 
@@ -585,7 +557,7 @@ const Patients = () => {
         clearEditFormErrors();
     };
 
-    // Quitar un terapeuta de la lista asignada (localmente, se confirma al guardar)
+    // Removes a therapist locally; the change is applied on save.
     const handleRemoveAssignedDoctor = (doctorId) => {
         setEditAssignedDoctors(prev => prev.filter(d => d.id !== doctorId));
     };
@@ -598,9 +570,7 @@ const Patients = () => {
         );
     };
 
-    // Guardar cambios del paciente
     const handleEditSave = async () => {
-        // Defensa adicional: el modal sólo se abre para admins.
         if (!isAdmin) {
             setEditFormError(PERMISSION_DENIED_MESSAGE);
             return;
@@ -628,7 +598,6 @@ const Patients = () => {
 
         setEditSaving(true);
         try {
-            // 1. Actualizar datos básicos del paciente
             await api.put(`/api/patients/${editPatient.id}`, {
                 firstName: editPatient.firstName,
                 lastName: editPatient.lastName,
@@ -636,20 +605,17 @@ const Patients = () => {
                 status: editPatient.status
             });
 
-            // 2. Determinar terapeutas a quitar (estaban y ya no están)
             const currentAssignedIds = editAssignedDoctors.map(d => d.id);
             const doctorsToRemove = editOriginalDoctorIds.filter(
                 id => !currentAssignedIds.includes(id)
             );
 
-            // 3. Quitar terapeutas
             await Promise.all(
                 doctorsToRemove.map(doctorId =>
                     api.delete(`/api/patients/${editPatient.id}/doctors/${doctorId}`)
                 )
             );
 
-            // 4. Agregar nuevos terapeutas seleccionados
             await Promise.all(
                 editDoctorsToAdd.map(doctorId =>
                     api.post(`/api/patients/${editPatient.id}/doctors/${doctorId}`)
@@ -685,7 +651,6 @@ const Patients = () => {
         }
     };
 
-    // Handlers de cambio con validación para el formulario de edición
     const handleEditFirstNameChange = (e) => {
         const value = e.target.value;
         setEditPatient(prev => ({ ...prev, firstName: value }));
@@ -748,7 +713,6 @@ const Patients = () => {
         setEditPhoneTouched(false);
     };
 
-    // Funciones de validación
     const validateFirstName = (value) => {
         if (!value || value.trim().length === 0) {
             return 'El nombre es obligatorio.';
@@ -779,7 +743,6 @@ const Patients = () => {
         if (!value || value.trim().length === 0) {
             return 'El teléfono es obligatorio.';
         }
-        // Expresión regular para validar números de teléfono (permite espacios, guiones, paréntesis)
         const phoneRegex = /^[\d\s\-()+ ]{7,20}$/;
         if (!phoneRegex.test(value.trim())) {
             return 'Ingresá un número de teléfono válido (7-20 dígitos).';
@@ -787,7 +750,6 @@ const Patients = () => {
         return '';
     };
 
-    // Manejadores de cambio con validación en tiempo real
     const handleFirstNameChange = (e) => {
         const value = e.target.value;
         setNewPatient(prev => ({ ...prev, firstName: value }));
@@ -824,7 +786,6 @@ const Patients = () => {
         }
     };
 
-    // Manejadores de blur
     const handleFirstNameBlur = () => {
         setFirstNameTouched(true);
         setFirstNameError(validateFirstName(newPatient.firstName));
@@ -840,7 +801,6 @@ const Patients = () => {
         setPhoneError(validatePhone(newPatient.phone));
     };
 
-    // Función para limpiar errores
     const clearFormErrors = () => {
         setFirstNameError('');
         setLastNameError('');
@@ -884,7 +844,6 @@ const Patients = () => {
                 </Alert>
             )}
 
-            {/* Filtros Colapsibles */}
             <Card className="mb-4">
                 <Card.Body>
                     <div className="d-flex justify-content-between align-items-center mb-3">
@@ -1015,7 +974,6 @@ const Patients = () => {
                 </Card.Body>
             </Card>
 
-            {/* Tabla de pacientes */}
             <Card className="patients-table-container">
                 <Card.Header className="d-flex justify-content-between align-items-center">
                     <span>Pacientes</span>
@@ -1156,7 +1114,6 @@ const Patients = () => {
 
 
 
-            {/* Modal de Detalles del Paciente */}
             <Modal
                 show={showDetails}
                 onHide={handleCloseDetails}
@@ -1212,7 +1169,6 @@ const Patients = () => {
                 <Modal.Body>
                     {selectedPatient && (
                         <div className="patient-details">
-                            {/* Sección: Terapeutas asignados */}
                             <div className="mb-4">
                                 <div className="d-flex justify-content-between align-items-center mb-3">
                                     <h6 className="mb-0">
@@ -1261,7 +1217,6 @@ const Patients = () => {
 
                             <hr />
 
-                            {/* Sección: Informes del paciente */}
                             <div className="reports-section">
                                 <h6 className="mb-3">
                                     <i className="bi bi-file-earmark-text me-2"></i>
@@ -1355,7 +1310,6 @@ const Patients = () => {
                 </Modal.Footer>
             </Modal>
 
-            {/* Visualizador de archivos de informes */}
             <FileViewer
                 show={showFileViewer}
                 onHide={() => {
@@ -1370,7 +1324,6 @@ const Patients = () => {
                 onDownload={viewerReportId ? () => handleReportDownload({ id: viewerReportId }) : undefined}
             />
 
-            {/* Modal para Agregar Terapeutas (solo Admin) */}
             <Modal show={isAdmin && showAddDoctor} onHide={handleCloseAddDoctor} size="lg">
                 <Modal.Header closeButton>
                     <Modal.Title>Agregar Terapeutas</Modal.Title>
@@ -1459,7 +1412,6 @@ const Patients = () => {
                 </Modal.Footer>
             </Modal>
 
-            {/* Modal de Creación de Paciente (solo Admin) */}
             <Modal show={isAdmin && showNew} onHide={handleCloseNew} size="lg">
                 <Modal.Header closeButton>
                     <Modal.Title>Crear Paciente</Modal.Title>
@@ -1650,7 +1602,6 @@ const Patients = () => {
                             </div>
                         </Form.Group>
                         
-                        {/* Mensaje de error general */}
                         {formError && (
                             <Alert variant="danger" className="d-flex align-items-center">
                                 <FaExclamationCircle className="me-2" />
@@ -1673,7 +1624,6 @@ const Patients = () => {
                 </Modal.Footer>
             </Modal>
 
-            {/* Modal de Edición de Paciente (solo Admin) */}
             <Modal show={isAdmin && showEdit} onHide={handleCloseEdit} size="lg">
                 <Modal.Header closeButton>
                     <Modal.Title>Editar Paciente</Modal.Title>
@@ -1982,7 +1932,6 @@ const Patients = () => {
                 </Modal.Footer>
             </Modal>
 
-            {/* Modal de confirmación */}
             <Modal show={showConfirmModal} onHide={() => setShowConfirmModal(false)} centered>
                 <Modal.Header closeButton>
                     <Modal.Title>Confirmar acción</Modal.Title>

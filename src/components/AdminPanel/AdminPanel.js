@@ -30,26 +30,19 @@ const AdminPanel = () => {
         name: '',
         data: ''
     });
-    // Estado para la paginación
     const [pagination, setPagination] = useState({
         currentPage: 0,
         totalPages: 0,
         totalElements: 0,
         pageSize: 10
     });
-    // Estado para el dropdown de especialidades (ya no se usa, mantenido por compatibilidad)
-    const [showSpecialtiesDropdown, setShowSpecialtiesDropdown] = useState(false);
-    const [specialtySearchTerm, setSpecialtySearchTerm] = useState('');
-    // Estados para filtros
     const [filterEmail, setFilterEmail] = useState('');
     const [filterName, setFilterName] = useState('');
     const [filterSpecialties, setFilterSpecialties] = useState([]);
-    // Estado para el modal de confirmación
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [confirmMessage, setConfirmMessage] = useState('');
     const [onConfirm, setOnConfirm] = useState(() => () => {});
 
-    // Estados de validación de formulario para usuarios
     const [userFormErrors, setUserFormErrors] = useState({
         firstName: '',
         lastName: '',
@@ -73,7 +66,6 @@ const AdminPanel = () => {
         }
     }, [userFormError]);
 
-    // Estados de validación de formulario para especialidades
     const [specialtyFormErrors, setSpecialtyFormErrors] = useState({
         name: '',
         data: ''
@@ -93,7 +85,6 @@ const AdminPanel = () => {
                 size: pagination.pageSize,
                 ...filters
             };
-            // specialties debe ser array de strings
             if (filters.specialties && filters.specialties.length > 0) {
                 params.specialties = filters.specialties;
             }
@@ -146,10 +137,8 @@ const AdminPanel = () => {
     const handleUserSubmit = async (e) => {
         e.preventDefault();
         
-        // Limpiar errores previos
         setUserFormError('');
         
-        // Marcar todos los campos como touched
         const fieldsToValidate = ['firstName', 'lastName', 'email', 'phone'];
         if (!selectedUser) fieldsToValidate.push('password');
         
@@ -159,7 +148,6 @@ const AdminPanel = () => {
         });
         setUserFieldsTouched(prev => ({ ...prev, ...touchedFields }));
         
-        // Validar todos los campos
         const errors = {};
         errors.firstName = validateFirstName(formData.firstName);
         errors.lastName = validateLastName(formData.lastName);
@@ -171,7 +159,6 @@ const AdminPanel = () => {
         
         setUserFormErrors(errors);
         
-        // Verificar si hay errores
         const hasErrors = Object.values(errors).some(error => error !== '');
         if (hasErrors) {
             setUserFormError('Corregí los errores antes de continuar.');
@@ -210,23 +197,19 @@ const AdminPanel = () => {
     const handleSpecialtySubmit = async (e) => {
         e.preventDefault();
         
-        // Limpiar errores previos
         setSpecialtyFormError('');
         
-        // Marcar todos los campos como touched
         setSpecialtyFieldsTouched({
             name: true,
             data: true
         });
         
-        // Validar todos los campos
         const errors = {};
         errors.name = validateSpecialtyName(specialtyFormData.name);
         errors.data = validateSpecialtyData(specialtyFormData.data);
         
         setSpecialtyFormErrors(errors);
         
-        // Verificar si hay errores
         const hasErrors = Object.values(errors).some(error => error !== '');
         if (hasErrors) {
             setSpecialtyFormError('Corregí los errores antes de continuar.');
@@ -235,20 +218,18 @@ const AdminPanel = () => {
 
         try {
             if (selectedSpecialty) {
-                // Editar especialidad existente
                 await api.put(`/api/specialties/${selectedSpecialty.id}`, { 
                     name: specialtyFormData.name, 
                     data: specialtyFormData.data 
                 });
             } else {
-                // Crear especialidad
                 await api.post('/api/specialties', {
                     name: specialtyFormData.name,
                     data: specialtyFormData.data
                 });
             }
             setShowSpecialtyModal(false);
-            fetchSpecialties(); // Recargar especialidades después de crear
+            fetchSpecialties();
             resetSpecialtyForm();
         } catch (err) {
             console.error('Error al guardar especialidad:', err);
@@ -259,7 +240,6 @@ const AdminPanel = () => {
 
 
 
-    // Nueva función para mostrar el modal de confirmación
     const showConfirmation = (message, onConfirmAction) => {
         setConfirmMessage(message);
         setOnConfirm(() => onConfirmAction);
@@ -278,7 +258,6 @@ const AdminPanel = () => {
     };
 
     const handleDeleteSpecialty = async (specialtyNameOrObj) => {
-        // specialtyNameOrObj puede ser el objeto de especialidad
         const specialty = typeof specialtyNameOrObj === 'object' ? specialtyNameOrObj : specialties.find(s => s.name === specialtyNameOrObj);
         if (!specialty || !specialty.id) return;
         showConfirmation('¿Seguro que querés eliminar esta especialidad?', async () => {
@@ -329,7 +308,6 @@ const AdminPanel = () => {
 
 
 
-    // Funciones para cerrar modales con limpieza de errores
     const handleCloseUserModal = () => {
         setShowUserModal(false);
         resetForm();
@@ -346,7 +324,6 @@ const AdminPanel = () => {
         fetchUsers(page);
     };
 
-    // Funciones de validación para usuarios
     const validateFirstName = (value) => {
         if (!value || value.trim().length === 0) {
             return 'El nombre es obligatorio.';
@@ -399,7 +376,7 @@ const AdminPanel = () => {
     };
 
     const validatePassword = (value) => {
-        if (!selectedUser) { // Solo validar contraseña para usuarios nuevos
+        if (!selectedUser) {
             if (!value || value.trim().length === 0) {
                 return 'La contraseña es obligatoria.';
             }
@@ -413,7 +390,6 @@ const AdminPanel = () => {
         return '';
     };
 
-    // Funciones de validación para especialidades
     const validateSpecialtyName = (value) => {
         if (!value || value.trim().length === 0) {
             return 'El nombre de la especialidad es obligatorio.';
@@ -436,7 +412,6 @@ const AdminPanel = () => {
 
 
 
-    // Manejadores de cambio con validación en tiempo real para usuarios
     const handleUserFieldChange = (fieldName, value) => {
         setFormData(prev => ({ ...prev, [fieldName]: value }));
         
@@ -467,7 +442,6 @@ const AdminPanel = () => {
         if (userFormError) setUserFormError('');
     };
 
-    // Manejadores de blur para usuarios
     const handleUserFieldBlur = (fieldName) => {
         setUserFieldsTouched(prev => ({ ...prev, [fieldName]: true }));
         
@@ -495,7 +469,6 @@ const AdminPanel = () => {
         setUserFormErrors(prev => ({ ...prev, [fieldName]: error }));
     };
 
-    // Manejadores de cambio para especialidades
     const handleSpecialtyFieldChange = (fieldName, value) => {
         setSpecialtyFormData(prev => ({ ...prev, [fieldName]: value }));
         
@@ -517,7 +490,6 @@ const AdminPanel = () => {
         if (specialtyFormError) setSpecialtyFormError('');
     };
 
-    // Manejadores de blur para especialidades
     const handleSpecialtyFieldBlur = (fieldName) => {
         setSpecialtyFieldsTouched(prev => ({ ...prev, [fieldName]: true }));
         
@@ -536,7 +508,6 @@ const AdminPanel = () => {
         setSpecialtyFormErrors(prev => ({ ...prev, [fieldName]: error }));
     };
 
-    // Funciones para limpiar errores
     const clearUserFormErrors = () => {
         setUserFormErrors({
             firstName: '',
@@ -723,7 +694,6 @@ const AdminPanel = () => {
                             </tbody>
                         </Table>
 
-                        {/* Tarjetas móviles para usuarios */}
                         <div className="users-mobile-cards">
                             {users.map(user => (
                                 <div key={user.id} className="user-mobile-card">
@@ -854,14 +824,12 @@ const AdminPanel = () => {
 
     </Tabs>
 
-            {/* Modal para crear/editar usuario */}
             <Modal show={showUserModal} onHide={handleCloseUserModal} size="lg">
                 <Modal.Header closeButton>
                     <Modal.Title>{selectedUser ? 'Editar Usuario' : 'Nuevo Usuario'}</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     <Form onSubmit={handleUserSubmit}>
-                        {/* Mensaje de error general */}
                         {userFormError && (
                             <Alert ref={userFormErrorRef} variant="danger" className="d-flex align-items-center mb-3">
                                 <FaExclamationCircle className="me-2" />
@@ -1049,14 +1017,12 @@ const AdminPanel = () => {
                 </Modal.Body>
             </Modal>
 
-            {/* Modal para crear/editar especialidad */}
             <Modal show={showSpecialtyModal} onHide={handleCloseSpecialtyModal}>
                 <Modal.Header closeButton>
                     <Modal.Title>{selectedSpecialty ? 'Editar Especialidad' : 'Nueva Especialidad'}</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     <Form onSubmit={handleSpecialtySubmit}>
-                        {/* Mensaje de error general */}
                         {specialtyFormError && (
                             <Alert variant="danger" className="d-flex align-items-center mb-3">
                                 <FaExclamationCircle className="me-2" />
@@ -1141,7 +1107,6 @@ const AdminPanel = () => {
                 </Modal.Body>
             </Modal>
 
-            {/* Modal para asignar especialidad */}
             <Modal show={showAssignModal} onHide={() => setShowAssignModal(false)}>
                 <Modal.Header closeButton>
                     <Modal.Title>Asignar Especialidad</Modal.Title>
@@ -1175,7 +1140,6 @@ const AdminPanel = () => {
 
 
 
-            {/* Modal de confirmación */}
             <Modal show={showConfirmModal} onHide={() => setShowConfirmModal(false)} centered>
                 <Modal.Header closeButton>
                     <Modal.Title>Confirmar acción</Modal.Title>

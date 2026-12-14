@@ -1,5 +1,5 @@
 // Allowed extension -> required MIME for document uploads.
-// Mirrors backend CloudinaryService.isValidDocument allowlist (extension AND MIME).
+// Mirrors the backend CloudinaryService.isValidDocument allowlist (extension AND MIME).
 export const ALLOWED_DOCUMENT_TYPES = {
     pdf:  'application/pdf',
     doc:  'application/msword',
@@ -19,14 +19,13 @@ export const ALLOWED_IMAGE_TYPES = {
     gif:  'image/gif',
 };
 
-// HTML accept attribute strings, ready to drop into <input type="file" accept="..." />
 export const DOC_ACCEPT_ATTR = Object.keys(ALLOWED_DOCUMENT_TYPES).map(e => '.' + e).join(',');
 export const IMG_ACCEPT_ATTR = 'image/*';
 
 /**
  * Validate a single File against a {extension: requiredMime} allowlist.
- * Backend now requires BOTH extension AND MIME to match — replicate here so we
- * reject before upload instead of getting a 400 from the server.
+ * The backend requires both extension and MIME to match; checking here rejects
+ * the file before upload instead of getting a 400 from the server.
  *
  * @param {File} file
  * @param {Record<string,string>} allowlist

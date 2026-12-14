@@ -11,17 +11,16 @@
   flex-direction: column;
 }
 
-/* Responsive height variables */
 :root {
   --navbar-height: 50px;
   --footer-height: 60px;
   --content-min-height: calc(100vh - var(--navbar-height) - var(--footer-height));
-  --mobile-navbar-height: 0px; /* Hidden on mobile */
+  --mobile-navbar-height: 0px;
 }
 
 .main-content {
   flex: 1 0 auto;
-  background-image: url('./resources/images/Fondo.jpg');
+  background-image: url('./resources/images/background.jpg');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -34,13 +33,12 @@
   margin-top: 0;
 }
 
-/* Asegurar que el contenido sea legible sobre el fondo */
+/* Keep content readable over the background image */
 .main-content > * {
   position: relative;
   z-index: 1;
 }
 
-/* Overlay semi-transparente para mejorar la legibilidad */
 .main-content::before {
   content: '';
   position: absolute;
@@ -48,11 +46,10 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(255, 255, 255, 0.9); /* Fondo blanco semi-transparente */
+  background-color: rgba(255, 255, 255, 0.9);
   z-index: 0;
 }
 
-/* Footer styles */
 .app-footer {
   flex-shrink: 0;
   background-color: var(--harmos-primary);
@@ -66,25 +63,23 @@
   z-index: 2;
 }
 
-/* Tablet responsive breakpoints */
 @media (max-width: 1024px) {
   .main-content {
     padding: 15px;
   }
 }
 
-/* Mobile responsive breakpoints */
 @media (max-width: 768px) {
   :root {
-    --navbar-height: 0px; /* No navbar horizontal en móviles */
+    --navbar-height: 0px;
     --footer-height: 50px;
-    --mobile-navbar-height: 60px; /* Espacio para el botón hamburguesa */
+    --mobile-navbar-height: 60px;
   }
   
   .main-content {
     margin-top: 0;
     padding: 15px 10px;
-    background-attachment: scroll; /* Mejor performance en móviles */
+    background-attachment: scroll;
   }
   
   .app-footer {
@@ -93,7 +88,6 @@
   }
 }
 
-/* Small mobile */
 @media (max-width: 576px) {
   .main-content {
     padding: 10px 8px;
@@ -105,7 +99,6 @@
   }
 }
 
-/* Responsive height adjustments */
 @media screen and (max-height: 600px) {
   :root {
     --navbar-height: 40px;
@@ -124,16 +117,13 @@
   }
 }
 
-/* Touch device optimizations */
 @media (hover: none) and (pointer: coarse) {
-  /* Estilos específicos para dispositivos táctiles */
   .main-content {
     background-attachment: scroll;
     -webkit-overflow-scrolling: touch;
   }
 }
 
-/* Landscape mobile optimization */
 @media (max-width: 768px) and (orientation: landscape) {
   :root {
     --mobile-navbar-height: 50px;

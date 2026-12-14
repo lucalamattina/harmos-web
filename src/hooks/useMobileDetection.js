@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react';
 
-// Mismo corte que los @media (max-width: 768px) del CSS.
+// Same breakpoint as the CSS @media (max-width: 768px) rules.
 export const MOBILE_QUERY = '(max-width: 768px)';
 export const MOBILE_MAX_WIDTH = 768;
 
-// Hasta este ancho las listas (Pacientes, Informes, usuarios de Admin) se
-// muestran como tarjetas, también en tablets en vertical. Coincide con los
-// @media (max-width: 991.98px) del CSS; desde 992 px (lg de Bootstrap), tabla.
+// Up to this width, lists (patients, reports, admin users) are shown as cards,
+// including portrait tablets. Matches the CSS @media (max-width: 991.98px) rules;
+// from 992px (Bootstrap lg) up they are tables.
 export const CARDS_QUERY = '(max-width: 991.98px)';
 export const CARDS_MAX_WIDTH = 991.98;
 
@@ -16,8 +16,8 @@ const matches = (query, maxWidth) => {
     return window.innerWidth <= maxWidth;
 };
 
-// Devuelve true mientras la ventana cumpla el media query (max-width). Se
-// calcula ya en el primer render y se actualiza solo al cruzar el corte.
+// True while the window matches the max-width media query. Computed on the
+// first render and updated only when crossing the breakpoint.
 export const useMaxWidthQuery = (query, maxWidth) => {
     const [value, setValue] = useState(() => matches(query, maxWidth));
 
@@ -41,10 +41,10 @@ export const useMaxWidthQuery = (query, maxWidth) => {
     return value;
 };
 
-// true si la ventana tiene ancho de celular (hasta 768 px).
+// True on phone-sized windows (up to 768px).
 export const useMobileDetection = () => useMaxWidthQuery(MOBILE_QUERY, MOBILE_MAX_WIDTH);
 
-// true si las listas se muestran como tarjetas (hasta 991 px).
+// True when lists are shown as cards (up to 991px).
 export const useCardLayout = () => useMaxWidthQuery(CARDS_QUERY, CARDS_MAX_WIDTH);
 
 export default useMobileDetection;
