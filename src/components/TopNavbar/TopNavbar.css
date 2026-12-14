@@ -54,23 +54,6 @@
   font-weight: 600;
   padding: 0.5rem 1rem;
 }
-.notification-item {
-  padding: 0.75rem 1rem;
-  transition: background-color 0.2s ease;
-  border-bottom: 1px solid #f8f9fa;
-}
-.notification-item:hover {
-  background-color: rgba(var(--harmos-primary-rgb), 0.05);
-}
-.notification-item small {
-  font-size: 0.8rem;
-  color: var(--harmos-muted);
-}
-/* Badge Styles */
-.badge {
-  font-size: 0.7rem;
-  padding: 0.25rem 0.5rem;
-}
 /* Tablet Responsive Styles */
 @media (max-width: 1024px) {
   #headerTitle {
@@ -90,8 +73,7 @@
 /* Mobile Responsive Styles */
 @media (max-width: 768px) {
   .navbar-shadow {
-    display: none; /* Ocultar en móviles para dar espacio al menú hamburguesa */
-  }
+    display: none;  }
   
   #headerTitle {
     font-size: 2rem;
@@ -114,8 +96,7 @@
   
   /* Íconos de navegación consistentes en móvil */
   .nav-icon {
-    font-size: 1.5rem !important; /* Tamaño consistente para todos los íconos */
-  }
+    font-size: 1.5rem !important;  }
   
   .nav-icon-button {
     padding: 0.5rem !important; /* Área de toque consistente */
@@ -151,15 +132,6 @@
     right: 0 !important;
     left: auto !important;
     margin-right: 0.5rem;
-  }
-  
-  .notification-item {
-    padding: 0.5rem 0.75rem;
-  }
-  
-  .badge {
-    font-size: 0.65rem;
-    padding: 0.2rem 0.4rem;
   }
 }
 /* Extra small mobile */
@@ -206,12 +178,7 @@
 /* Touch device optimizations */
 @media (hover: none) and (pointer: coarse) {
   .nav-icon-button {
-    padding: 0.6rem; /* Área de toque más grande */
-  }
-  
-  .notification-item {
-    padding: 0.8rem 1rem; /* Área de toque más grande */
-  }
+    padding: 0.6rem;  }
 }
 /* High DPI displays */
 @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
