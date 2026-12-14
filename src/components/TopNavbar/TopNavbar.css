@@ -54,23 +54,6 @@
   font-weight: 600;
   padding: 0.5rem 1rem;
 }
-.notification-item {
-  padding: 0.75rem 1rem;
-  transition: background-color 0.2s ease;
-  border-bottom: 1px solid #f8f9fa;
-}
-.notification-item:hover {
-  background-color: rgba(var(--harmos-primary-rgb), 0.05);
-}
-.notification-item small {
-  font-size: 0.8rem;
-  color: var(--harmos-muted);
-}
-/* Badge Styles */
-.badge {
-  font-size: 0.7rem;
-  padding: 0.25rem 0.5rem;
-}
 /* Tablet Responsive Styles */
 @media (max-width: 1024px) {
   #headerTitle {
@@ -152,15 +135,6 @@
     left: auto !important;
     margin-right: 0.5rem;
   }
-  
-  .notification-item {
-    padding: 0.5rem 0.75rem;
-  }
-  
-  .badge {
-    font-size: 0.65rem;
-    padding: 0.2rem 0.4rem;
-  }
 }
 /* Extra small mobile */
 @media (max-width: 400px) {
@@ -207,10 +181,6 @@
 @media (hover: none) and (pointer: coarse) {
   .nav-icon-button {
     padding: 0.6rem; /* Área de toque más grande */
-  }
-  
-  .notification-item {
-    padding: 0.8rem 1rem; /* Área de toque más grande */
   }
 }
 /* High DPI displays */
