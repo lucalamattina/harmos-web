@@ -55,7 +55,7 @@
 /* Footer styles */
 .app-footer {
   flex-shrink: 0;
-  background-color: #009A9E;
+  background-color: var(--harmos-primary);
   color: white;
   padding: 15px 0;
   height: var(--footer-height);

@@ -891,7 +891,7 @@ const Patients = () => {
                             variant="link"
                             className="p-0 text-decoration-none d-flex align-items-center"
                             onClick={() => setFiltersExpanded(!filtersExpanded)}
-                            style={{ color: '#009A9E', fontWeight: 600 }}
+                            style={{ color: 'var(--harmos-primary)', fontWeight: 600 }}
                         >
                             <FaFilter className="me-2" />
                             Filtros

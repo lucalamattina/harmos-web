@@ -33,7 +33,7 @@
   gap: 10px;
   padding: 16px 8px;
   border-radius: 0;
-  background: #009A9E;
+  background: var(--harmos-primary);
   color: #fff;
   font-size: 1.1rem;
   font-weight: 500;
@@ -53,7 +53,7 @@
 }
 
 .side-navbar-link.active {
-  background: #007A7D;
+  background: var(--harmos-primary-dark);
   color: #fff;
   box-shadow: 0 4px 12px 0 rgba(0,0,0,0.10);
   border-bottom: 4px solid #fff;
@@ -65,7 +65,7 @@
 }
 
 .side-navbar-link:hover:not(.active) {
-  background: #007A7D;
+  background: var(--harmos-primary-dark);
   color: #fff;
 }
 

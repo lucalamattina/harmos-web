@@ -3,7 +3,7 @@
     border: none;
     background: none;
     padding: 0;
-    color: #009A9E;
+    color: var(--harmos-primary);
     font-weight: 600;
     font-size: 0.875rem;
 }
@@ -13,7 +13,7 @@
     align-items: center;
     gap: 0.4rem;
     background: #e6f5f5;
-    color: #007A7D;
+    color: var(--harmos-primary-dark);
     border: 1px solid #9fd8d9;
     border-radius: 20px;
     padding: 0.15rem 0.35rem 0.15rem 0.7rem;
@@ -26,7 +26,7 @@
     min-width: 0;
     border: none;
     background: none;
-    color: #007A7D;
+    color: var(--harmos-primary-dark);
     padding: 0 0.25rem;
     line-height: 1;
 }

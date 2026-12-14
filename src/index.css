@@ -1,3 +1,11 @@
+/* Colores de la marca. Usar estas variables en vez de escribir el color. */
+:root {
+  --harmos-primary: #009A9E;
+  --harmos-primary-rgb: 0, 154, 158;
+  --harmos-primary-dark: #007A7D;
+  --harmos-muted: #6c757d;
+}
+
 html, body, #root {
   height: 100%;
   margin: 0;
@@ -34,18 +42,18 @@ code {
 
 /* Botones primarios con color de identidad Harmos */
 .btn-primary {
-  background-color: #009A9E !important;
-  border-color: #009A9E !important;
+  background-color: var(--harmos-primary) !important;
+  border-color: var(--harmos-primary) !important;
   transition: all 0.3s ease;
   min-height: 44px; /* Minimum touch target size */
 }
 
 .btn-primary:hover, 
 .btn-primary:focus {
-  background-color: #007A7D !important;
-  border-color: #007A7D !important;
+  background-color: var(--harmos-primary-dark) !important;
+  border-color: var(--harmos-primary-dark) !important;
   transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(0, 154, 158, 0.3);
+  box-shadow: 0 4px 8px rgba(var(--harmos-primary-rgb), 0.3);
 }
 
 .btn-primary:active {
@@ -53,8 +61,8 @@ code {
 }
 
 .btn-outline-primary {
-  color: #009A9E !important;
-  border-color: #009A9E !important;
+  color: var(--harmos-primary) !important;
+  border-color: var(--harmos-primary) !important;
   background-color: transparent !important;
   transition: all 0.3s ease;
   min-height: 44px;
@@ -62,11 +70,11 @@ code {
 
 .btn-outline-primary:hover, 
 .btn-outline-primary:focus {
-  background-color: #009A9E !important;
+  background-color: var(--harmos-primary) !important;
   color: #fff !important;
-  border-color: #009A9E !important;
+  border-color: var(--harmos-primary) !important;
   transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(0, 154, 158, 0.3);
+  box-shadow: 0 4px 8px rgba(var(--harmos-primary-rgb), 0.3);
 }
 
 .btn-outline-primary:active {
@@ -87,8 +95,8 @@ html {
 }
 
 .form-control:focus {
-  box-shadow: 0 0 0 0.2rem rgba(0, 154, 158, 0.25);
-  border-color: #009A9E;
+  box-shadow: 0 0 0 0.2rem rgba(var(--harmos-primary-rgb), 0.25);
+  border-color: var(--harmos-primary);
 }
 
 /* Table responsive improvements */
@@ -351,13 +359,13 @@ html {
 }
 
 .form-control:focus {
-    border-color: #009A9E;
-    box-shadow: 0 0 0 0.2rem rgba(0, 154, 158, 0.25);
+    border-color: var(--harmos-primary);
+    box-shadow: 0 0 0 0.2rem rgba(var(--harmos-primary-rgb), 0.25);
 }
 
 .btn-primary {
-    background-color: #009A9E;
-    border-color: #009A9E;
+    background-color: var(--harmos-primary);
+    border-color: var(--harmos-primary);
     padding: 0.75rem 1.5rem;
     font-weight: 500;
     transition: all 0.3s ease;
@@ -370,13 +378,13 @@ html {
 }
 
 .btn-outline-primary {
-    color: #009A9E;
-    border-color: #009A9E;
+    color: var(--harmos-primary);
+    border-color: var(--harmos-primary);
 }
 
 .btn-outline-primary:hover {
-    background-color: #009A9E;
-    border-color: #009A9E;
+    background-color: var(--harmos-primary);
+    border-color: var(--harmos-primary);
 }
 
 .badge {
@@ -417,7 +425,7 @@ html {
 }
 
 .text-primary {
-    color: #009A9E !important;
+    color: var(--harmos-primary) !important;
 }
 
 .text-danger {
@@ -453,8 +461,8 @@ html {
     }
 
     .modal-body .form-control:focus {
-        border-color: #009A9E;
-        box-shadow: 0 0 0 3px rgba(0, 154, 158, 0.1);
+        border-color: var(--harmos-primary);
+        box-shadow: 0 0 0 3px rgba(var(--harmos-primary-rgb), 0.1);
     }
 
     .modal-body .form-label {
@@ -523,8 +531,8 @@ html {
 .modal-footer .btn-primary {
     transition: all 0.2s ease-in-out;
     min-width: 120px;
-    background-color: #009A9E;
-    border-color: #009A9E;
+    background-color: var(--harmos-primary);
+    border-color: var(--harmos-primary);
 }
 
 .modal-footer .btn-primary:hover {
@@ -546,7 +554,7 @@ html {
 }
 
 .modal-title {
-    color: #009A9E;
+    color: var(--harmos-primary);
     font-weight: 600;
     font-size: 1.5rem;
     margin-right: 1rem;
@@ -597,8 +605,8 @@ html {
 }
 
 .modal-body .form-control:focus {
-    border-color: #009A9E;
-    box-shadow: 0 0 0 0.2rem rgba(0, 154, 158, 0.25);
+    border-color: var(--harmos-primary);
+    box-shadow: 0 0 0 0.2rem rgba(var(--harmos-primary-rgb), 0.25);
 }
 
 .modal-body .form-label::after {
@@ -613,8 +621,8 @@ html {
 }
 
 .modal-body .form-select:focus {
-    border-color: #009A9E;
-    box-shadow: 0 0 0 0.2rem rgba(0, 154, 158, 0.25);
+    border-color: var(--harmos-primary);
+    box-shadow: 0 0 0 0.2rem rgba(var(--harmos-primary-rgb), 0.25);
 }
 
 .modal-footer .btn {
@@ -634,7 +642,7 @@ html {
 }
 
 .modal-footer .btn-primary:disabled {
-    background-color: #6c757d;
-    border-color: #6c757d;
+    background-color: var(--harmos-muted);
+    border-color: var(--harmos-muted);
     transform: none;
 }

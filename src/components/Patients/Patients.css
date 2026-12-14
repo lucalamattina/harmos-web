@@ -4,14 +4,14 @@
 }
 
 .filter-title {
-    color: #009A9E;
+    color: var(--harmos-primary);
     font-weight: 600;
     margin-bottom: 1rem;
 }
 
 /* Estilos para filtros colapsibles */
 .filters-toggle-btn {
-    color: #009A9E !important;
+    color: var(--harmos-primary) !important;
     font-weight: 600;
     font-size: 1.1rem;
     text-decoration: none !important;
@@ -22,7 +22,7 @@
 }
 
 .filters-toggle-btn:hover {
-    color: #007A7D !important;
+    color: var(--harmos-primary-dark) !important;
     transform: translateX(2px);
 }
 
@@ -54,7 +54,7 @@
 }
 
 .create-button {
-    background: linear-gradient(135deg, #009A9E 0%, #007A7D 100%);
+    background: linear-gradient(135deg, var(--harmos-primary) 0%, var(--harmos-primary-dark) 100%);
     border: none;
     border-radius: 8px;
     padding: 0.75rem 1.5rem;
@@ -66,11 +66,11 @@
 
 .create-button:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0, 154, 158, 0.3);
+    box-shadow: 0 4px 8px rgba(var(--harmos-primary-rgb), 0.3);
 }
 
 .create-button:disabled {
-    background: #6c757d;
+    background: var(--harmos-muted);
     transform: none;
     box-shadow: none;
 }
@@ -97,7 +97,7 @@
 }
 
 .patients-table th {
-    background: linear-gradient(135deg, #009A9E 0%, #007A7D 100%);
+    background: linear-gradient(135deg, var(--harmos-primary) 0%, var(--harmos-primary-dark) 100%);
     color: white;
     border: none;
     padding: 1rem;
@@ -175,11 +175,11 @@
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     margin-bottom: 1rem;
     padding: 1rem;
-    border-left: 4px solid #009A9E;
+    border-left: 4px solid var(--harmos-primary);
 }
 
 .patients-mobile-card h5 {
-    color: #009A9E;
+    color: var(--harmos-primary);
     margin-bottom: 0.5rem;
     font-weight: 600;
 }
@@ -198,7 +198,7 @@
 
 .patients-mobile-card .mobile-card-label {
     font-weight: 600;
-    color: #6c757d;
+    color: var(--harmos-muted);
     font-size: 0.9rem;
 }
 
@@ -505,7 +505,7 @@
     }
     
     .patients-table .btn-outline-primary {
-        color: #009A9E !important;
+        color: var(--harmos-primary) !important;
     }
     
     .patients-table .btn-outline-danger {
@@ -515,7 +515,7 @@
     .patients-table .btn-outline-primary:hover,
     .patients-table .btn-outline-primary:focus,
     .patients-table .btn-outline-primary:active {
-        color: #007A7D !important;
+        color: var(--harmos-primary-dark) !important;
     }
 
     

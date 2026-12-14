@@ -4,7 +4,7 @@
 }
 
 .reports-header {
-    background: linear-gradient(135deg, #009A9E 0%, #007A7D 100%);
+    background: linear-gradient(135deg, var(--harmos-primary) 0%, var(--harmos-primary-dark) 100%);
     color: white;
     padding: 1.5rem;
     border-radius: 12px 12px 0 0;
@@ -43,7 +43,7 @@
 }
 
 .reports-table th {
-    background: linear-gradient(135deg, #009A9E 0%, #007A7D 100%);
+    background: linear-gradient(135deg, var(--harmos-primary) 0%, var(--harmos-primary-dark) 100%);
     color: white;
     border: none;
     padding: 1rem;
@@ -106,7 +106,7 @@
 }
 
 .modal-header-reports {
-    background: linear-gradient(135deg, #009A9E 0%, #007A7D 100%);
+    background: linear-gradient(135deg, var(--harmos-primary) 0%, var(--harmos-primary-dark) 100%);
     color: white;
     border-bottom: none;
 }
@@ -120,7 +120,7 @@
 }
 
 .file-upload-area {
-    border: 2px dashed #009A9E;
+    border: 2px dashed var(--harmos-primary);
     border-radius: 8px;
     padding: 2rem;
     text-align: center;
@@ -130,23 +130,23 @@
 
 .file-upload-area:hover {
     background: #f0fdfc;
-    border-color: #007A7D;
+    border-color: var(--harmos-primary-dark);
 }
 
 .file-upload-icon {
     font-size: 3rem;
-    color: #009A9E;
+    color: var(--harmos-primary);
     margin-bottom: 1rem;
 }
 
 .reports-spinner {
-    color: #009A9E;
+    color: var(--harmos-primary);
 }
 
 .empty-state {
     text-align: center;
     padding: 3rem;
-    color: #6c757d;
+    color: var(--harmos-muted);
 }
 
 .empty-state-icon {
@@ -163,13 +163,13 @@
 }
 
 .filter-title {
-    color: #009A9E;
+    color: var(--harmos-primary);
     font-weight: 600;
     margin-bottom: 1rem;
 }
 
 .create-button {
-    background: linear-gradient(135deg, #009A9E 0%, #007A7D 100%);
+    background: linear-gradient(135deg, var(--harmos-primary) 0%, var(--harmos-primary-dark) 100%);
     border: none;
     border-radius: 8px;
     padding: 0.75rem 1.5rem;
@@ -179,18 +179,18 @@
 
 .create-button:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0, 154, 158, 0.3);
+    box-shadow: 0 4px 8px rgba(var(--harmos-primary-rgb), 0.3);
 }
 
 .create-button:disabled {
-    background: #6c757d;
+    background: var(--harmos-muted);
     transform: none;
     box-shadow: none;
 }
 
 .date-text {
     font-size: 0.9rem;
-    color: #6c757d;
+    color: var(--harmos-muted);
 }
 
 .table-responsive {

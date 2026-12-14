@@ -16,13 +16,13 @@
 }
 
 .file-viewer-header {
-    background: linear-gradient(135deg, #009A9E 0%, #007d80 100%);
+    background: linear-gradient(135deg, var(--harmos-primary) 0%, #007d80 100%);
     color: white;
     border-bottom: none;
     border-radius: 12px 12px 0 0 !important;
     padding: 1.25rem 1.5rem;
     flex-shrink: 0;
-    box-shadow: 0 2px 10px rgba(0, 154, 158, 0.2);
+    box-shadow: 0 2px 10px rgba(var(--harmos-primary-rgb), 0.2);
 }
 
 .file-viewer-header .modal-title {
@@ -45,7 +45,7 @@
 
 .file-viewer-header .btn-outline-primary {
     border: 2px solid white !important;
-    color: #009A9E !important;
+    color: var(--harmos-primary) !important;
     background: white !important;
     backdrop-filter: blur(10px);
     font-weight: 600;
@@ -68,8 +68,8 @@
 .file-viewer-header .btn-outline-primary:focus {
     background: white !important;
     border-color: white !important;
-    color: #009A9E !important;
-    box-shadow: 0 0 0 0.2rem rgba(0, 154, 158, 0.25);
+    color: var(--harmos-primary) !important;
+    box-shadow: 0 0 0 0.2rem rgba(var(--harmos-primary-rgb), 0.25);
 }
 
 .file-viewer-header .btn-link {
@@ -120,7 +120,7 @@
 
 .file-viewer-loading p,
 .iframe-loading p {
-    color: #6c757d;
+    color: var(--harmos-muted);
     margin-top: 1rem;
     font-weight: 500;
 }
@@ -147,7 +147,7 @@
 .office-viewer-container {
     position: relative;
     height: 100%;
-    background: linear-gradient(135deg, #009A9E 0%, #007d80 100%);
+    background: linear-gradient(135deg, var(--harmos-primary) 0%, #007d80 100%);
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -168,7 +168,7 @@
 }
 
 .office-viewer-controls {
-    background: linear-gradient(135deg, #009A9E 0%, #007d80 100%);
+    background: linear-gradient(135deg, var(--harmos-primary) 0%, #007d80 100%);
     padding: 0.75rem 1.5rem;
     display: flex;
     justify-content: center;
@@ -179,7 +179,7 @@
 
 .office-viewer-controls .download-alternative {
     background: white !important;
-    color: #009A9E !important;
+    color: var(--harmos-primary) !important;
     border: 2px solid white !important;
     font-weight: 600;
     padding: 0.5rem 1rem;
@@ -216,7 +216,7 @@
 }
 
 .image-viewer-controls {
-    background: linear-gradient(135deg, #009A9E 0%, #007d80 100%);
+    background: linear-gradient(135deg, var(--harmos-primary) 0%, #007d80 100%);
     padding: 0.75rem 1.5rem;
     display: flex;
     justify-content: center;
@@ -227,7 +227,7 @@
 
 .image-viewer-controls .download-alternative {
     background: white !important;
-    color: #009A9E !important;
+    color: var(--harmos-primary) !important;
     border: 2px solid white !important;
     font-weight: 600;
     padding: 0.5rem 1rem;
@@ -255,7 +255,7 @@
 }
 
 .pdf-viewer-controls {
-    background: linear-gradient(135deg, #009A9E 0%, #007d80 100%);
+    background: linear-gradient(135deg, var(--harmos-primary) 0%, #007d80 100%);
     padding: 0.75rem 1.5rem;
     display: flex;
     justify-content: center;
@@ -266,7 +266,7 @@
 
 .pdf-viewer-controls .download-alternative {
     background: white !important;
-    color: #009A9E !important;
+    color: var(--harmos-primary) !important;
     border: 2px solid white !important;
     font-weight: 600;
     padding: 0.5rem 1rem;
@@ -290,7 +290,7 @@
 }
 
 .viewer-toolbar {
-    background: linear-gradient(135deg, #009A9E 0%, #007d80 100%);
+    background: linear-gradient(135deg, var(--harmos-primary) 0%, #007d80 100%);
     color: white;
     padding: 1rem;
     display: flex;
@@ -383,14 +383,14 @@
 }
 
 .thumbnail:hover {
-    border-color: #009A9E;
+    border-color: var(--harmos-primary);
     transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0, 154, 158, 0.2);
+    box-shadow: 0 4px 8px rgba(var(--harmos-primary-rgb), 0.2);
 }
 
 .thumbnail.active {
-    border-color: #009A9E;
-    box-shadow: 0 0 0 2px rgba(0, 154, 158, 0.3);
+    border-color: var(--harmos-primary);
+    box-shadow: 0 0 0 2px rgba(var(--harmos-primary-rgb), 0.3);
 }
 
 .thumbnail img {
@@ -403,7 +403,7 @@
     position: absolute;
     bottom: 2px;
     right: 2px;
-    background: rgba(0, 154, 158, 0.9);
+    background: rgba(var(--harmos-primary-rgb), 0.9);
     color: white;
     font-size: 0.7rem;
     padding: 1px 4px;
@@ -433,25 +433,25 @@
 }
 
 .download-message p {
-    color: #6c757d;
+    color: var(--harmos-muted);
     margin-bottom: 2rem;
     line-height: 1.6;
 }
 
 .download-message .btn {
-    background: linear-gradient(135deg, #009A9E 0%, #007d80 100%);
+    background: linear-gradient(135deg, var(--harmos-primary) 0%, #007d80 100%);
     border: none;
     padding: 1rem 2.5rem;
     font-weight: 600;
     border-radius: 10px;
     transition: all 0.3s ease;
     font-size: 1.1rem;
-    box-shadow: 0 4px 15px rgba(0, 154, 158, 0.2);
+    box-shadow: 0 4px 15px rgba(var(--harmos-primary-rgb), 0.2);
 }
 
 .download-message .btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(0, 154, 158, 0.4);
+    box-shadow: 0 8px 25px rgba(var(--harmos-primary-rgb), 0.4);
     background: linear-gradient(135deg, #00b4b8 0%, #008a8d 100%);
 }
 
@@ -536,7 +536,7 @@
 }
 
 .thumbnails-scroll::-webkit-scrollbar-thumb {
-    background: #009A9E;
+    background: var(--harmos-primary);
     border-radius: 3px;
 }
 
@@ -567,7 +567,7 @@
 /* Focus styles for accessibility */
 .thumbnail:focus,
 .viewer-toolbar .btn:focus {
-    outline: 2px solid #009A9E;
+    outline: 2px solid var(--harmos-primary);
     outline-offset: 2px;
 }
 
