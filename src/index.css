@@ -285,10 +285,10 @@ html {
 /* ------------------------------------------------------------------
  * Reglas sobre clases de Bootstrap que estaban sueltas en Profile.css y
  * ErrorPages.css. Se mueven tal cual para que lo global quede en un lugar.
- * Hoy Bootstrap carga después y les gana a la mayoría: sólo tienen efecto
- * .form-label, el transform de .btn-primary:hover, la sombra y los
- * degradés de .alert, .alert ul/li y los .text-* (por el !important).
- * Al cargar Bootstrap primero (paso 5 de C02) hay que decidir cuáles quedan.
+ * Bootstrap carga después (index.js), así que a igual selector gana él.
+ * Se borraron las declaraciones que perdían siempre (paso 5 de C02). Todavía
+ * quedan algunas que pierden contra un selector más general de Bootstrap,
+ * como el padding de .btn-primary, que pierde contra el de .btn.
  * ------------------------------------------------------------------ */
 
 .form-label {
