@@ -173,12 +173,12 @@ const ResetPassword = () => {
         <div className="forgot-password-container" style={{ background: 'linear-gradient(135deg, #10A6AC 0%, var(--harmos-primary) 100%)', minHeight: '100vh' }}>
             <div className="forgot-password-form shadow-lg" style={{ borderRadius: 16, padding: '2.5rem 2rem', maxWidth: 400 }}>
                 <div className="text-center mb-3">
-                    <img src={logo} alt="Harmos Logo" style={{ maxWidth: 90, marginBottom: 10 }} />
+                    <img src={logo} alt="Logo de Harmos" style={{ maxWidth: 90, marginBottom: 10 }} />
                 </div>
-                <h2 className="text-center mb-3">Cambiar Contraseña</h2>
+                <h2 className="text-center mb-3">Cambiar contraseña</h2>
                 <Form onSubmit={handleSubmit}>
                     <Form.Group className="mb-1" style={{ position: 'relative' }}>
-                        <Form.Label htmlFor="new-password">Nueva Contraseña <span aria-hidden="true" style={{ color: '#DC2626' }}>*</span></Form.Label>
+                        <Form.Label htmlFor="new-password">Nueva contraseña <span aria-hidden="true" style={{ color: '#DC2626' }}>*</span></Form.Label>
                         <InputGroup>
                             <Form.Control
                                 id="new-password"
@@ -250,7 +250,7 @@ const ResetPassword = () => {
                         </ul>
                     </Form.Group>
                     <Form.Group className="mb-3 mt-3" style={{ position: 'relative' }}>
-                        <Form.Label htmlFor="confirm-password">Confirmar Contraseña <span aria-hidden="true" style={{ color: '#DC2626' }}>*</span></Form.Label>
+                        <Form.Label htmlFor="confirm-password">Confirmar contraseña <span aria-hidden="true" style={{ color: '#DC2626' }}>*</span></Form.Label>
                         <InputGroup>
                             <Form.Control
                                 id="confirm-password"
@@ -298,7 +298,7 @@ const ResetPassword = () => {
                         style={{ fontSize: '1.15rem', fontWeight: 600, borderRadius: 8, background: 'linear-gradient(90deg, #10A6AC 0%, var(--harmos-primary) 100%)', border: 'none' }}
                         disabled={isLoading}
                     >
-                        {isLoading ? <Spinner animation="border" size="sm" /> : 'Cambiar Contraseña'}
+                        {isLoading ? <Spinner animation="border" size="sm" /> : 'Cambiar contraseña'}
                     </Button>
                 </Form>
             </div>

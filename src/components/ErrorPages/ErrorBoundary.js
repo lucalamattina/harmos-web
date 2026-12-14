@@ -100,7 +100,7 @@ class ErrorBoundary extends React.Component {
                                             className="d-flex align-items-center gap-2"
                                         >
                                             <FaRedo />
-                                            Recargar Página
+                                            Recargar página
                                         </Button>
                                         
                                         <Button 
@@ -110,7 +110,7 @@ class ErrorBoundary extends React.Component {
                                             className="d-flex align-items-center gap-2"
                                         >
                                             <FaHome />
-                                            Ir al Inicio
+                                            Ir al inicio
                                         </Button>
 
                                         <Button 
@@ -120,7 +120,7 @@ class ErrorBoundary extends React.Component {
                                             className="d-flex align-items-center gap-2"
                                         >
                                             <FaBug />
-                                            Reportar Error
+                                            Reportar error
                                         </Button>
                                     </div>
 

@@ -53,7 +53,7 @@ const Error500 = () => {
                                     className="d-flex align-items-center gap-2"
                                 >
                                     <FaRedo />
-                                    Recargar Página
+                                    Recargar página
                                 </Button>
                                 <Button 
                                     variant="outline-primary" 
@@ -62,7 +62,7 @@ const Error500 = () => {
                                     className="d-flex align-items-center gap-2"
                                 >
                                     <FaHome />
-                                    Ir al Inicio
+                                    Ir al inicio
                                 </Button>
                             </div>
                         </Card.Body>

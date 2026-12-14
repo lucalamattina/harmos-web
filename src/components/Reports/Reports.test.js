@@ -82,7 +82,7 @@ describe('new report specialty', () => {
         );
     };
 
-    const newReportButton = () => screen.findByRole('button', { name: /Nuevo Informe/ });
+    const newReportButton = () => screen.findByRole('button', { name: /Nuevo informe/ });
 
     test('therapist sees their own specialty fixed instead of a picker', async () => {
         renderWithUser(false, { id: 42, specialty: 'Fonoaudiología' });

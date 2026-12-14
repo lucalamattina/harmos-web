@@ -801,7 +801,7 @@ const Reports = () => {
             {error && <Alert variant="danger" dismissible onClose={() => setError(null)}>{error}</Alert>}
 
             <Alert variant="info" className="mb-3">
-                <strong>Informes del Sistema:</strong>
+                <strong>Informes del sistema:</strong>
                 {isAdmin
                     ? ' Estás viendo los informes de todos los terapeutas. Como administrador, podés eliminar cualquier informe.'
                     : ' Estás viendo los informes de tus pacientes. Solo podés eliminar los informes que creaste vos.'}
@@ -827,7 +827,7 @@ const Reports = () => {
                                 size="sm"
                                 onClick={clearFilters}
                             >
-                                Limpiar Filtros
+                                Limpiar filtros
                             </Button>
                             <Button 
                                 className="create-button"
@@ -835,7 +835,7 @@ const Reports = () => {
                                 disabled={!canCreateReport}
                             >
                                 <FaPlus className="me-2" />
-                                Nuevo Informe
+                                Nuevo informe
                             </Button>
                         </div>
                     </div>
@@ -1127,7 +1127,7 @@ const Reports = () => {
 
             <Modal show={showCreateModal} onHide={handleCloseCreateModal} size="lg">
                 <Modal.Header closeButton>
-                    <Modal.Title>Nuevo Informe</Modal.Title>
+                    <Modal.Title>Nuevo informe</Modal.Title>
                 </Modal.Header>
                 <Form onSubmit={handleCreateReport}>
                     <Modal.Body>
@@ -1268,7 +1268,7 @@ const Reports = () => {
                             disabled={creating || (titleTouched && titleError) || (patientTouched && patientError) ||
                                      (specialtyTouched && specialtyError) || (fileTouched && fileError)}
                         >
-                            {creating ? <><Spinner as="span" animation="border" size="sm" className="me-2" />Creando...</> : 'Crear Informe'}
+                            {creating ? <><Spinner as="span" animation="border" size="sm" className="me-2" />Guardando...</> : 'Guardar'}
                         </Button>
                     </Modal.Footer>
                 </Form>
@@ -1276,7 +1276,7 @@ const Reports = () => {
 
             <Modal show={showEditModal} onHide={handleCloseEditModal} size="lg">
                 <Modal.Header closeButton>
-                    <Modal.Title>Editar Informe</Modal.Title>
+                    <Modal.Title>Editar informe</Modal.Title>
                 </Modal.Header>
                 <Form onSubmit={handleUpdateReport}>
                     <Modal.Body>
@@ -1420,7 +1420,7 @@ const Reports = () => {
                             disabled={updating || (editTitleTouched && editTitleError) || (editPatientTouched && editPatientError) ||
                                      (editSpecialtyTouched && editSpecialtyError) || (editFileTouched && editFileError)}
                         >
-                            {updating ? <><Spinner as="span" animation="border" size="sm" className="me-2" />Actualizando...</> : 'Actualizar Informe'}
+                            {updating ? <><Spinner as="span" animation="border" size="sm" className="me-2" />Guardando...</> : 'Guardar'}
                         </Button>
                     </Modal.Footer>
                 </Form>
@@ -1428,7 +1428,7 @@ const Reports = () => {
 
             <Modal show={showViewModal} onHide={() => setShowViewModal(false)} size="lg">
                 <Modal.Header closeButton>
-                    <Modal.Title>Detalles del Informe</Modal.Title>
+                    <Modal.Title>Detalles del informe</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     {selectedReport && (
@@ -1451,7 +1451,7 @@ const Reports = () => {
                                         onClick={() => handleFilePreview(selectedReport)}
                                     >
                                         <FaEye className="me-2" />
-                                        Ver Archivo
+                                        Ver archivo
                                     </Button>
                                     <Button
                                         variant="outline-primary"
@@ -1469,7 +1469,7 @@ const Reports = () => {
 
             <Modal show={showDeleteModal} onHide={() => setShowDeleteModal(false)}>
                 <Modal.Header closeButton>
-                    <Modal.Title>Confirmar Eliminación</Modal.Title>
+                    <Modal.Title>Confirmar eliminación</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     <p>¿Seguro que querés eliminar el informe "{selectedReport?.title}"?</p>

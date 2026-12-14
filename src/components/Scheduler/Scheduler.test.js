@@ -22,7 +22,7 @@ const renderAs = async ({ isAdmin = false, currentUser = { id: 99, name: 'Sofía
             <Scheduler />
         </AuthContext.Provider>
     );
-    await screen.findByRole('button', { name: 'Limpiar Filtros' });
+    await screen.findByRole('button', { name: 'Limpiar filtros' });
     await waitFor(() => expect(document.querySelector('.collapse.show')).not.toBeNull());
     await waitFor(() => expect(getSchedules).toHaveBeenCalled());
 };
@@ -81,10 +81,10 @@ describe('Scheduler – my schedules shortcut', () => {
         expect(screen.getByText('Sofía Bianchi (vos)')).toBeInTheDocument();
     });
 
-    test('"Limpiar Filtros" also removes the shortcut', async () => {
+    test('"Limpiar filtros" also removes the shortcut', async () => {
         await renderAs();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Limpiar Filtros' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
 
         await waitFor(() => expect(lastParams()).toEqual({}));
         expect(screen.getByRole('button', { name: 'Solo los míos' })).toBeInTheDocument();

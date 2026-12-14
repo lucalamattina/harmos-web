@@ -1194,7 +1194,7 @@ const AnnouncementBoard = () => {
             {isAdmin && (
                 <div className="d-flex justify-content-end mb-3">
                     <Button variant="primary" onClick={() => setShowNew(true)}>
-                        <FaPlus className="me-1" /> Nuevo Anuncio
+                        <FaPlus className="me-1" /> Nuevo anuncio
                     </Button>
                 </div>
             )}
@@ -1220,7 +1220,7 @@ const AnnouncementBoard = () => {
             <Modal show={showNew} onHide={handleCloseNew} size="lg">
                 <Modal.Header closeButton>
                     <Modal.Title>
-                        {editAnnouncement ? 'Editar anuncio' : 'Crear anuncio'}
+                        {editAnnouncement ? 'Editar anuncio' : 'Nuevo anuncio'}
                     </Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
@@ -1390,7 +1390,7 @@ const AnnouncementBoard = () => {
                                 Guardando...
                             </>
                         ) : (
-                            editAnnouncement ? 'Actualizar' : 'Crear Anuncio'
+                            'Guardar'
                         )}
                     </Button>
                 </Modal.Footer>

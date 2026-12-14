@@ -55,14 +55,14 @@ const ForgotPassword = () => {
         <div className="forgot-password-container">
             <div className="forgot-password-form">
                 <div className="text-center mb-3">
-                    <img src={logo} alt="Harmos Logo" style={{ maxWidth: 90, marginBottom: 10 }} />
+                    <img src={logo} alt="Logo de Harmos" style={{ maxWidth: 90, marginBottom: 10 }} />
                 </div>
-                <h2>Recuperar Contraseña</h2>
+                <h2>Recuperar contraseña</h2>
                 <p>Ingresá tu correo electrónico y te vamos a mandar instrucciones para restablecer tu contraseña.</p>
                 
                 <Form onSubmit={handleSubmit}>
                     <Form.Group className="mb-3">
-                        <Form.Label htmlFor="forgot-email">Correo Electrónico</Form.Label>
+                        <Form.Label htmlFor="forgot-email">Correo electrónico</Form.Label>
                         <Form.Control
                             id="forgot-email"
                             type="email"
@@ -92,7 +92,7 @@ const ForgotPassword = () => {
                         disabled={isLoading || !emailValid || !email}
                         className="w-100"
                     >
-                        {isLoading ? 'Enviando...' : 'Enviar Instrucciones'}
+                        {isLoading ? 'Enviando...' : 'Enviar instrucciones'}
                     </Button>
                 </Form>
                 <div className="mt-3 text-center">

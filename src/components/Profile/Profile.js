@@ -99,7 +99,7 @@ const Profile = () => {
                 <Col md={8}>
                     <Card className="profile-card">
                         <Card.Header className="profile-header">
-                            <h2>Mi Perfil</h2>
+                            <h2>Mi perfil</h2>
                         </Card.Header>
                         <Card.Body>
                             {error && <Alert variant="danger">{error}</Alert>}
@@ -141,7 +141,7 @@ const Profile = () => {
                     {!isAdmin && (
                         <Card className="profile-card mt-4">
                             <Card.Header className="profile-header">
-                                <h3><FaUsers className="me-2" />Mis Pacientes</h3>
+                                <h3><FaUsers className="me-2" />Mis pacientes</h3>
                             </Card.Header>
                             <Card.Body>
                                 {patientsError && <Alert variant="danger">{patientsError}</Alert>}

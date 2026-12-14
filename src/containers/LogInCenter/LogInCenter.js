@@ -100,8 +100,8 @@ const Center = () => {
         <div className="login-container">
             <div className="login-box">
                 <div className="login-header">
-                    <img className="harmos-logo" src={logo} alt="Harmos Logo Icon" />
-                    <img className="login-logo" src={wordmarkLogo} alt="Harmos Logo" />
+                    <img className="harmos-logo" src={logo} alt="Isotipo de Harmos" />
+                    <img className="login-logo" src={wordmarkLogo} alt="Logo de Harmos" />
                 </div>
                 
                 <form onSubmit={handleSubmit} className="login-form">
@@ -179,7 +179,7 @@ const Center = () => {
                                 Iniciando sesión...
                             </>
                         ) : (
-                            'Iniciar Sesión'
+                            'Iniciar sesión'
                         )}
                     </button>
                 </form>

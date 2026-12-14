@@ -156,7 +156,7 @@ const SingleAnnouncement = () => {
                         className="mt-2"
                     >
                         <FaArrowLeft className="me-2" />
-                        Volver a Anuncios
+                        Volver a anuncios
                     </Button>
                 </Alert>
             </Container>
@@ -174,7 +174,7 @@ const SingleAnnouncement = () => {
                         className="mt-2"
                     >
                         <FaArrowLeft className="me-2" />
-                        Volver a Anuncios
+                        Volver a anuncios
                     </Button>
                 </Alert>
             </Container>
@@ -218,7 +218,7 @@ const SingleAnnouncement = () => {
                             variant="outline-primary" 
                             onClick={() => setShowModal(true)}
                         >
-                            Ver Completo
+                            Ver completo
                         </Button>
                     </div>
                 </Card.Header>

@@ -47,7 +47,7 @@ const Error404 = () => {
                                     className="d-flex align-items-center gap-2"
                                 >
                                     <FaHome />
-                                    Ir al Inicio
+                                    Ir al inicio
                                 </Button>
                                 <Button 
                                     variant="outline-secondary" 
@@ -56,7 +56,7 @@ const Error404 = () => {
                                     className="d-flex align-items-center gap-2"
                                 >
                                     <FaArrowLeft />
-                                    Volver Atrás
+                                    Volver atrás
                                 </Button>
                             </div>
                         </Card.Body>

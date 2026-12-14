@@ -544,7 +544,7 @@ const AdminPanel = () => {
 
     return (
         <Container className="admin-panel mt-4">
-            <h2>Panel de Administración</h2>
+            <h2>Panel de administración</h2>
             {error && <Alert variant="danger">{error}</Alert>}
             
             <Tabs defaultActiveKey="users" className="mb-3">
@@ -559,7 +559,7 @@ const AdminPanel = () => {
                                     setShowUserModal(true);
                                 }}
                             >
-                                <FaPlus /> Nuevo Usuario
+                                <FaPlus /> Nuevo usuario
                             </Button>
                             
                             <Form className="mb-3">
@@ -707,7 +707,7 @@ const AdminPanel = () => {
                                         <span className="mobile-card-value">{user.phone}</span>
                                     </div>
                                     <div className="mobile-card-row">
-                                        <span className="mobile-card-label">Especialidades:</span>
+                                        <span className="mobile-card-label">Especialidad:</span>
                                         <span className="mobile-card-value">{user.specialty || 'Ninguna'}</span>
                                     </div>
                                                                  <div className="mobile-card-actions">
@@ -771,7 +771,7 @@ const AdminPanel = () => {
                             setShowSpecialtyModal(true);
                         }}
                     >
-                        <FaPlus /> Nueva Especialidad
+                        <FaPlus /> Nueva especialidad
                     </Button>
                     
                     <Table striped bordered hover>
@@ -826,7 +826,7 @@ const AdminPanel = () => {
 
             <Modal show={showUserModal} onHide={handleCloseUserModal} size="lg">
                 <Modal.Header closeButton>
-                    <Modal.Title>{selectedUser ? 'Editar Usuario' : 'Nuevo Usuario'}</Modal.Title>
+                    <Modal.Title>{selectedUser ? 'Editar usuario' : 'Nuevo usuario'}</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     <Form onSubmit={handleUserSubmit}>
@@ -1010,7 +1010,7 @@ const AdminPanel = () => {
                                     Object.values(userFieldsTouched).some(touched => touched)
                                 }
                             >
-                                {selectedUser ? 'Guardar Cambios' : 'Crear Usuario'}
+                                Guardar
                             </Button>
                         </div>
                     </Form>
@@ -1019,7 +1019,7 @@ const AdminPanel = () => {
 
             <Modal show={showSpecialtyModal} onHide={handleCloseSpecialtyModal}>
                 <Modal.Header closeButton>
-                    <Modal.Title>{selectedSpecialty ? 'Editar Especialidad' : 'Nueva Especialidad'}</Modal.Title>
+                    <Modal.Title>{selectedSpecialty ? 'Editar especialidad' : 'Nueva especialidad'}</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     <Form onSubmit={handleSpecialtySubmit}>
@@ -1100,7 +1100,7 @@ const AdminPanel = () => {
                                     Object.values(specialtyFieldsTouched).some(touched => touched)
                                 }
                             >
-                                {selectedSpecialty ? 'Guardar Cambios' : 'Crear Especialidad'}
+                                Guardar
                             </Button>
                         </div>
                     </Form>
@@ -1109,7 +1109,7 @@ const AdminPanel = () => {
 
             <Modal show={showAssignModal} onHide={() => setShowAssignModal(false)}>
                 <Modal.Header closeButton>
-                    <Modal.Title>Asignar Especialidad</Modal.Title>
+                    <Modal.Title>Asignar especialidad</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     <Form onSubmit={handleAssignSpecialty}>
@@ -1132,7 +1132,7 @@ const AdminPanel = () => {
                             </Form.Select>
                         </Form.Group>
                         <Button variant="primary" type="submit">
-                            Asignar Especialidad
+                            Asignar especialidad
                         </Button>
                     </Form>
                 </Modal.Body>
