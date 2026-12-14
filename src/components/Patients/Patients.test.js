@@ -220,7 +220,7 @@ describe('Patients – my patients shortcut', () => {
         await renderAs({ isAdmin: false });
 
         expect(lastListParams().get('doctorId')).toBe('99');
-        expect(screen.getByText('Sofía Bianchi (vos)')).toBeInTheDocument();
+        expect(screen.getByText('Mis pacientes')).toBeInTheDocument();
         expect(screen.queryByPlaceholderText('Filtrar por nombre de terapeuta...')).not.toBeInTheDocument();
     });
 
@@ -228,7 +228,7 @@ describe('Patients – my patients shortcut', () => {
         await renderAs({ isAdmin: true });
 
         expect(lastListParams().has('doctorId')).toBe(false);
-        expect(screen.queryByText('Sofía Bianchi (vos)')).not.toBeInTheDocument();
+        expect(screen.queryByText('Mis pacientes')).not.toBeInTheDocument();
 
         fireEvent.click(screen.getByRole('button', { name: 'Solo los míos' }));
         await waitFor(() => expect(lastListParams().get('doctorId')).toBe('99'));
@@ -243,7 +243,7 @@ describe('Patients – my patients shortcut', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Solo los míos' }));
         await waitFor(() => expect(lastListParams().get('doctorId')).toBe('99'));
-        expect(screen.getByText('Sofía Bianchi (vos)')).toBeInTheDocument();
+        expect(screen.getByText('Mis pacientes')).toBeInTheDocument();
     });
 
     test('typing a therapist name after removing the chip filters by name, not by id', async () => {

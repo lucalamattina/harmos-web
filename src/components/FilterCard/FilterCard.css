@@ -1,0 +1,49 @@
+.filter-card-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.filter-card-toggle.btn {
+    display: flex;
+    align-items: center;
+    padding: 0;
+    color: var(--harmos-primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.filter-card-toggle.btn:hover,
+.filter-card-toggle.btn:focus {
+    color: var(--harmos-primary-dark);
+}
+
+.filter-card-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+}
+
+.filter-card-clear {
+    white-space: nowrap;
+}
+
+.filter-card .alert {
+    margin: 0.75rem 0 0;
+}
+
+.filter-card-summary {
+    margin-top: 0.75rem;
+}
+
+.filter-card-fields {
+    padding-top: 1rem;
+}
+
+.filter-card-fields .form-label {
+    white-space: nowrap;
+}
