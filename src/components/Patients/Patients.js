@@ -217,7 +217,7 @@ const Patients = () => {
         .filter(Boolean).length;
 
     const mineChipProps = {
-        label: 'Mis pacientes',
+        label: `${currentUser?.name || 'Mis pacientes'} (vos)`,
         removeLabel: 'Quitar filtro de mis pacientes',
         onRemove: () => changeOnlyMine(false),
     };

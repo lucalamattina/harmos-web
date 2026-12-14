@@ -444,7 +444,7 @@ function Scheduler() {
     const activeFilterCount = [showMineChip || selectedDoctorFilter, selectedPatientFilter].filter(Boolean).length;
 
     const mineChipProps = {
-        label: 'Mis horarios',
+        label: `${currentUser?.name || 'Mis horarios'} (vos)`,
         removeLabel: 'Quitar filtro de mis horarios',
         onRemove: () => changeOnlyMine(false),
     };
