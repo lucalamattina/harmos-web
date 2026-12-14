@@ -318,3 +318,13 @@
     }
 
 }
+
+.modal-backdrop.modal-stacked-backdrop {
+    --bs-backdrop-zindex: 1060;
+    z-index: 1060;
+}
+
+.modal.modal-stacked {
+    --bs-modal-zindex: 1065;
+    z-index: 1065;
+}
