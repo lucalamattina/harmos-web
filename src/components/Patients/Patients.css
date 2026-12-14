@@ -132,8 +132,6 @@
     flex: 0 0 32px !important;
 }
 
-/* Mobile card layout for better UX */
-
 /* Animaciones */
 @keyframes fadeIn {
     from {

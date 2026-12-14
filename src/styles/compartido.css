@@ -3,7 +3,10 @@
  * lista de informes de cada paciente, el badge de especialidad aparece en
  * Pacientes, Informes y Perfil). Antes estaban repartidas en Patients.css,
  * Reports.css y Profile.css, y Pacientes importaba Reports.css entero.
- * Mantienen el mismo orden que tenían. */
+ * Mantienen el mismo orden que tenían.
+ *
+ * Ojo: este archivo carga antes que todos los CSS de componentes. Una regla
+ * de un componente con la misma especificidad le gana a la de acá. */
 
 
 .create-button {

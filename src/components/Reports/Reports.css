@@ -122,7 +122,6 @@
         padding: 1rem;
     }
     
-    /* Hacer las columnas más compactas en móviles */
 }
 
 /* Small mobile */
@@ -131,7 +130,3 @@
         padding: 0.8rem;
     }
 }
-
-/* Touch device optimizations */
-
-/* Touch target size only for desktop devices */
