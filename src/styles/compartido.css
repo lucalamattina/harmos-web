@@ -34,7 +34,6 @@
 .table-responsive {
     border-radius: 8px;
     overflow: hidden;
-    -webkit-overflow-scrolling: touch;
 }
 
 @media (max-width: 1024px) {

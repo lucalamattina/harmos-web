@@ -29,18 +29,12 @@ html, body, #root {
 }
 
 body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   /* Mejoras para móviles */
-  -webkit-text-size-adjust: 100%;
-  -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
 
@@ -48,11 +42,6 @@ body {
   flex: 1;
   display: flex;
   flex-direction: column;
-}
-
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
 }
 
 /* Botones primarios con color de identidad Harmos */
@@ -104,36 +93,21 @@ html {
 /* Form improvements for mobile */
 .form-control {
   min-height: 44px;
-  font-size: 16px; /* Prevents zoom on iOS */
-  border-radius: 8px;
-  transition: all 0.3s ease;
-}
-
-.form-control:focus {
-  box-shadow: 0 0 0 0.2rem rgba(var(--harmos-primary-rgb), 0.25);
-  border-color: var(--harmos-primary);
 }
 
 /* Table responsive improvements */
 .table-responsive {
-  -webkit-overflow-scrolling: touch;
   border-radius: 8px;
 }
 
 /* Card improvements */
 .card {
-  border-radius: 12px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease;
 }
 
 .card:hover {
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-}
-
-/* Modal improvements for mobile */
-.modal-dialog {
-  margin: 1rem;
 }
 
 /* Tablet breakpoint */
@@ -147,20 +121,12 @@ html {
     padding: 0.6rem 1.2rem;
     font-size: 0.95rem;
   }
-  
-  .form-control {
-    font-size: 15px;
-  }
 }
 
 /* Mobile breakpoint */
 @media (max-width: 768px) {
   html {
     font-size: 14px;
-  }
-  
-  body {
-    line-height: 1.5;
   }
   
   .btn-primary,
@@ -177,32 +143,15 @@ html {
     transform: none; /* Remove hover effects on mobile */
   }
   
-  .form-control {
-    font-size: 16px; /* Prevent zoom on iOS */
-    padding: 0.8rem;
-  }
-  
   .card {
     margin-bottom: 1rem;
-    border-radius: 8px;
   }
   
   .modal-dialog {
-    margin: 0.5rem;
     max-width: calc(100% - 1rem);
   }
   
   /* Improve spacing for mobile */
-  .container-fluid {
-    padding-left: 1rem;
-    padding-right: 1rem;
-  }
-  
-  .row {
-    margin-left: -0.5rem;
-    margin-right: -0.5rem;
-  }
-  
   .col,
   [class*="col-"] {
     padding-left: 0.5rem;
@@ -221,19 +170,6 @@ html {
     padding: 0.7rem;
     font-size: 0.95rem;
   }
-  
-  .form-control {
-    padding: 0.7rem;
-  }
-  
-  .card {
-    border-radius: 6px;
-  }
-  
-  .container-fluid {
-    padding-left: 0.8rem;
-    padding-right: 0.8rem;
-  }
 }
 
 /* Extra small mobile */
@@ -246,11 +182,6 @@ html {
   .btn-outline-primary {
     padding: 0.6rem;
     font-size: 0.9rem;
-  }
-  
-  .container-fluid {
-    padding-left: 0.5rem;
-    padding-right: 0.5rem;
   }
 }
 
@@ -363,19 +294,6 @@ html {
 .form-label {
     color: #495057;
     font-weight: 500;
-    margin-bottom: 0.5rem;
-}
-
-.form-control {
-    border: 2px solid #e9ecef;
-    border-radius: 8px;
-    padding: 0.75rem;
-    transition: all 0.3s ease;
-}
-
-.form-control:focus {
-    border-color: var(--harmos-primary);
-    box-shadow: 0 0 0 0.2rem rgba(var(--harmos-primary-rgb), 0.25);
 }
 
 .btn-primary {
@@ -402,15 +320,7 @@ html {
     border-color: var(--harmos-primary);
 }
 
-.badge {
-    font-size: 0.85rem;
-    padding: 0.4rem 0.7rem;
-}
-
 .alert {
-    border-radius: 0.5rem;
-    margin-bottom: 1.5rem;
-    border: none;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
@@ -463,10 +373,6 @@ html {
  * ------------------------------------------------------------------ */
 
 @media (max-width: 768px) {
-    .modal-body {
-        padding: 1.5rem;
-    }
-
     .modal-body .form-control {
         font-size: 1rem;
         padding: 0.75rem;
@@ -488,9 +394,7 @@ html {
     }
 
     .modal-footer {
-        padding: 1rem 1.5rem;
         background: #f7fafc;
-        border-top: 1px solid #e2e8f0;
     }
 
     .modal-footer .btn {
@@ -503,10 +407,6 @@ html {
 }
 
 @media (max-width: 480px) {
-    .modal-body {
-        padding: 1rem;
-    }
-
     .modal-body .form-control {
         padding: 0.6rem;
         font-size: 0.95rem;
@@ -515,10 +415,6 @@ html {
     .modal-body .form-label {
         font-size: 0.9rem;
         margin-bottom: 0.4rem;
-    }
-
-    .modal-footer {
-        padding: 0.8rem 1rem;
     }
 
     .modal-footer .btn {
@@ -535,12 +431,6 @@ html {
 .modal-body {
     max-height: 70vh;
     overflow-y: auto;
-    flex: 1;
-}
-
-.modal-footer {
-    padding: 1.5rem;
-    background-color: #f8f9fa;
 }
 
 .modal-footer .btn-primary {
@@ -564,8 +454,6 @@ html {
 
 .modal-header {
     position: relative;
-    padding: 1.5rem;
-    border-bottom: 1px solid #dee2e6;
 }
 
 .modal-title {
@@ -578,8 +466,6 @@ html {
 
 .modal-content {
     max-height: 90vh;
-    display: flex;
-    flex-direction: column;
 }
 
 .error-input {
