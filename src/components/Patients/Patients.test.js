@@ -198,13 +198,10 @@ describe('Patients – 403 fallback', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Ver paciente' }));
         fireEvent.click(await screen.findByRole('button', { name: /agregar terapeutas$/i }));
 
-        const assignDialog = await waitFor(() => {
-            const dialog = screen
-                .getAllByRole('dialog')
-                .find(d => d.querySelector('.modal-title')?.textContent === 'Agregar terapeutas');
-            expect(dialog).toBeDefined();
-            return dialog;
-        });
+        await screen.findByText('Agregar terapeutas', { selector: '.modal-title' });
+        const assignDialog = screen
+            .getAllByRole('dialog')
+            .find(d => within(d).queryByText('Agregar terapeutas', { selector: '.modal-title' }));
         fireEvent.click(await within(assignDialog).findByText('Dr. López'));
         fireEvent.click(within(assignDialog).getByRole('button', { name: 'Agregar (1)' }));
 
