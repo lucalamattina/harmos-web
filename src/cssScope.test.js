@@ -84,3 +84,18 @@ describe('CSS de componentes con alcance', () => {
         expect(stale).toEqual([]);
     });
 });
+
+// Los nombres de @keyframes también son globales: si dos archivos definen el
+// mismo nombre, gana el último que se cargó en todas las pantallas.
+describe('@keyframes sin nombres repetidos', () => {
+    it('no define el mismo @keyframes en dos lugares', () => {
+        const where = {};
+        cssFiles(__dirname).forEach((file) => {
+            postcss.parse(fs.readFileSync(file, 'utf8')).walkAtRules(/keyframes$/, (rule) => {
+                (where[rule.params] = where[rule.params] || []).push(path.relative(__dirname, file));
+            });
+        });
+        const repeated = Object.entries(where).filter(([, files]) => files.length > 1);
+        expect(repeated).toEqual([]);
+    });
+});
