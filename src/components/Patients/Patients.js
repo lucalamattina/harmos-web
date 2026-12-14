@@ -876,7 +876,7 @@ const Patients = () => {
                                     setCurrentPage(0);
                                 }}
                             >
-                                Limpiar Filtros
+                                Limpiar filtros
                             </Button>
                             {isAdmin && (
                                 <Button 
@@ -884,7 +884,7 @@ const Patients = () => {
                                     onClick={() => setShowNew(true)}
                                 >
                                     <FaPlus className="me-2" />
-                                    Nuevo Paciente
+                                    Nuevo paciente
                                 </Button>
                             )}
                         </div>
@@ -1129,7 +1129,7 @@ const Patients = () => {
                     <Modal.Title>
                         {selectedPatient
                             ? `${selectedPatient.firstName} ${selectedPatient.lastName}`
-                            : 'Detalles del Paciente'}
+                            : 'Detalles del paciente'}
                     </Modal.Title>
                 </Modal.Header>
                 {selectedPatient && (
@@ -1177,7 +1177,7 @@ const Patients = () => {
                                 <div className="d-flex justify-content-between align-items-center mb-3">
                                     <h6 className="mb-0">
                                         <i className="bi bi-people me-2"></i>
-                                        Terapeutas Asignados
+                                        Terapeutas asignados
                                     </h6>
                                     {isAdmin && (
                                         <Button
@@ -1190,7 +1190,7 @@ const Patients = () => {
                                             }}
                                         >
                                             <i className="bi bi-plus-circle me-1"></i>
-                                            Agregar Terapeuta
+                                            Agregar terapeutas
                                         </Button>
                                     )}
                                 </div>
@@ -1375,7 +1375,7 @@ const Patients = () => {
                 backdropClassName="modal-stacked-backdrop"
             >
                 <Modal.Header closeButton>
-                    <Modal.Title>Agregar Terapeutas</Modal.Title>
+                    <Modal.Title>Agregar terapeutas</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     <Form>
@@ -1413,7 +1413,7 @@ const Patients = () => {
 
             <Modal show={isAdmin && showNew} onHide={handleCloseNew} size="lg">
                 <Modal.Header closeButton>
-                    <Modal.Title>Crear Paciente</Modal.Title>
+                    <Modal.Title>Nuevo paciente</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     <Form>
@@ -1529,7 +1529,7 @@ const Patients = () => {
                         )}
 
                         <Form.Group>
-                            <Form.Label data-optional>Seleccionar Terapeuta</Form.Label>
+                            <Form.Label data-optional>Seleccionar terapeuta</Form.Label>
                             <DoctorPicker
                                 doctors={doctors}
                                 selectedIds={newPatient.doctorIds}
@@ -1564,14 +1564,14 @@ const Patients = () => {
                         onClick={handleSave}
                         disabled={saving || (firstNameTouched && firstNameError) || (lastNameTouched && lastNameError) || (phoneTouched && phoneError)}
                     >
-                        {saving ? <><span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Guardando...</> : 'Guardar Paciente'}
+                        {saving ? <><span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Guardando...</> : 'Guardar'}
                     </Button>
                 </Modal.Footer>
             </Modal>
 
             <Modal show={isAdmin && showEdit} onHide={handleCloseEdit} size="lg">
                 <Modal.Header closeButton>
-                    <Modal.Title>Editar Paciente</Modal.Title>
+                    <Modal.Title>Editar paciente</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     <Form>
@@ -1807,7 +1807,7 @@ const Patients = () => {
                                 Guardando...
                             </>
                         ) : (
-                            'Guardar Cambios'
+                            'Guardar'
                         )}
                     </Button>
                 </Modal.Footer>

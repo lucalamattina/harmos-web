@@ -675,7 +675,7 @@ function Scheduler() {
         return (
             <Container className="d-flex flex-column justify-content-center align-items-center" style={{ minHeight: '400px' }}>
                 <Alert variant="danger" className="text-center w-100">
-                    <Alert.Heading>🚨 Error Detectado</Alert.Heading>
+                    <Alert.Heading>🚨 Error detectado</Alert.Heading>
                     <p><strong>Tipo:</strong> {errorDetails.type}</p>
                     <p><strong>Mensaje:</strong> {errorDetails.message}</p>
                     <p><strong>Operación:</strong> {errorDetails.lastOperation}</p>
@@ -689,7 +689,7 @@ function Scheduler() {
                             </Button>
                         )}
                         <Button variant="outline-secondary" onClick={clearError}>
-                            Cerrar Error
+                            Cerrar error
                         </Button>
 
                     </div>
@@ -722,7 +722,7 @@ function Scheduler() {
         <Container className="scheduler-container">
             {isAdmin && (
                 <Alert variant="info" className="mb-3">
-                    <strong>Vista de Administrador:</strong> Como administrador, podés ver todos los horarios, crear nuevos y eliminarlos.
+                    <strong>Vista de administrador:</strong> Como administrador, podés ver todos los horarios, crear nuevos y eliminarlos.
                 </Alert>
             )}
             
@@ -747,7 +747,7 @@ function Scheduler() {
                             size="sm"
                             onClick={handleClearFilters}
                         >
-                            Limpiar Filtros
+                            Limpiar filtros
                         </Button>
                     </div>
                     {showMineChip && !filtersExpanded && (
@@ -842,7 +842,7 @@ function Scheduler() {
             <Card>
                 <Card.Header>
                     <div className="d-flex justify-content-between align-items-center">
-                        <span className="scheduler-card-title">Agenda por Días</span>
+                        <span className="scheduler-card-title">Agenda por días</span>
                         <div className="card-label-switch" role="group" aria-label="Nombre que se muestra en cada turno">
                             <span className="card-label-switch-caption">Mostrar:</span>
                             {CARD_LABELS.map(({ value, label }) => (
@@ -913,12 +913,12 @@ function Scheduler() {
 
             <Modal show={show} onHide={handleClose}>
                 <Modal.Header closeButton>
-                    <Modal.Title>Turno</Modal.Title>
+                    <Modal.Title>Horario</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     <p><strong>Terapeuta:</strong> {seeEvent.doctorName}</p>
                     <p><strong>Paciente:</strong> {seeEvent.patientName}</p>
-                    <p><strong>Horario:</strong> {seeEvent.scheduleTime}</p>
+                    <p><strong>Hora:</strong> {seeEvent.scheduleTime}</p>
 
                 </Modal.Body>
                 <Modal.Footer>
@@ -935,7 +935,7 @@ function Scheduler() {
 
             <Modal show={showNew} onHide={handleCancelNewEvent}>
                 <Modal.Header closeButton>
-                    <Modal.Title>Crear evento</Modal.Title>
+                    <Modal.Title>Nuevo horario</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     <Form>
@@ -1047,7 +1047,7 @@ function Scheduler() {
 
             <Modal show={showDeleteConfirm} onHide={() => setShowDeleteConfirm(false)} centered>
                 <Modal.Header closeButton>
-                    <Modal.Title>Confirmar Eliminación</Modal.Title>
+                    <Modal.Title>Confirmar eliminación</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     {deleteError && <Alert variant="danger">{deleteError}</Alert>}

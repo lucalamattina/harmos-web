@@ -68,7 +68,7 @@ const Error503 = () => {
                                     className="d-flex align-items-center gap-2"
                                 >
                                     <FaHome />
-                                    Ir al Inicio
+                                    Ir al inicio
                                 </Button>
                             </div>
 

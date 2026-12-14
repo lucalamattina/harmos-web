@@ -42,13 +42,13 @@ const TopNavbar = () => {
                         </Dropdown.Toggle>
 
                         <Dropdown.Menu className="profile-dropdown">
-                            <Dropdown.Header>Mi Cuenta</Dropdown.Header>
+                            <Dropdown.Header>Mi cuenta</Dropdown.Header>
                             <Dropdown.Item as={Link} to="/profile">
                                 <FaUserCircle className="me-2" /> Perfil
                             </Dropdown.Item>
                             <Dropdown.Divider />
                             <Dropdown.Item onClick={handleLogout} className="text-danger">
-                                <FaSignOutAlt className="me-2" /> Cerrar Sesión
+                                <FaSignOutAlt className="me-2" /> Cerrar sesión
                             </Dropdown.Item>
                         </Dropdown.Menu>
                     </Dropdown>

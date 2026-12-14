@@ -160,7 +160,7 @@ describe('Patients – 403 fallback', () => {
         fireEvent.change(within(dialog).getByPlaceholderText('Nombre del paciente'), { target: { value: 'Juan' } });
         fireEvent.change(within(dialog).getByPlaceholderText('Apellido del paciente'), { target: { value: 'Pérez' } });
         fireEvent.change(within(dialog).getByPlaceholderText('Número de teléfono'), { target: { value: '1234567' } });
-        fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar Paciente' }));
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
 
         expect(await within(dialog).findByText(PERMISSION_MSG)).toBeInTheDocument();
     });
@@ -172,7 +172,7 @@ describe('Patients – 403 fallback', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Editar paciente' }));
         const dialog = await screen.findByRole('dialog');
         await within(dialog).findByDisplayValue('Ana');
-        fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar Cambios' }));
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
 
         expect(await within(dialog).findByText(PERMISSION_MSG)).toBeInTheDocument();
     });
@@ -185,7 +185,7 @@ describe('Patients – 403 fallback', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Editar paciente' }));
         const dialog = await screen.findByRole('dialog');
         fireEvent.click(await within(dialog).findByRole('button', { name: 'Quitar a Dra. Pérez' }));
-        fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar Cambios' }));
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
 
         await waitFor(() => expect(api.delete).toHaveBeenCalledWith('/api/patients/1/doctors/10'));
         expect(await within(dialog).findByText(PERMISSION_MSG)).toBeInTheDocument();
@@ -196,12 +196,15 @@ describe('Patients – 403 fallback', () => {
         await renderAs({ isAdmin: true });
 
         fireEvent.click(screen.getByRole('button', { name: 'Ver paciente' }));
-        fireEvent.click(await screen.findByRole('button', { name: /agregar terapeuta$/i }));
+        fireEvent.click(await screen.findByRole('button', { name: /agregar terapeutas$/i }));
 
-        await screen.findByText('Agregar Terapeutas');
-        const assignDialog = screen
-            .getAllByRole('dialog')
-            .find(d => within(d).queryByText('Agregar Terapeutas'));
+        const assignDialog = await waitFor(() => {
+            const dialog = screen
+                .getAllByRole('dialog')
+                .find(d => d.querySelector('.modal-title')?.textContent === 'Agregar terapeutas');
+            expect(dialog).toBeDefined();
+            return dialog;
+        });
         fireEvent.click(await within(assignDialog).findByText('Dr. López'));
         fireEvent.click(within(assignDialog).getByRole('button', { name: 'Agregar (1)' }));
 
@@ -256,10 +259,10 @@ describe('Patients – my patients shortcut', () => {
         expect(lastListParams().has('doctorId')).toBe(false);
     });
 
-    test('"Limpiar Filtros" also removes the shortcut', async () => {
+    test('"Limpiar filtros" also removes the shortcut', async () => {
         await renderAs({ isAdmin: false });
 
-        fireEvent.click(screen.getByRole('button', { name: 'Limpiar Filtros' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
 
         await waitFor(() => expect(lastListParams().has('doctorId')).toBe(false));
         expect(screen.getByRole('button', { name: 'Solo los míos' })).toBeInTheDocument();
