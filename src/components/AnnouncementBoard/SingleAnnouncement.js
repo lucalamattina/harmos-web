@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Container, Card, Spinner, Alert, Button } from 'react-bootstrap';
-import { FaArrowLeft, FaCalendarAlt, FaUser, FaTags } from 'react-icons/fa';
+import { Container, Card, Spinner, Button } from 'react-bootstrap';
+import { FaArrowLeft, FaCalendarAlt, FaUser, FaTags, FaSearch, FaExclamationCircle } from 'react-icons/fa';
+import { StatusPage } from '../ErrorPages';
 import api from '../../api/api';
 import { AuthContext } from '../../context/AuthContext';
 import { AnnouncementModal } from './AnnouncementBoard';
@@ -16,6 +17,7 @@ const SingleAnnouncement = () => {
     const [authorName, setAuthorName] = useState('Cargando...');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [notFound, setNotFound] = useState(false);
     const [showModal, setShowModal] = useState(false);
 
     useEffect(() => {
@@ -23,6 +25,7 @@ const SingleAnnouncement = () => {
             try {
                 setLoading(true);
                 setError(null);
+                setNotFound(false);
                 
                 const response = await api.get(`/api/announcements/${id}`);
                 const announcementData = response.data;
@@ -41,11 +44,11 @@ const SingleAnnouncement = () => {
             } catch (err) {
                 console.error('Error al cargar el anuncio:', err);
                 if (err.response?.status === 404) {
-                    setError('Anuncio no encontrado');
+                    setNotFound(true);
                 } else if (err.response?.status === 401) {
                     setError('No tenés permisos para ver este anuncio');
                 } else {
-                    setError('Error al cargar el anuncio');
+                    setError('Probá de nuevo en unos minutos.');
                 }
             } finally {
                 setLoading(false);
@@ -145,39 +148,27 @@ const SingleAnnouncement = () => {
         );
     }
 
+    const backToAnnouncements = [{ label: 'Volver a anuncios', icon: FaArrowLeft, onClick: () => navigate('/') }];
+
     if (error) {
         return (
-            <Container className="announcement">
-                <Alert variant="danger" className="text-center">
-                    <h5>{error}</h5>
-                    <Button 
-                        variant="outline-primary" 
-                        onClick={() => navigate('/')}
-                        className="mt-2"
-                    >
-                        <FaArrowLeft className="me-2" />
-                        Volver a anuncios
-                    </Button>
-                </Alert>
-            </Container>
+            <StatusPage
+                icon={FaExclamationCircle}
+                title="No pudimos cargar el anuncio"
+                message={error}
+                actions={backToAnnouncements}
+            />
         );
     }
 
-    if (!announcement) {
+    if (notFound || !announcement) {
         return (
-            <Container className="announcement">
-                <Alert variant="warning" className="text-center">
-                    <h5>Anuncio no encontrado</h5>
-                    <Button 
-                        variant="outline-primary" 
-                        onClick={() => navigate('/')}
-                        className="mt-2"
-                    >
-                        <FaArrowLeft className="me-2" />
-                        Volver a anuncios
-                    </Button>
-                </Alert>
-            </Container>
+            <StatusPage
+                icon={FaSearch}
+                title="Anuncio no encontrado"
+                message="El anuncio que buscás no existe o fue eliminado."
+                actions={backToAnnouncements}
+            />
         );
     }
 

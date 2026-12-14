@@ -1,7 +1,6 @@
 import React from 'react';
-import { Container, Row, Col, Button, Card, Alert } from 'react-bootstrap';
-import { FaHome, FaBug, FaRedo, FaExclamationTriangle } from 'react-icons/fa';
-import './ErrorPages.css';
+import { FaHome, FaBug, FaRedo } from 'react-icons/fa';
+import StatusPage from './StatusPage';
 
 class ErrorBoundary extends React.Component {
     constructor(props) {
@@ -53,87 +52,22 @@ class ErrorBoundary extends React.Component {
     render() {
         if (this.state.hasError) {
             return (
-                <Container className="error-page-container">
-                    <Row className="justify-content-center align-items-center min-vh-100">
-                        <Col md={8} lg={6}>
-                            <Card className="error-card text-center shadow-lg">
-                                <Card.Body className="p-5">
-                                    <div className="error-icon mb-4">
-                                        <FaBug size={80} className="text-danger" />
-                                    </div>
-                                    
-                                    <div className="error-code mb-3">
-                                        <h1 className="display-1 fw-bold text-danger">Error</h1>
-                                    </div>
-                                    
-                                    <div className="error-message mb-4">
-                                        <h2 className="h3 mb-3">Algo salió mal</h2>
-                                        <p className="text-muted lead">
-                                            Ha ocurrido un error inesperado en la aplicación.
-                                        </p>
-                                        
-                                        <Alert variant="danger" className="mt-3 text-start">
-                                            <div className="d-flex align-items-center gap-2 mb-2">
-                                                <FaExclamationTriangle />
-                                                <strong>Detalles del error:</strong>
-                                            </div>
-                                            <small className="font-monospace">
-                                                {this.state.error && this.state.error.toString()}
-                                            </small>
-                                        </Alert>
-
-                                        {process.env.NODE_ENV === 'development' && (
-                                            <Alert variant="warning" className="mt-3 text-start">
-                                                <strong>Stack trace (desarrollo):</strong>
-                                                <pre className="mt-2" style={{ fontSize: '0.75rem', whiteSpace: 'pre-wrap' }}>
-                                                    {this.state.error && this.state.error.stack}
-                                                </pre>
-                                            </Alert>
-                                        )}
-                                    </div>
-                                    
-                                    <div className="error-actions d-flex gap-3 justify-content-center flex-wrap">
-                                        <Button 
-                                            variant="primary" 
-                                            size="lg"
-                                            onClick={this.handleReload}
-                                            className="d-flex align-items-center gap-2"
-                                        >
-                                            <FaRedo />
-                                            Recargar página
-                                        </Button>
-                                        
-                                        <Button 
-                                            variant="outline-primary" 
-                                            size="lg"
-                                            onClick={this.handleGoHome}
-                                            className="d-flex align-items-center gap-2"
-                                        >
-                                            <FaHome />
-                                            Ir al inicio
-                                        </Button>
-
-                                        <Button 
-                                            variant="outline-secondary" 
-                                            size="lg"
-                                            onClick={this.handleReportError}
-                                            className="d-flex align-items-center gap-2"
-                                        >
-                                            <FaBug />
-                                            Reportar error
-                                        </Button>
-                                    </div>
-
-                                    <div className="mt-4">
-                                        <small className="text-muted">
-                                            Si el problema persiste, contacta al soporte técnico.
-                                        </small>
-                                    </div>
-                                </Card.Body>
-                            </Card>
-                        </Col>
-                    </Row>
-                </Container>
+                <StatusPage
+                    icon={FaBug}
+                    title="Algo salió mal"
+                    message="Hubo un error inesperado en la aplicación. Recargá la página o volvé al inicio."
+                    actions={[
+                        { label: 'Recargar página', icon: FaRedo, onClick: this.handleReload },
+                        { label: 'Volver al inicio', icon: FaHome, onClick: this.handleGoHome },
+                        { label: 'Copiar detalles del error', icon: FaBug, onClick: this.handleReportError },
+                    ]}
+                >
+                    {process.env.NODE_ENV === 'development' && (
+                        <pre className="text-start small mb-4" style={{ whiteSpace: 'pre-wrap' }}>
+                            {this.state.error && this.state.error.stack}
+                        </pre>
+                    )}
+                </StatusPage>
             );
         }
 
@@ -141,4 +75,4 @@ class ErrorBoundary extends React.Component {
     }
 }
 
-export default ErrorBoundary; 
+export default ErrorBoundary;
