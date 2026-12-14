@@ -21,7 +21,7 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    background: #059093;
+    background: var(--harmos-primary);
     padding: 20px;
 }
 
@@ -82,7 +82,7 @@ body {
     left: 14px;
     top: 50%;
     transform: translateY(-50%);
-    color: #059093;
+    color: var(--harmos-primary);
     font-size: 1.2rem;
     pointer-events: none;
 }
@@ -99,7 +99,7 @@ body {
 }
 
 .form-input:focus {
-    border-color: #059093;
+    border-color: var(--harmos-primary);
     outline: none;
     box-shadow: 0 0 0 3px rgba(5, 144, 147, 0.1);
 }
@@ -112,7 +112,7 @@ input:-webkit-autofill:active {
     -webkit-box-shadow: 0 0 0 1000px #fff inset !important;
     box-shadow: 0 0 0 1000px #fff inset !important;
     -webkit-text-fill-color: #333 !important;
-    caret-color: #059093 !important;
+    caret-color: var(--harmos-primary) !important;
 }
 
 .form-options {
@@ -134,18 +134,18 @@ input:-webkit-autofill:active {
 .remember-me input[type="checkbox"] {
     width: 16px;
     height: 16px;
-    accent-color: #059093;
+    accent-color: var(--harmos-primary);
 }
 
 .forgot-password {
-    color: #059093;
+    color: var(--harmos-primary);
     text-decoration: none;
     transition: color 0.3s ease;
     margin-left: 0;
 }
 
 .forgot-password:hover {
-    color: #047a7c;
+    color: var(--harmos-primary-dark);
     text-decoration: underline;
 }
 
@@ -159,7 +159,7 @@ input:-webkit-autofill:active {
 .login-button {
     width: 100%;
     padding: 12px;
-    background-color: #059093;
+    background-color: var(--harmos-primary);
     color: white;
     border: none;
     border-radius: 8px;
@@ -174,11 +174,11 @@ input:-webkit-autofill:active {
 }
 
 .login-button:hover:not(:disabled) {
-    background-color: #047a7c;
+    background-color: var(--harmos-primary-dark);
 }
 
 .login-button:disabled {
-    background-color: #059093;
+    background-color: var(--harmos-primary);
     opacity: 0.7;
     cursor: not-allowed;
 }
@@ -221,7 +221,7 @@ input:-webkit-autofill:active {
     border: none;
     outline: none;
     cursor: pointer;
-    color: #059093;
+    color: var(--harmos-primary);
     font-size: 1.2rem;
     padding: 0 4px;
     display: flex;
@@ -230,7 +230,7 @@ input:-webkit-autofill:active {
 }
 
 .toggle-password-btn:active {
-    color: #047a7c;
+    color: var(--harmos-primary-dark);
 }
 
 .password-group .form-input {
