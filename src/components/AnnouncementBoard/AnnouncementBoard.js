@@ -4,6 +4,7 @@ import { Button, Form, Modal, Container, Card, InputGroup, Spinner, Alert } from
 import api from '../../api/api';
 import { getTokenUserId } from '../../utils/auth';
 import { AuthContext } from '../../context/AuthContext';
+import { useConfirm } from '../../context/ConfirmContext';
 import { FaEdit, FaTrash, FaEye, FaDownload, FaTimes, FaChevronLeft, FaChevronRight, FaExclamationCircle, FaPlus } from 'react-icons/fa';
 import { formatDate, formatRelativeDate } from '../../utils/dateUtils';
 import FileViewer from '../FileViewer/FileViewer';
@@ -813,9 +814,7 @@ const AnnouncementBoard = () => {
     const [specialtiesList, setSpecialtiesList] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [showSpecialtiesDropdown, setShowSpecialtiesDropdown] = useState(false);
-    const [showConfirmModal, setShowConfirmModal] = useState(false);
-    const [confirmMessage, setConfirmMessage] = useState('');
-    const [onConfirm, setOnConfirm] = useState(() => () => {});
+    const confirm = useConfirm();
     const [editAnnouncement, setEditAnnouncement] = useState(null);
 
     const [titleError, setTitleError] = useState('');
@@ -956,28 +955,26 @@ const AnnouncementBoard = () => {
         setContentError(validateContent(newAnnouncement.content));
     };
 
-    const showConfirmation = (message, onConfirmAction) => {
-        setConfirmMessage(message);
-        setOnConfirm(() => onConfirmAction);
-        setShowConfirmModal(true);
-    };
-
-    const handleDeleteAnnouncement = (id) => {
-        showConfirmation('¿Seguro que querés eliminar este anuncio?', async () => {
-            try {
-                await api.delete(`/api/announcements/${id}`);
-                await fetchAnnouncements();
-            } catch (err) {
-                const { message, status } = parseApiError(err, 'Error al eliminar el anuncio');
-                if (status === 403) {
-                    setError('No tenés permiso para realizar esta acción');
-                } else if (status === 404) {
-                    setError('El anuncio ya no existe.');
+    const handleDeleteAnnouncement = (announcement) => {
+        confirm({
+            title: 'Eliminar anuncio',
+            message: `¿Seguro que querés eliminar el anuncio "${announcement.title}"?`,
+            onConfirm: async () => {
+                try {
+                    await api.delete(`/api/announcements/${announcement.id}`);
                     await fetchAnnouncements();
-                } else {
-                    setError(message || 'Error al eliminar el anuncio');
+                } catch (err) {
+                    const { message, status } = parseApiError(err, 'Error al eliminar el anuncio');
+                    if (status === 403) {
+                        setError('No tenés permiso para realizar esta acción');
+                    } else if (status === 404) {
+                        setError('El anuncio ya no existe.');
+                        await fetchAnnouncements();
+                    } else {
+                        setError(message || 'Error al eliminar el anuncio');
+                    }
                 }
-            }
+            },
         });
     };
 
@@ -1211,7 +1208,7 @@ const AnnouncementBoard = () => {
                     files={announcement.files || []}
                     canModify={isAdmin || (currentUser?.id != null && currentUser.id === announcement.createdByUserId)}
                     onEdit={() => handleEditAnnouncement(announcement)}
-                    onDelete={() => handleDeleteAnnouncement(announcement.id)}
+                    onDelete={() => handleDeleteAnnouncement(announcement)}
                 />
             ))}
 
@@ -1396,25 +1393,6 @@ const AnnouncementBoard = () => {
                 </Modal.Footer>
             </Modal>
 
-            <Modal show={showConfirmModal} onHide={() => setShowConfirmModal(false)} centered>
-                <Modal.Header closeButton>
-                    <Modal.Title>Confirmar acción</Modal.Title>
-                </Modal.Header>
-                <Modal.Body>
-                    <p>{confirmMessage}</p>
-                </Modal.Body>
-                <Modal.Footer>
-                    <Button variant="secondary" onClick={() => setShowConfirmModal(false)}>
-                        Cancelar
-                    </Button>
-                    <Button variant="danger" onClick={async () => {
-                        setShowConfirmModal(false);
-                        await onConfirm();
-                    }}>
-                        Confirmar
-                    </Button>
-                </Modal.Footer>
-            </Modal>
         </Container>
     );
 };

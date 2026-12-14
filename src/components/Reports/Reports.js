@@ -17,6 +17,7 @@ import { FaEye, FaDownload, FaPlus, FaTrash, FaFile, FaExclamationCircle, FaEdit
 import api from '../../api/api';
 import { PATIENT_SORT } from '../../api/patients';
 import { AuthContext } from '../../context/AuthContext';
+import { useConfirm } from '../../context/ConfirmContext';
 import { getTokenUserId } from '../../utils/auth';
 import { useMobileDetection, useCardLayout } from '../../hooks/useMobileDetection';
 import { usePeriodicSync } from '../../hooks/usePeriodicSync';
@@ -64,7 +65,6 @@ const Reports = () => {
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [showEditModal, setShowEditModal] = useState(false);
     const [showViewModal, setShowViewModal] = useState(false);
-    const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [selectedReport, setSelectedReport] = useState(null);
     
     const [showFileViewer, setShowFileViewer] = useState(false);
@@ -118,7 +118,7 @@ const Reports = () => {
 
     const [creating, setCreating] = useState(false);
     const [updating, setUpdating] = useState(false);
-    const [deleting, setDeleting] = useState(false);
+    const confirm = useConfirm();
 
     const [filtersExpanded, setFiltersExpanded] = useState(!isMobile);
 
@@ -519,34 +519,6 @@ const Reports = () => {
         }
     };
 
-    const handleDeleteReport = async () => {
-        setDeleting(true);
-        try {
-            await api.delete(`/api/reports/${selectedReport.id}`);
-            setShowDeleteModal(false);
-            setSelectedReport(null);
-            fetchReports(currentPage);
-            setError(null);
-        } catch (error) {
-            console.error('Error al eliminar reporte:', error);
-            const { message, status } = parseApiError(error, 'Error al eliminar el reporte');
-
-            if (status === 403) {
-                setError('No tenés permiso para realizar esta acción');
-            } else if (status === 404) {
-                setError('El informe ya no existe.');
-                fetchReports(currentPage);
-            } else {
-                setError(message);
-            }
-
-            setShowDeleteModal(false);
-            setSelectedReport(null);
-        } finally {
-            setDeleting(false);
-        }
-    };
-
     const openViewModal = async (reportId) => {
         try {
             const response = await api.get(`/api/reports/${reportId}`);
@@ -559,8 +531,29 @@ const Reports = () => {
     };
 
     const openDeleteModal = (report) => {
-        setSelectedReport(report);
-        setShowDeleteModal(true);
+        confirm({
+            title: 'Eliminar informe',
+            message: `¿Seguro que querés eliminar el informe "${report.title}"?`,
+            warning: 'Esta acción no se puede deshacer. También se elimina el archivo del informe.',
+            onConfirm: async () => {
+                try {
+                    await api.delete(`/api/reports/${report.id}`);
+                    fetchReports(currentPage);
+                    setError(null);
+                } catch (error) {
+                    console.error('Error al eliminar reporte:', error);
+                    const { message, status } = parseApiError(error, 'Error al eliminar el reporte');
+                    if (status === 403) {
+                        setError('No tenés permiso para realizar esta acción');
+                    } else if (status === 404) {
+                        setError('El informe ya no existe.');
+                        fetchReports(currentPage);
+                    } else {
+                        setError(message);
+                    }
+                }
+            },
+        });
     };
 
     const openEditModal = (report) => {
@@ -1447,25 +1440,6 @@ const Reports = () => {
                 </Modal.Body>
             </Modal>
 
-            <Modal show={showDeleteModal} onHide={() => setShowDeleteModal(false)}>
-                <Modal.Header closeButton>
-                    <Modal.Title>Confirmar eliminación</Modal.Title>
-                </Modal.Header>
-                <Modal.Body>
-                    <p>¿Seguro que querés eliminar el informe "{selectedReport?.title}"?</p>
-                    <Alert variant="warning">
-                        <strong>Advertencia:</strong> Esta acción no se puede deshacer. El archivo asociado también será eliminado.
-                    </Alert>
-                </Modal.Body>
-                <Modal.Footer>
-                    <Button variant="secondary" onClick={() => setShowDeleteModal(false)} disabled={deleting}>
-                        Cancelar
-                    </Button>
-                    <Button variant="danger" onClick={handleDeleteReport} disabled={deleting}>
-                        {deleting ? <><Spinner as="span" animation="border" size="sm" className="me-2" />Eliminando...</> : 'Eliminar'}
-                    </Button>
-                </Modal.Footer>
-            </Modal>
 
             <FileViewer
                 show={showFileViewer}

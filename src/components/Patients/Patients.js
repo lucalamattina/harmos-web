@@ -5,6 +5,7 @@ import api from '../../api/api';
 import { PATIENT_SORT } from '../../api/patients';
 import { parseApiError, isForbiddenError, PERMISSION_DENIED_MESSAGE } from '../../utils/apiErrors';
 import { AuthContext } from '../../context/AuthContext';
+import { useConfirm } from '../../context/ConfirmContext';
 import { useMobileDetection, useCardLayout } from '../../hooks/useMobileDetection';
 import { formatNumericDate, formatShortDate } from '../../utils/dateUtils';
 import FileViewer from '../FileViewer/FileViewer';
@@ -74,9 +75,7 @@ const Patients = () => {
     const [pageSize] = useState(10);
     const [totalPages, setTotalPages] = useState(0);
 
-    const [showConfirmModal, setShowConfirmModal] = useState(false);
-    const [confirmMessage, setConfirmMessage] = useState('');
-    const [onConfirm, setOnConfirm] = useState(() => () => {});
+    const confirm = useConfirm();
 
     const [firstNameError, setFirstNameError] = useState('');
     const [lastNameError, setLastNameError] = useState('');
@@ -490,29 +489,27 @@ const Patients = () => {
         setDoctorSpecialty('');
     };
 
-    const showConfirmation = (message, onConfirmAction) => {
-        setConfirmMessage(message);
-        setOnConfirm(() => onConfirmAction);
-        setShowConfirmModal(true);
-    };
-
     const handleDeletePatient = (patient) => {
         if (!isAdmin) {
             setActionError(PERMISSION_DENIED_MESSAGE);
             return;
         }
 
-        showConfirmation('¿Seguro que querés eliminar este paciente?', async () => {
-            try {
-                await api.delete(`/api/patients/${patient.id}`);
-                await fetchPatients();
-            } catch (err) {
-                if (isForbiddenError(err)) {
-                    setActionError(PERMISSION_DENIED_MESSAGE);
-                    return;
+        confirm({
+            title: 'Eliminar paciente',
+            message: `¿Seguro que querés eliminar a ${patient.firstName} ${patient.lastName}?`,
+            onConfirm: async () => {
+                try {
+                    await api.delete(`/api/patients/${patient.id}`);
+                    await fetchPatients();
+                } catch (err) {
+                    if (isForbiddenError(err)) {
+                        setActionError(PERMISSION_DENIED_MESSAGE);
+                        return;
+                    }
+                    setError('Error al eliminar el paciente');
                 }
-                setError('Error al eliminar el paciente');
-            }
+            },
         });
     };
 
@@ -1788,25 +1785,6 @@ const Patients = () => {
                 </Modal.Footer>
             </Modal>
 
-            <Modal show={showConfirmModal} onHide={() => setShowConfirmModal(false)} centered>
-                <Modal.Header closeButton>
-                    <Modal.Title>Confirmar acción</Modal.Title>
-                </Modal.Header>
-                <Modal.Body>
-                    <p>{confirmMessage}</p>
-                </Modal.Body>
-                <Modal.Footer>
-                    <Button variant="secondary" onClick={() => setShowConfirmModal(false)}>
-                        Cancelar
-                    </Button>
-                    <Button variant="danger" onClick={async () => {
-                        setShowConfirmModal(false);
-                        await onConfirm();
-                    }}>
-                        Confirmar
-                    </Button>
-                </Modal.Footer>
-            </Modal>
         </Container>
     );
 };

@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import Reports from './Reports';
 import { AuthContext } from '../../context/AuthContext';
+import { ConfirmProvider } from '../../context/ConfirmContext';
 import api from '../../api/api';
 
 jest.mock('../../api/api', () => ({
@@ -21,7 +22,9 @@ const fakeJwt = (payload) => `x.${btoa(JSON.stringify(payload))}.y`;
 const renderAs = (isAdmin) =>
     render(
         <AuthContext.Provider value={{ isAdmin, currentUser: { id: 42 } }}>
-            <Reports />
+            <ConfirmProvider>
+                <Reports />
+            </ConfirmProvider>
         </AuthContext.Provider>
     );
 
@@ -77,7 +80,9 @@ describe('new report specialty', () => {
         });
         return render(
             <AuthContext.Provider value={{ isAdmin, currentUser }}>
-                <Reports />
+                <ConfirmProvider>
+                    <Reports />
+                </ConfirmProvider>
             </AuthContext.Provider>
         );
     };
@@ -136,7 +141,9 @@ describe('mobile layout', () => {
         });
         return render(
             <AuthContext.Provider value={{ isAdmin, currentUser: { id: 42, specialty: 'Psicopedagogía' } }}>
-                <Reports />
+                <ConfirmProvider>
+                    <Reports />
+                </ConfirmProvider>
             </AuthContext.Provider>
         );
     };

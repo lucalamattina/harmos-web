@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import Scheduler from './Scheduler';
 import { AuthContext } from '../../context/AuthContext';
+import { ConfirmProvider } from '../../context/ConfirmContext';
 import { getSchedules } from '../../api/api';
 
 jest.mock('../../api/api', () => ({
@@ -19,7 +20,9 @@ jest.mock('../../api/api', () => ({
 const renderAs = async ({ isAdmin = false, currentUser = { id: 99, name: 'Sofía Bianchi' } } = {}) => {
     render(
         <AuthContext.Provider value={{ isAdmin, isAuthenticated: true, currentUser }}>
-            <Scheduler />
+            <ConfirmProvider>
+                <Scheduler />
+            </ConfirmProvider>
         </AuthContext.Provider>
     );
     await screen.findByRole('button', { name: 'Limpiar filtros' });

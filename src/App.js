@@ -8,6 +8,7 @@ import React from "react";
 import Scheduler from "./components/Scheduler/Scheduler";
 import LogIn from "./components/LogIn/LogIn";
 import {AuthProvider} from "./context/AuthContext";
+import {ConfirmProvider} from "./context/ConfirmContext";
 import PrivateRoute from "./components/PrivateRoute/PrivateRoute";
 import Patients from "./components/Patients/Patients";
 import ForgotPassword from "./components/ForgotPassword/ForgotPassword";
@@ -22,6 +23,7 @@ const App = () => {
     return (
         <ErrorBoundary>
             <AuthProvider>
+            <ConfirmProvider>
                 <div className="app-container">
                 <Routes>
                     <Route path="/login" element={<LogIn/>}/>
@@ -115,6 +117,7 @@ const App = () => {
                     </Route>
                 </Routes>
             </div>
+            </ConfirmProvider>
         </AuthProvider>
         </ErrorBoundary>
     );

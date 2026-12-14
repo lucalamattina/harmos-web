@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext, useCallback, useRef } from 'rea
 import { Container, Tabs, Tab, Table, Button, Modal, Form, Alert, OverlayTrigger, Tooltip, InputGroup, Card } from 'react-bootstrap';
 import { FaTrash, FaEdit, FaPlus, FaUserPlus, FaExclamationCircle } from 'react-icons/fa';
 import { AuthContext } from '../../context/AuthContext';
+import { useConfirm } from '../../context/ConfirmContext';
 import api from '../../api/api';
 import './AdminPanel.css';
 import Pagination from '../Pagination/Pagination';
@@ -48,9 +49,7 @@ const AdminPanel = () => {
     useEffect(() => {
         setFiltersExpanded(!isMobile);
     }, [isMobile]);
-    const [showConfirmModal, setShowConfirmModal] = useState(false);
-    const [confirmMessage, setConfirmMessage] = useState('');
-    const [onConfirm, setOnConfirm] = useState(() => () => {});
+    const confirm = useConfirm();
 
     const [userFormErrors, setUserFormErrors] = useState({
         firstName: '',
@@ -249,33 +248,35 @@ const AdminPanel = () => {
 
 
 
-    const showConfirmation = (message, onConfirmAction) => {
-        setConfirmMessage(message);
-        setOnConfirm(() => onConfirmAction);
-        setShowConfirmModal(true);
-    };
-
-    const handleDeleteUser = async (userId) => {
-        showConfirmation('¿Seguro que querés eliminar este usuario?', async () => {
-            try {
-                await api.delete(`/api/users/${userId}`);
-                fetchUsers(0);
-            } catch (err) {
-                setError('Error al eliminar usuario');
-            }
+    const handleDeleteUser = (user) => {
+        confirm({
+            title: 'Eliminar usuario',
+            message: `¿Seguro que querés eliminar a ${user.name}?`,
+            onConfirm: async () => {
+                try {
+                    await api.delete(`/api/users/${user.id}`);
+                    fetchUsers(0);
+                } catch (err) {
+                    setError('Error al eliminar usuario');
+                }
+            },
         });
     };
 
     const handleDeleteSpecialty = async (specialtyNameOrObj) => {
         const specialty = typeof specialtyNameOrObj === 'object' ? specialtyNameOrObj : specialties.find(s => s.name === specialtyNameOrObj);
         if (!specialty || !specialty.id) return;
-        showConfirmation('¿Seguro que querés eliminar esta especialidad?', async () => {
-            try {
-                await api.delete(`/api/specialties/${specialty.id}`);
-                fetchSpecialties();
-            } catch (err) {
-                setError('Error al eliminar especialidad');
-            }
+        confirm({
+            title: 'Eliminar especialidad',
+            message: `¿Seguro que querés eliminar la especialidad ${specialty.name}?`,
+            onConfirm: async () => {
+                try {
+                    await api.delete(`/api/specialties/${specialty.id}`);
+                    fetchSpecialties();
+                } catch (err) {
+                    setError('Error al eliminar especialidad');
+                }
+            },
         });
     };
 
@@ -686,7 +687,7 @@ const AdminPanel = () => {
                                                 <Button 
                                                     variant="outline-danger" 
                                                     size="sm"
-                                                    onClick={() => handleDeleteUser(user.id)}
+                                                    onClick={() => handleDeleteUser(user)}
                                                 >
                                                     <FaTrash />
                                                 </Button>
@@ -748,7 +749,7 @@ const AdminPanel = () => {
                                     <Button 
                                         variant="outline-danger" 
                                         size="sm"
-                                        onClick={() => handleDeleteUser(user.id)}
+                                        onClick={() => handleDeleteUser(user)}
                                         title="Eliminar usuario"
                                     >
                                         <FaTrash />
@@ -1143,25 +1144,6 @@ const AdminPanel = () => {
 
 
 
-            <Modal show={showConfirmModal} onHide={() => setShowConfirmModal(false)} centered>
-                <Modal.Header closeButton>
-                    <Modal.Title>Confirmar acción</Modal.Title>
-                </Modal.Header>
-                <Modal.Body>
-                    <p>{confirmMessage}</p>
-                </Modal.Body>
-                <Modal.Footer>
-                    <Button variant="secondary" onClick={() => setShowConfirmModal(false)}>
-                        Cancelar
-                    </Button>
-                    <Button variant="danger" onClick={async () => {
-                        setShowConfirmModal(false);
-                        await onConfirm();
-                    }}>
-                        Confirmar
-                    </Button>
-                </Modal.Footer>
-            </Modal>
         </Container>
     );
 };

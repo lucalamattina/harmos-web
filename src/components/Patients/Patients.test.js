@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import Patients from './Patients';
 import { AuthContext } from '../../context/AuthContext';
+import { ConfirmProvider } from '../../context/ConfirmContext';
 import api from '../../api/api';
 
 // Mock the API module so axios (ESM) is never loaded by Jest.
@@ -44,7 +45,9 @@ const mockGet = (url) => {
 const renderAs = async ({ isAdmin, currentUser = { id: 99, name: 'Sofía Bianchi' } }) => {
     render(
         <AuthContext.Provider value={{ isAdmin, isAuthenticated: true, currentUser }}>
-            <Patients />
+            <ConfirmProvider>
+                <Patients />
+            </ConfirmProvider>
         </AuthContext.Provider>
     );
     // Wait for the list to load.
@@ -132,7 +135,7 @@ describe('Patients – ADMINISTRATOR', () => {
         await renderAs({ isAdmin: true });
 
         fireEvent.click(screen.getByRole('button', { name: 'Eliminar paciente' }));
-        fireEvent.click(await screen.findByRole('button', { name: 'Confirmar' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Eliminar' }));
 
         await waitFor(() => expect(api.delete).toHaveBeenCalledWith('/api/patients/1'));
         expect(screen.queryByText(PERMISSION_MSG)).not.toBeInTheDocument();
@@ -145,7 +148,7 @@ describe('Patients – 403 fallback', () => {
         await renderAs({ isAdmin: true });
 
         fireEvent.click(screen.getByRole('button', { name: 'Eliminar paciente' }));
-        fireEvent.click(await screen.findByRole('button', { name: 'Confirmar' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Eliminar' }));
 
         expect(await screen.findByText(PERMISSION_MSG)).toBeInTheDocument();
         expect(screen.getByText('Ana García')).toBeInTheDocument();
