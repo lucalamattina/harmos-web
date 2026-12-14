@@ -14,13 +14,11 @@
   color: var(--harmos-muted);
 }
 @media (max-width: 576px) {
-  
   .notification-item {
     padding: 0.5rem 0.75rem;
   }
 }
 @media (hover: none) and (pointer: coarse) {
-  
   .notification-item {
     padding: 0.8rem 1rem; /* Área de toque más grande */
   }
@@ -198,4 +196,4 @@
         border-radius: 8px !important;
         margin-top: 5px;
     }
-} 
+}

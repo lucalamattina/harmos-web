@@ -73,7 +73,8 @@
 /* Mobile Responsive Styles */
 @media (max-width: 768px) {
   .navbar-shadow {
-    display: none;  }
+    display: none; /* Ocultar en móviles para dar espacio al menú hamburguesa */
+  }
   
   #headerTitle {
     font-size: 2rem;
@@ -96,7 +97,8 @@
   
   /* Íconos de navegación consistentes en móvil */
   .nav-icon {
-    font-size: 1.5rem !important;  }
+    font-size: 1.5rem !important; /* Tamaño consistente para todos los íconos */
+  }
   
   .nav-icon-button {
     padding: 0.5rem !important; /* Área de toque consistente */
@@ -178,7 +180,8 @@
 /* Touch device optimizations */
 @media (hover: none) and (pointer: coarse) {
   .nav-icon-button {
-    padding: 0.6rem;  }
+    padding: 0.6rem; /* Área de toque más grande */
+  }
 }
 /* High DPI displays */
 @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
