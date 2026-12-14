@@ -189,7 +189,7 @@ input:-webkit-autofill:active {
     }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 576px) {
     .login-box {
         padding: 1.5rem;
     }

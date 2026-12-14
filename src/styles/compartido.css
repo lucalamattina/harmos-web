@@ -286,7 +286,9 @@
     }
 }
 
-@media (min-width: 769px) {
+@media (min-width: 768.02px) {
+    /* 768.02 y no 769: con zoom el ancho puede ser fraccionario (768,5 px)
+     * y quedaría fuera de max-width: 768px y de min-width: 769px. */
     .report-actions .btn {
         min-width: 32px !important;
         height: 32px !important;

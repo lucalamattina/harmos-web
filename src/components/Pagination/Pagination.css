@@ -35,6 +35,8 @@
 }
 
 /* En pantallas angostas entran hasta 9 elementos (página 5 de 12) sin desbordar */
+/* Excepción a los cortes de 400/576: hasta 420 px el paginado se achica
+ * (botones de 36 px). Entre 420 y 576 entra con botones de 40 px. */
 @media (max-width: 420px) {
     .harmos-pagination {
         gap: 0.25rem;
