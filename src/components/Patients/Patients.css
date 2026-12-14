@@ -3,12 +3,6 @@
     min-height: 100vh;
 }
 
-.filter-title {
-    color: var(--harmos-primary);
-    font-weight: 600;
-    margin-bottom: 1rem;
-}
-
 /* Estilos para filtros colapsibles */
 .filters-toggle-btn {
     color: var(--harmos-primary) !important;
@@ -51,28 +45,6 @@
 
 .filters-collapse-section .row {
     margin-top: 0;
-}
-
-.create-button {
-    background: linear-gradient(135deg, var(--harmos-primary) 0%, var(--harmos-primary-dark) 100%);
-    border: none;
-    border-radius: 8px;
-    padding: 0.75rem 1.5rem;
-    font-weight: 600;
-    transition: all 0.3s ease;
-    font-size: 1rem;
-    min-height: 44px; /* Minimum touch target size */
-}
-
-.create-button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(var(--harmos-primary-rgb), 0.3);
-}
-
-.create-button:disabled {
-    background: var(--harmos-muted);
-    transform: none;
-    box-shadow: none;
 }
 
 .patients-table-container {
@@ -160,52 +132,7 @@
     flex: 0 0 32px !important;
 }
 
-
-.table-responsive {
-    border-radius: 8px;
-    overflow: hidden;
-    -webkit-overflow-scrolling: touch;
-}
-
 /* Mobile card layout for better UX */
-.patients-mobile-card {
-    display: none;
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    margin-bottom: 1rem;
-    padding: 1rem;
-    border-left: 4px solid var(--harmos-primary);
-}
-
-.patients-mobile-card h5 {
-    color: var(--harmos-primary);
-    margin-bottom: 0.5rem;
-    font-weight: 600;
-}
-
-.patients-mobile-card .mobile-card-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.5rem 0;
-    border-bottom: 1px solid #f0f0f0;
-}
-
-.patients-mobile-card .mobile-card-row:last-child {
-    border-bottom: none;
-}
-
-.patients-mobile-card .mobile-card-label {
-    font-weight: 600;
-    color: var(--harmos-muted);
-    font-size: 0.9rem;
-}
-
-.patients-mobile-card .mobile-card-value {
-    color: #333;
-    text-align: right;
-}
 
 /* Animaciones */
 @keyframes fadeIn {
@@ -234,12 +161,6 @@
         padding: 0.8rem;
         font-size: 0.95rem;
     }
-
-    
-    .create-button {
-        padding: 0.6rem 1.2rem;
-        font-size: 0.95rem;
-    }
     
     .filters-toggle-btn {
         font-size: 1rem;
@@ -252,29 +173,13 @@
         padding: 1rem;
     }
     
-    .filter-title {
-        font-size: 1.2rem;
-        margin-bottom: 0.8rem;
-    }
-    
     .filters-toggle-btn {
         font-size: 0.95rem;
-    }
-    
-    .create-button {
-        width: 100%;
-        padding: 0.8rem;
-        font-size: 1rem;
-        margin-bottom: 0;
     }
     
     /* Hide table on mobile, show cards instead */
     .patients-table-container {
         display: none;
-    }
-    
-    .patients-mobile-card {
-        display: block;
     }
     
     .patients-table-container .card-header {
@@ -302,38 +207,8 @@
         padding: 0.8rem;
     }
     
-    .filter-title {
-        font-size: 1.1rem;
-    }
-    
     .filters-toggle-btn {
         font-size: 0.9rem;
-    }
-    
-    .create-button {
-        padding: 0.7rem;
-        font-size: 0.95rem;
-    }
-    
-    .patients-mobile-card {
-        padding: 0.8rem;
-        margin-bottom: 0.8rem;
-    }
-    
-    .patients-mobile-card h5 {
-        font-size: 1rem;
-    }
-    
-    .patients-mobile-card .mobile-card-row {
-        padding: 0.4rem 0;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.2rem;
-    }
-    
-    .patients-mobile-card .mobile-card-value {
-        text-align: left;
-        font-weight: 500;
     }
     
     .filters-collapse-section .col-md-3 {
@@ -346,41 +221,12 @@
     .patients-container {
         padding: 0.5rem;
     }
-    
-    .patients-mobile-card {
-        padding: 0.6rem;
-        border-radius: 8px;
-    }
-    
-    .patients-mobile-card h5 {
-        font-size: 0.95rem;
-    }
-    
-    .patients-mobile-card .mobile-card-label,
-    .patients-mobile-card .mobile-card-value {
-        font-size: 0.85rem;
-    }
 }
 
 /* Landscape Mobile */
 @media (max-width: 768px) and (orientation: landscape) {
     .patients-container {
         padding: 0.8rem;
-    }
-    
-    .create-button {
-        width: auto;
-        display: inline-block;
-        margin-right: 1rem;
-    }
-    
-    .patients-mobile-card .mobile-card-row {
-        flex-direction: row;
-        align-items: center;
-    }
-    
-    .patients-mobile-card .mobile-card-value {
-        text-align: right;
     }
     
     .filters-collapse-section .row {
@@ -395,9 +241,6 @@
 
 /* Touch device optimizations */
 @media (hover: none) and (pointer: coarse) {
-    .create-button {
-        min-height: 48px; /* Larger touch target */
-    }
     
     .filters-toggle-btn {
         min-height: 44px;
@@ -416,15 +259,6 @@
     .patients-table tbody tr {
         cursor: pointer;
     }
-    
-    .patients-mobile-card {
-        cursor: pointer;
-        transition: transform 0.2s ease;
-    }
-    
-    .patients-mobile-card:active {
-        transform: scale(0.98);
-    }
 }
 
 /* High contrast mode support */
@@ -432,10 +266,6 @@
     .patients-table th {
         background: #000;
         color: #fff;
-    }
-    
-    .patients-mobile-card {
-        border-left-width: 6px;
     }
     
     .filters-toggle-btn {
@@ -446,9 +276,7 @@
 /* Reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
     .patients-container > *,
-    .create-button,
     .patients-table tbody tr,
-    .patients-mobile-card,
     .filters-toggle-btn,
     .filters-collapse-section {
         animation: none;

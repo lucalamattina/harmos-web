@@ -10,7 +10,6 @@ import FileViewer from '../FileViewer/FileViewer';
 import { MineChip, MineChipField, MineLink } from '../MineFilter/MineFilter';
 import { fetchReportFile, toViewerData, triggerDownload } from '../../utils/reportFiles';
 import './Patients.css';
-import '../Reports/Reports.css';
 import Pagination from '../Pagination/Pagination';
 import { MobileCard, MobileCardActions, MobileCardList, MoreActionsMenu } from '../MobileCards/MobileCards';
 
