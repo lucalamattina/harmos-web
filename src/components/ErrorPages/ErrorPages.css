@@ -97,23 +97,6 @@
     background: linear-gradient(45deg, #c82333, #e8650e);
 }
 
-/* Specific error code colors */
-.text-primary {
-    color: #009A9E !important;
-}
-
-.text-danger {
-    color: #dc3545 !important;
-}
-
-.text-warning {
-    color: #ffc107 !important;
-}
-
-.text-info {
-    color: #17a2b8 !important;
-}
-
 /* Animations */
 @keyframes pulse {
     0% {
@@ -142,17 +125,8 @@
     animation: fadeIn 0.6s ease-out;
 }
 
-/* Countdown and progress bar styles */
-.progress {
-    background-color: rgba(255, 255, 255, 0.3);
-}
-
-.progress-bar {
-    transition: width 1s ease;
-}
-
 /* Spinning animation for retry button */
-.fa-spin {
+.error-page-container .fa-spin {
     animation: fa-spin 1s infinite linear;
 }
 
@@ -209,35 +183,3 @@
         font-size: 0.9rem;
     }
 }
-
-/* Alert styles for error pages */
-.alert {
-    border-radius: 0.5rem;
-    border: none;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.alert-warning {
-    background: linear-gradient(45deg, #fff3cd, #ffeaa7);
-    color: #856404;
-}
-
-.alert-info {
-    background: linear-gradient(45deg, #d1ecf1, #74b9ff);
-    color: #0c5460;
-}
-
-.alert-success {
-    background: linear-gradient(45deg, #d4edda, #00b894);
-    color: #155724;
-}
-
-/* List styles in alerts */
-.alert ul {
-    text-align: left;
-    margin-top: 0.5rem;
-}
-
-.alert li {
-    margin-bottom: 0.25rem;
-} 

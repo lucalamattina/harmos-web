@@ -327,3 +327,107 @@ html {
     display: inline-block;
   }
 }
+
+/* ------------------------------------------------------------------
+ * Reglas sobre clases de Bootstrap que estaban sueltas en Profile.css y
+ * ErrorPages.css. Se mueven tal cual para que lo global quede en un lugar.
+ * Hoy Bootstrap carga después y les gana a la mayoría: sólo tienen efecto
+ * .form-label, el transform de .btn-primary:hover, la sombra y los
+ * degradés de .alert, .alert ul/li y los .text-* (por el !important).
+ * Al cargar Bootstrap primero (paso 5 de C02) hay que decidir cuáles quedan.
+ * ------------------------------------------------------------------ */
+
+.form-label {
+    color: #495057;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.form-control {
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    padding: 0.75rem;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus {
+    border-color: #009A9E;
+    box-shadow: 0 0 0 0.2rem rgba(0, 154, 158, 0.25);
+}
+
+.btn-primary {
+    background-color: #009A9E;
+    border-color: #009A9E;
+    padding: 0.75rem 1.5rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    background-color: #008486;
+    border-color: #008486;
+    transform: translateY(-1px);
+}
+
+.btn-outline-primary {
+    color: #009A9E;
+    border-color: #009A9E;
+}
+
+.btn-outline-primary:hover {
+    background-color: #009A9E;
+    border-color: #009A9E;
+}
+
+.badge {
+    font-size: 0.85rem;
+    padding: 0.4rem 0.7rem;
+}
+
+.alert {
+    border-radius: 0.5rem;
+    margin-bottom: 1.5rem;
+    border: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.alert-warning {
+    background: linear-gradient(45deg, #fff3cd, #ffeaa7);
+    color: #856404;
+}
+
+.alert-info {
+    background: linear-gradient(45deg, #d1ecf1, #74b9ff);
+    color: #0c5460;
+}
+
+.alert-success {
+    background: linear-gradient(45deg, #d4edda, #00b894);
+    color: #155724;
+}
+
+/* List styles in alerts */
+.alert ul {
+    text-align: left;
+    margin-top: 0.5rem;
+}
+
+.alert li {
+    margin-bottom: 0.25rem;
+}
+
+.text-primary {
+    color: #009A9E !important;
+}
+
+.text-danger {
+    color: #dc3545 !important;
+}
+
+.text-warning {
+    color: #ffc107 !important;
+}
+
+.text-info {
+    color: #17a2b8 !important;
+}
