@@ -151,14 +151,6 @@
     color: #495057;
 }
 
-/* Estilos para formularios con errores */
-
-/* Mejoras en el modal de formulario */
-
-/* Estilos para campos requeridos */
-
-/* Estilos para botones en modales */
-
 /* Mobile responsive para usuarios */
 @media (max-width: 768px) {
     .admin-panel {
