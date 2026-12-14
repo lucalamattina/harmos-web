@@ -16,9 +16,10 @@ jest.mock('../../api/api', () => ({
 }));
 
 let mockIsMobile = false;
+let mockShowCards = null; // null: igual que mockIsMobile
 jest.mock('../../hooks/useMobileDetection', () => ({
     useMobileDetection: () => mockIsMobile,
-    useCardLayout: () => mockIsMobile,
+    useCardLayout: () => (mockShowCards ?? mockIsMobile),
 }));
 
 const PERMISSION_MSG = 'No tenés permiso para realizar esta acción';
@@ -279,6 +280,24 @@ describe('Patients – my patients shortcut', () => {
         expect(lastListParams().has('doctorId')).toBe(false);
         expect(screen.queryByRole('button', { name: 'Solo los míos' })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Quitar filtro de mis pacientes' })).not.toBeInTheDocument();
+    });
+});
+
+describe('Patients – tablet layout', () => {
+    beforeEach(() => {
+        mockIsMobile = false;
+        mockShowCards = true;
+    });
+    afterEach(() => {
+        mockShowCards = null;
+    });
+
+    test('shows cards instead of the table, with filters open', async () => {
+        await renderAs({ isAdmin: false });
+
+        expect(screen.queryByRole('table')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Ver paciente Ana García' })).toBeInTheDocument();
+        expect(screen.getByPlaceholderText(/Buscar/i)).toBeVisible();
     });
 });
 
