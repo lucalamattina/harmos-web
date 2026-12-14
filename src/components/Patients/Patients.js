@@ -46,7 +46,7 @@ const Patients = () => {
     const [doctors, setDoctors] = useState([]);
 
     // Estado para filtros colapsibles - inicializar como false y luego ajustar
-    const [filtersExpanded, setFiltersExpanded] = useState(false);
+    const [filtersExpanded, setFiltersExpanded] = useState(!isMobile);
 
     const [doctorSearchTerm, setDoctorSearchTerm] = useState('');
     const [doctorSpecialty, setDoctorSpecialty] = useState('');

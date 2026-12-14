@@ -203,7 +203,7 @@ function Scheduler() {
     }, []);
 
     // Estado para filtros colapsibles - inicializar como false y luego ajustar
-    const [filtersExpanded, setFiltersExpanded] = useState(false);
+    const [filtersExpanded, setFiltersExpanded] = useState(!isMobile);
 
     // Estado para navegación de días - inicializar con lunes por defecto
     const [currentDay, setCurrentDay] = useState(() => {

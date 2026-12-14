@@ -131,7 +131,7 @@ const Reports = () => {
     const [deleting, setDeleting] = useState(false);
 
     // Estado para filtros colapsibles - inicializar como false y luego ajustar
-    const [filtersExpanded, setFiltersExpanded] = useState(false);
+    const [filtersExpanded, setFiltersExpanded] = useState(!isMobile);
 
     // Estado para ordenamiento (default: date desc, mismo comportamiento previo)
     const [sortBy, setSortBy] = useState('date');
