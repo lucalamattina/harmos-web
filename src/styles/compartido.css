@@ -1,0 +1,305 @@
+/* Piezas compartidas entre pantallas.
+ * Estas clases las usan varias pantallas a la vez (Pacientes muestra la
+ * lista de informes de cada paciente, el badge de especialidad aparece en
+ * Pacientes, Informes y Perfil). Antes estaban repartidas en Patients.css,
+ * Reports.css y Profile.css, y Pacientes importaba Reports.css entero.
+ * Mantienen el mismo orden que tenían.
+ *
+ * Ojo: este archivo carga antes que todos los CSS de componentes. Una regla
+ * de un componente con la misma especificidad le gana a la de acá. */
+
+
+.create-button {
+    background: linear-gradient(135deg, var(--harmos-primary) 0%, var(--harmos-primary-dark) 100%);
+    border: none;
+    border-radius: 8px;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    font-size: 1rem;
+    min-height: 44px; /* Minimum touch target size */
+}
+
+.create-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(var(--harmos-primary-rgb), 0.3);
+}
+
+.create-button:disabled {
+    background: var(--harmos-muted);
+    transform: none;
+    box-shadow: none;
+}
+
+.table-responsive {
+    border-radius: 8px;
+    overflow: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 1024px) {
+
+    
+    .create-button {
+        padding: 0.6rem 1.2rem;
+        font-size: 0.95rem;
+    }
+}
+
+@media (max-width: 768px) {
+    
+    .create-button {
+        width: 100%;
+        padding: 0.8rem;
+        font-size: 1rem;
+        margin-bottom: 0;
+    }
+}
+
+@media (max-width: 576px) {
+    
+    .create-button {
+        padding: 0.7rem;
+        font-size: 0.95rem;
+    }
+}
+
+@media (max-width: 768px) and (orientation: landscape) {
+    
+    .create-button {
+        width: auto;
+        display: inline-block;
+        margin-right: 1rem;
+    }
+}
+
+@media (hover: none) and (pointer: coarse) {
+    .create-button {
+        min-height: 48px; /* Larger touch target */
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .create-button {
+        animation: none;
+        transition: none;
+    }
+}
+
+.reports-table {
+    margin: 0;
+}
+
+.reports-table th {
+    background: linear-gradient(135deg, var(--harmos-primary) 0%, var(--harmos-primary-dark) 100%);
+    color: white;
+    border: none;
+    padding: 1rem;
+    font-weight: 600;
+}
+
+.reports-table td {
+    padding: 0.5rem;
+    font-size: 0.9rem;
+    vertical-align: middle;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.reports-table tbody tr:hover {
+    background-color: #f8f9ff;
+    transition: background-color 0.2s ease;
+}
+
+.report-title {
+    font-weight: 600;
+    color: #333;
+}
+
+.report-actions {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+}
+
+.report-actions .btn {
+    border-radius: 6px;
+    transition: all 0.2s ease;
+    padding: 0.25rem 0.5rem;
+    min-width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+}
+
+.report-actions .btn svg {
+    width: 12px;
+    height: 12px;
+}
+
+.report-actions .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.specialty-badge {
+    border-radius: 20px;
+    padding: 0.4rem 0.8rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: var(--harmos-muted);
+}
+
+.empty-state-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    color: #dee2e6;
+}
+
+.create-button {
+    background: linear-gradient(135deg, var(--harmos-primary) 0%, var(--harmos-primary-dark) 100%);
+    border: none;
+    border-radius: 8px;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.create-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(var(--harmos-primary-rgb), 0.3);
+}
+
+.create-button:disabled {
+    background: var(--harmos-muted);
+    transform: none;
+    box-shadow: none;
+}
+
+.date-text {
+    font-size: 0.9rem;
+    color: var(--harmos-muted);
+}
+
+.table-responsive {
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+@media (max-width: 1024px) {
+    
+    .report-actions {
+        gap: 0.2rem;
+    }
+    
+    .report-actions .btn {
+        padding: 0.2rem 0.4rem;
+        min-width: 28px;
+        height: 28px;
+        font-size: 0.75rem;
+    }
+    
+    .report-actions .btn svg {
+        width: 11px;
+        height: 11px;
+    }
+}
+
+@media (max-width: 768px) {
+    
+    .report-actions {
+        gap: 0.2rem !important;
+        flex-direction: row !important;
+        justify-content: center !important;
+        align-items: center !important;
+    }
+    
+    .report-actions .btn {
+        padding: 0 !important;
+        min-width: 40px !important;
+        height: 44px !important;
+        border-radius: 6px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+    
+    .report-actions .btn svg {
+        width: 16px !important;
+        height: 16px !important;
+        margin: 0 !important;
+    }
+    
+    .reports-table td {
+        padding: 0.4rem 0.2rem;
+        font-size: 0.8rem;
+    }
+    
+    .reports-table th {
+        padding: 0.6rem 0.4rem;
+        font-size: 0.85rem;
+    }
+    .reports-table th:first-child,
+    .reports-table td:first-child {
+        max-width: 120px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    
+    .specialty-badge {
+        font-size: 0.7rem;
+        padding: 0.2rem 0.5rem;
+    }
+}
+
+@media (max-width: 576px) {
+    
+    .report-actions {
+        gap: 0.15rem !important;
+        flex-direction: row !important;
+        justify-content: center !important;
+    }
+    
+    .reports-table th:first-child,
+    .reports-table td:first-child {
+        max-width: 100px;
+    }
+}
+
+@media (hover: none) and (pointer: coarse) {
+    .report-actions .btn:hover {
+        transform: none;
+        box-shadow: none;
+    }
+    
+    .report-actions .btn:active {
+        transform: scale(0.95);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+}
+
+@media (min-width: 769px) {
+    .report-actions .btn {
+        min-width: 32px !important;
+        height: 32px !important;
+        margin: 0.1rem;
+    }
+}
+
+.specialty-badge {
+    background-color: var(--harmos-primary) !important;
+    color: white;
+    padding: 0.5rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
