@@ -1,17 +1,23 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import api from '../../api/api';
 
-export const useSpecialties = ({ onError }) => {
+export const useSpecialties = ({ enabled }) => {
     const [specialties, setSpecialties] = useState([]);
+    const [error, setError] = useState('');
 
-    const fetchSpecialties = useCallback(async () => {
+    const reload = useCallback(async () => {
         try {
             const response = await api.get('/api/specialties');
             setSpecialties(response.data);
+            setError('');
         } catch (err) {
-            onError('Error al cargar especialidades');
+            setError('Error al cargar especialidades');
         }
-    }, [onError]);
+    }, []);
 
-    return { specialties, fetchSpecialties };
+    useEffect(() => {
+        if (enabled) reload();
+    }, [enabled, reload]);
+
+    return { specialties, error, reload };
 };

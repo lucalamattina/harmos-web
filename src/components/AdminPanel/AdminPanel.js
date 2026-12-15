@@ -17,6 +17,7 @@ import UserFilters from './UserFilters';
 import UserFormModal from './UserFormModal';
 import UserTable from './UserTable';
 import { useAdminUsers } from './useAdminUsers';
+import { useAssignSpecialty } from './useAssignSpecialty';
 import { useSpecialties } from './useSpecialties';
 import { useSpecialtyForm } from './useSpecialtyForm';
 import { useUserForm } from './useUserForm';
@@ -31,31 +32,19 @@ const AdminPanel = () => {
     const { isAdmin } = useContext(AuthContext);
     const confirm = useConfirm();
     const isMobile = useMobileDetection();
-    const [error, setError] = useState('');
     const [filtersExpanded, setFiltersExpanded] = useState(!isMobile);
-    const [userToAssign, setUserToAssign] = useState(null);
-    const [showAssignModal, setShowAssignModal] = useState(false);
-    const [selectedSpecialty, setSelectedSpecialty] = useState(null);
 
-    const { users, pagination, filters, setFilter, clearFilters, fetchUsers } = useAdminUsers({ onError: setError });
-    const { specialties, fetchSpecialties } = useSpecialties({ onError: setError });
-    const userForm = useUserForm({ onSaved: () => fetchUsers(0) });
-    const specialtyForm = useSpecialtyForm({
-        specialty: selectedSpecialty,
-        setSpecialty: setSelectedSpecialty,
-        onSaved: fetchSpecialties,
-    });
+    const {
+        users, pagination, error: usersError, filters, setFilter, clearFilters, changePage, reload: reloadUsers,
+    } = useAdminUsers({ enabled: isAdmin });
+    const { specialties, error: specialtiesError, reload: reloadSpecialties } = useSpecialties({ enabled: isAdmin });
+    const userForm = useUserForm({ onSaved: reloadUsers });
+    const specialtyForm = useSpecialtyForm({ onSaved: reloadSpecialties });
+    const assignForm = useAssignSpecialty({ onAssigned: reloadUsers });
 
     useEffect(() => {
         setFiltersExpanded(!isMobile);
     }, [isMobile]);
-
-    useEffect(() => {
-        if (isAdmin) {
-            fetchUsers(0, filters);
-            fetchSpecialties();
-        }
-    }, [isAdmin, fetchUsers, fetchSpecialties, filters]);
 
     const handleDeleteUser = (user) => {
         confirm({
@@ -68,7 +57,7 @@ const AdminPanel = () => {
                 } catch (err) {
                     throw deleteError(err, 'Error al eliminar usuario');
                 }
-                fetchUsers(0);
+                reloadUsers();
             },
         });
     };
@@ -83,28 +72,14 @@ const AdminPanel = () => {
                 } catch (err) {
                     throw deleteError(err, 'Error al eliminar especialidad');
                 }
-                fetchSpecialties();
+                reloadSpecialties();
             },
         });
     };
 
-    const handleAssignSpecialty = async (e) => {
-        e.preventDefault();
-        try {
-            await api.post(`/api/users/${userToAssign.id}/specialties/${selectedSpecialty.id}`);
-            setShowAssignModal(false);
-            fetchUsers(0);
-        } catch (err) {
-            setError('Error al asignar especialidad');
-        }
-    };
-
     const userActions = {
         onEdit: userForm.openEdit,
-        onAssign: (user) => {
-            setUserToAssign(user);
-            setShowAssignModal(true);
-        },
+        onAssign: assignForm.open,
         onDelete: handleDeleteUser,
     };
 
@@ -115,7 +90,8 @@ const AdminPanel = () => {
     return (
         <Container className="admin-panel mt-4">
             <h2>Panel de administración</h2>
-            {error && <Alert variant="danger">{error}</Alert>}
+            {usersError && <Alert variant="danger">{usersError}</Alert>}
+            {specialtiesError && <Alert variant="danger">{specialtiesError}</Alert>}
 
             <Tabs defaultActiveKey="users" className="mb-3">
                 <Tab eventKey="users" title="Usuarios">
@@ -140,7 +116,7 @@ const AdminPanel = () => {
                             <Pagination
                                 page={pagination.currentPage}
                                 totalPages={pagination.totalPages}
-                                onChange={(page) => fetchUsers(page)}
+                                onChange={changePage}
                             />
                         </Card.Body>
                     </Card>
@@ -163,14 +139,7 @@ const AdminPanel = () => {
 
             <UserFormModal form={userForm} specialties={specialties} />
             <SpecialtyFormModal form={specialtyForm} />
-            <AssignSpecialtyModal
-                show={showAssignModal}
-                specialties={specialties}
-                selected={selectedSpecialty}
-                onSelect={setSelectedSpecialty}
-                onHide={() => setShowAssignModal(false)}
-                onSubmit={handleAssignSpecialty}
-            />
+            <AssignSpecialtyModal form={assignForm} specialties={specialties} />
         </Container>
     );
 };

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { createSchedule } from '../../api/api';
+import { apiErrorMessage } from '../../utils/apiErrors';
 import { buildCalendarEvent } from './scheduleEvents';
 import { searchDoctors, searchPatients, useNameSearch } from './useNameSearch';
 
@@ -60,7 +61,7 @@ export const useNewSchedule = ({ onCreated }) => {
             }));
             close();
         } catch (err) {
-            setError(err.response?.data?.message || err.message || "Error al crear el horario. Revisá los datos.");
+            setError(apiErrorMessage(err, 'Error al crear el horario. Revisá los datos.'));
         } finally {
             setIsSaving(false);
         }

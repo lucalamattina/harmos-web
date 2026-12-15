@@ -42,6 +42,8 @@ const UserFormModal = ({ form, specialties }) => {
                         type="email"
                         placeholder="correo@ejemplo.com"
                         maxLength={100}
+                        disabled={isEditing}
+                        help={isEditing ? 'El email no se puede cambiar.' : undefined}
                         {...fieldProps('email')}
                     />
                     <ValidatedField
@@ -56,7 +58,7 @@ const UserFormModal = ({ form, specialties }) => {
                         <ValidatedField
                             label="Contraseña"
                             type="password"
-                            placeholder="Contraseña (mínimo 6 caracteres)"
+                            placeholder="Contraseña (mínimo 8 caracteres)"
                             maxLength={50}
                             {...fieldProps('password')}
                         />

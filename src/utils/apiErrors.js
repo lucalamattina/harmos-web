@@ -48,3 +48,10 @@ export function parseApiError(err, fallback = 'Ocurrió un error inesperado') {
     }
     return { fieldErrors: {}, message: fallback, status };
 }
+
+/** The reason given by the API, or the fallback when it did not answer or failed on its side. */
+export function apiErrorMessage(err, fallback) {
+    if (isForbiddenError(err)) return PERMISSION_DENIED_MESSAGE;
+    const { message, status } = parseApiError(err, fallback);
+    return status >= 500 ? fallback : message;
+}

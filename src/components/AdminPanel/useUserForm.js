@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import api from '../../api/api';
 import { useValidatedForm } from '../../hooks/useValidatedForm';
+import { showSaveError } from './showSaveError';
 import { userValidators } from './validation';
 
 const EMPTY_USER = {
@@ -51,18 +52,18 @@ export const useUserForm = ({ onSaved }) => {
         e.preventDefault();
         if (!form.validateAll()) return;
 
-        const { password, ...payload } = form.values;
+        const { email, password, ...payload } = form.values;
         try {
             if (user) {
                 await api.put(`/api/users/${user.id}`, payload);
             } else {
-                await api.post('/api/users', { ...payload, password });
+                await api.post('/api/users', { ...payload, email, password });
             }
             onSaved();
             close();
         } catch (err) {
             console.error('Error al guardar usuario:', err);
-            form.setFormError(err.response?.data?.error || err.response?.data?.message || 'Error al guardar usuario');
+            showSaveError(form, err, 'Error al guardar usuario');
         }
     };
 

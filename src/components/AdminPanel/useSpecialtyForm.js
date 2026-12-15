@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import api from '../../api/api';
 import { useValidatedForm } from '../../hooks/useValidatedForm';
+import { showSaveError } from './showSaveError';
 import { specialtyValidators } from './validation';
 
 const EMPTY_SPECIALTY = { name: '', data: '' };
 
-export const useSpecialtyForm = ({ specialty, setSpecialty, onSaved }) => {
+export const useSpecialtyForm = ({ onSaved }) => {
     const [show, setShow] = useState(false);
+    const [specialty, setSpecialty] = useState(null);
     const { reset: resetForm, ...form } = useValidatedForm(EMPTY_SPECIALTY, specialtyValidators);
 
     const reset = () => {
@@ -44,7 +46,7 @@ export const useSpecialtyForm = ({ specialty, setSpecialty, onSaved }) => {
             close();
         } catch (err) {
             console.error('Error al guardar especialidad:', err);
-            form.setFormError(err.response?.data?.error || err.response?.data?.message || 'Error al guardar especialidad');
+            showSaveError(form, err, 'Error al guardar especialidad');
         }
     };
 

@@ -7,6 +7,7 @@ import { deleteSchedule } from '../../api/api';
 import { AuthContext } from '../../context/AuthContext';
 import { useConfirm } from '../../context/ConfirmContext';
 import { useMobileDetection } from '../../hooks/useMobileDetection';
+import { apiErrorMessage } from '../../utils/apiErrors';
 import FilterCard from '../FilterCard/FilterCard';
 import { MineChip } from '../MineFilter/MineFilter';
 import CardLabelSwitch from './CardLabelSwitch';
@@ -88,7 +89,7 @@ const Scheduler = () => {
                     await deleteSchedule(schedule.id);
                 } catch (err) {
                     console.error("Error deleting schedule:", err);
-                    throw new Error(err.response?.data?.message || 'No se pudo eliminar el horario.');
+                    throw new Error(apiErrorMessage(err, 'No se pudo eliminar el horario.'));
                 }
                 removeEvent(schedule.id);
             },

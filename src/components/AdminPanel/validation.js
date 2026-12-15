@@ -22,7 +22,7 @@ const validatePhone = (value) => {
 
 const validatePassword = (value) => {
     if (isBlank(value)) return 'La contraseña es obligatoria.';
-    if (value.length < 6) return 'La contraseña debe tener al menos 6 caracteres.';
+    if (value.length < 8) return 'La contraseña debe tener al menos 8 caracteres.';
     if (value.length > 50) return 'La contraseña no puede exceder 50 caracteres.';
     return '';
 };
@@ -40,12 +40,11 @@ const editUserValidators = {
         max: 50,
         field: 'El apellido',
     }),
-    email: validateEmail,
     phone: validatePhone,
 };
 
 export const userValidators = (isEditing) =>
-    isEditing ? editUserValidators : { ...editUserValidators, password: validatePassword };
+    isEditing ? editUserValidators : { ...editUserValidators, email: validateEmail, password: validatePassword };
 
 export const specialtyValidators = {
     name: (value) => validateLength(value, {
