@@ -1,11 +1,12 @@
 import React from 'react';
 import { Form, InputGroup } from 'react-bootstrap';
+import { containsText } from '../../utils/text';
 
 const selectedNames = (specialties, selectedIds) =>
     selectedIds.map((id) => specialties.find((specialty) => specialty.id === id)?.name).filter(Boolean).join(', ');
 
 const SpecialtiesSelect = ({ specialties, selectedIds, onToggle, open, onToggleOpen, searchTerm, onSearch }) => {
-    const matches = specialties.filter(({ name }) => name.toLowerCase().includes(searchTerm.toLowerCase()));
+    const matches = specialties.filter(({ name }) => containsText(name, searchTerm));
 
     return (
         <div className="specialties-select-container">

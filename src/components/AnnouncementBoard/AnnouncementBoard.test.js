@@ -423,7 +423,7 @@ describe('AnnouncementBoard – form', () => {
         expect(chosen()).toHaveTextContent('Psicología, Fonoaudiología');
         await chooseSpecialty(form, 'Psicología');
         expect(chosen()).toHaveTextContent(/^Fonoaudiología$/);
-        type(within(form).getByPlaceholderText('Buscar especialidad...'), 'PSICO');
+        type(within(form).getByPlaceholderText('Buscar especialidad...'), 'PSICOLOGIA');
         expect(within(form).getAllByText(/.*/, { selector: '.specialty-item' })).toHaveLength(1);
         fireEvent.click(within(form).getByText('▲'));
         expect(within(form).queryByPlaceholderText('Buscar especialidad...')).not.toBeInTheDocument();
