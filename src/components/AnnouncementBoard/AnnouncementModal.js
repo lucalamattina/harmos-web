@@ -93,7 +93,9 @@ const DetailFiles = ({ files, onPreview, onDownload }) => {
 };
 
 const AnnouncementModal = ({ show, onHide, announcement, authorName }) => {
-    const attachments = useAnnouncementFiles(announcement.id, announcement.images);
+    const attachments = useAnnouncementFiles(announcement?.id, announcement?.images);
+
+    if (!announcement) return null;
 
     return (
         <Modal show={show} onHide={onHide} size="lg" dialogClassName="modal-dialog-responsive" centered>

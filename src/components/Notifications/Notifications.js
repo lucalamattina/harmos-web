@@ -3,7 +3,7 @@ import { Dropdown, Badge, Button, Modal, Alert } from 'react-bootstrap';
 import { FaBell } from 'react-icons/fa';
 import { getNotifications, markNotificationAsRead } from '../../api/notifications';
 import api from '../../api/api';
-import { AnnouncementModal } from '../AnnouncementBoard/AnnouncementBoard';
+import AnnouncementModal from '../AnnouncementBoard/AnnouncementModal';
 import { formatRelativeDate } from '../../utils/dateUtils';
 import { usePeriodicSync } from '../../hooks/usePeriodicSync';
 import './Notifications.css';
