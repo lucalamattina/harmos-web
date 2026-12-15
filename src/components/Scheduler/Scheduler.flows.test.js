@@ -342,6 +342,16 @@ describe('Scheduler – new schedule', () => {
         expect(document.querySelector('.search-results-dropdown')).toBeNull();
     });
 
+    test('picking a suggestion does not submit the form', async () => {
+        const onSubmit = jest.fn((e) => e.preventDefault());
+        document.addEventListener('submit', onSubmit);
+        await renderAs();
+        await openForm();
+        await fillForm();
+        document.removeEventListener('submit', onSubmit);
+        expect(onSubmit).not.toHaveBeenCalled();
+    });
+
     test('a therapist cannot open the form from the calendar', async () => {
         await renderAs({ isAdmin: false });
         expect(mockCalendarProps.selectable).toBe(false);

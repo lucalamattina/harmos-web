@@ -9,7 +9,7 @@ const SearchResults = ({ results, getLabel, onSelect }) => {
     return (
         <ListGroup className="search-results-dropdown">
             {results.map(result => (
-                <ListGroup.Item key={result.id} action onClick={() => onSelect(result)}>
+                <ListGroup.Item key={result.id} action type="button" onClick={() => onSelect(result)}>
                     {getLabel(result)}
                 </ListGroup.Item>
             ))}
