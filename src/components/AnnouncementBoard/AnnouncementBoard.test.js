@@ -274,14 +274,21 @@ describe('AnnouncementBoard – images and files', () => {
         return () => api.get.mockImplementation(previous);
     };
 
-    test('if the detailed images fail, the listed one opens without arrows or counter', async () => {
+    test('if the detailed images fail, the viewer keeps working with the listed ones', async () => {
         failFiles();
         await renderBoard();
         fireEvent.click(screen.getAllByTitle('Click para ver imagen completa')[1]);
         const viewer = await dialog();
         expect(shownImage(viewer, 2)).toHaveAttribute('src', 'https://img/b.png');
-        expect(within(viewer).getAllByRole('button')).toHaveLength(1);
-        expect(within(viewer).queryByText(/ de /)).not.toBeInTheDocument();
+        expect(within(viewer).getByText('2 de 2')).toBeInTheDocument();
+
+        fireEvent.keyDown(document, { key: 'ArrowRight' });
+        expect(shownImage(viewer, 1)).toHaveAttribute('src', 'https://img/a.png');
+
+        fireEvent.click(within(viewer).getAllByRole('button')[0]);
+        await dialogClosed();
+        fireEvent.click(screen.getAllByTitle('Click para ver imagen completa')[0]);
+        expect(shownImage(await dialog(), 1)).toHaveAttribute('src', 'https://img/a.png');
     });
 
     test('a second image opens with its detailed version', async () => {
@@ -437,14 +444,20 @@ describe('AnnouncementBoard – form', () => {
         expect(within(await openNew()).getByText('Nuevo anuncio')).toBeInTheDocument();
     });
 
-    // Known bug kept as is, see C11.
-    test('after cancelling an edit, "Nuevo anuncio" still edits that announcement', async () => {
+    test('after cancelling an edit, "Nuevo anuncio" creates one instead of overwriting the old one', async () => {
         await renderBoard();
         fireEvent.click(within(await openEdit()).getByRole('button', { name: 'Cancelar' }));
         await dialogClosed();
         const form = await openNew();
-        expect(within(form).getByText('Editar anuncio')).toBeInTheDocument();
-        expect(title(form)).toHaveValue('Reunión de equipo');
+        expect(within(form).getByText('Nuevo anuncio')).toBeInTheDocument();
+        expect(title(form)).toHaveValue('');
+        expect(content(form)).toHaveValue('');
+
+        fill(form);
+        save(form);
+        await dialogClosed();
+        expect(api.post).toHaveBeenCalledWith('/api/announcements', expect.objectContaining({ title: 'Anuncio nuevo' }));
+        expect(api.put).not.toHaveBeenCalled();
     });
 
     test('cancelling keeps the draft and clears the errors', async () => {

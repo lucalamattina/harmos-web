@@ -10,16 +10,16 @@ import './Notifications.css';
 
 const Notifications = () => {
     const [notifications, setNotifications] = useState([]);
-    const [unreadCount, setUnreadCount] = useState(0);
     const [selectedAnnouncement, setSelectedAnnouncement] = useState(null);
     const [showAnnouncementModal, setShowAnnouncementModal] = useState(false);
     const [authorName, setAuthorName] = useState('');
     const [error, setError] = useState('');
 
+    const unreadCount = notifications.filter(notif => !notif.read).length;
+
     const handleNotificationsUpdate = useCallback((data) => {
         if (data) {
             setNotifications(data);
-            setUnreadCount(data.filter(notif => !notif.read).length);
             setError('');
         }
     }, []);
@@ -44,13 +44,14 @@ const Notifications = () => {
     const handleNotificationClick = async (notification) => {
         try {
             setError('');
-            await markNotificationAsRead(notification.id);
-            setNotifications(notifications.map(notif => 
-                notif.id === notification.id 
-                    ? { ...notif, read: true }
-                    : notif
-            ));
-            setUnreadCount(prev => Math.max(0, prev - 1));
+            if (!notification.read) {
+                await markNotificationAsRead(notification.id);
+                setNotifications(prev => prev.map(notif =>
+                    notif.id === notification.id
+                        ? { ...notif, read: true }
+                        : notif
+                ));
+            }
 
             if (notification.announcementId) {
                 const announcementResponse = await api.get(`/api/announcements/${notification.announcementId}`);
@@ -145,6 +146,7 @@ const Notifications = () => {
             </Dropdown>
 
             <AnnouncementModal
+                key={selectedAnnouncement?.id}
                 show={showAnnouncementModal}
                 onHide={() => setShowAnnouncementModal(false)}
                 announcement={selectedAnnouncement}

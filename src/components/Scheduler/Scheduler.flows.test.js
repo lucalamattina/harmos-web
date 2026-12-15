@@ -117,7 +117,7 @@ describe('Scheduler – loading', () => {
         ['a failed request', () => getSchedules.mockRejectedValue(new Error('boom')), 'API', 'Error al cargar los horarios.'],
         ['a response that is not a list', () => getSchedules.mockResolvedValue({}), 'API', 'Error al cargar los horarios.'],
         ['a timeout', () => getSchedules.mockRejectedValue(new Error('Timeout: x')), 'TIMEOUT', 'La carga de horarios está tardando demasiado. Revisá tu conexión.'],
-    ])('%s shows the error screen and is saved for debugging', async (_, arrange, type, message) => {
+    ])('%s shows the error screen and is not stored in the browser', async (_, arrange, type, message) => {
         arrange();
         render(
             <AuthContext.Provider value={{ isAdmin: true, currentUser: { id: 99 } }}>
@@ -128,7 +128,8 @@ describe('Scheduler – loading', () => {
         expect(screen.getByText(type)).toBeInTheDocument();
         expect(screen.getByText('fetchSchedules')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: /Reintentar/ })).toBeInTheDocument();
-        expect(JSON.parse(localStorage.getItem('scheduler_errors'))[0].operation).toBe('fetchSchedules');
+        expect(console.error).toHaveBeenCalledWith(expect.stringContaining('fetchSchedules'), expect.anything());
+        expect(localStorage).toHaveLength(0);
     });
 
     test('overlapping loads that fail count as one attempt', async () => {
@@ -211,6 +212,15 @@ describe('Scheduler – filters', () => {
 
         fireEvent.change(screen.getByPlaceholderText('Buscar por nombre de paciente...'), { target: { value: 'J' } });
         await waitFor(() => expect(lastParams()).toEqual({}));
+    });
+
+    test('a failed load with a chosen patient leaves no patient data in the browser or the log', async () => {
+        await renderAs();
+        getSchedules.mockRejectedValue(new Error('boom'));
+        await pickResult('Buscar por nombre de paciente...', 'Juan', 'Juan Gómez');
+        expect(await screen.findByText('fetchSchedules')).toBeInTheDocument();
+        expect(JSON.stringify({ ...localStorage })).not.toContain('Gómez');
+        expect(JSON.stringify(console.error.mock.calls)).not.toContain('Gómez');
     });
 
     test('picking a therapist filters by id and hides users without a role', async () => {

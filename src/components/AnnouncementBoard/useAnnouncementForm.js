@@ -36,7 +36,13 @@ export const useAnnouncementForm = ({ fetchAnnouncements }) => {
         }
     }, [show]);
 
-    const openNew = () => setShow(true);
+    const openNew = () => {
+        if (editing) {
+            setEditing(null);
+            reset();
+        }
+        setShow(true);
+    };
 
     const openEdit = (announcement) => {
         setEditing(announcement);

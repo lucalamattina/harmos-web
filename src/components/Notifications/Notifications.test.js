@@ -76,6 +76,42 @@ describe('Notifications', () => {
         expect(within(dialog).queryByAltText(/^Imagen/)).not.toBeInTheDocument();
     });
 
+    test('the image viewer shows the images of the announcement that is open', async () => {
+        const previous = api.get.getMockImplementation();
+        api.get.mockImplementation(async (url) => {
+            if (url === '/api/announcements/7/files') return { data: { images: [{ url: 'https://img/0-full.png' }], files: [] } };
+            if (url === '/api/announcements/8/files') return { data: { images: [{ url: 'https://img/8-full.png' }], files: [] } };
+            if (url === '/api/announcements/8') return { data: { ...announcement, id: 8, title: 'Cambio de horario', images: ['https://img/8.png'] } };
+            return previous(url);
+        });
+        const openImage = async () => {
+            fireEvent.click(within(await screen.findByRole('dialog')).getByAltText('Imagen 1'));
+            await waitFor(() => expect(screen.getAllByRole('dialog')).toHaveLength(2));
+            return within(screen.getAllByRole('dialog')[1]).getByAltText('Imagen 1');
+        };
+
+        await openMenu();
+        fireEvent.click(screen.getByText('Nuevo anuncio'));
+        expect(await openImage()).toHaveAttribute('src', 'https://img/0.png');
+        fireEvent.click(within(screen.getAllByRole('dialog')[1]).getAllByRole('button')[0]);
+        await waitFor(() => expect(screen.getAllByRole('dialog')).toHaveLength(1));
+        fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cerrar' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+        fireEvent.click(screen.getByRole('button', { name: '1' }));
+        fireEvent.click(screen.getByText('Otro anuncio'));
+        await screen.findByText('Cambio de horario');
+        expect(await openImage()).toHaveAttribute('src', 'https://img/8.png');
+    });
+
+    test('clicking a notification that was already read keeps the unread count', async () => {
+        await openMenu();
+        fireEvent.click(screen.getByText('Otro anuncio'));
+        await screen.findByText('Cambio de horario');
+        expect(screen.getByText('2')).toBeInTheDocument();
+        expect(api.patch).not.toHaveBeenCalled();
+    });
+
     test('a notification without announcement is only marked as read', async () => {
         await openMenu();
         fireEvent.click(screen.getByText('Sesión cancelada'));

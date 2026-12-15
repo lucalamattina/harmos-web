@@ -97,7 +97,7 @@ export const useSchedules = ({ doctorId, patient, currentDay }) => {
                 setErrorDetails(NO_ERROR);
             } catch (err) {
                 logError(ERROR_TYPES.API, 'fetchSchedules', err, {
-                    params: { doctorIdFilter: doctorId, selectedPatientFilter: patient },
+                    params: { doctorId, patientId: patient?.id },
                     networkStatus: isOnline
                 });
 

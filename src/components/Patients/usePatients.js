@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import api from '../../api/api';
 import { PATIENT_SORT } from '../../api/patients';
 
@@ -6,7 +6,6 @@ const PAGE_SIZE = 10;
 
 export const usePatients = ({ isAdmin, currentUser, onReload }) => {
     const [patients, setPatients] = useState([]);
-    const [filteredPatients, setFilteredPatients] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
@@ -22,7 +21,11 @@ export const usePatients = ({ isAdmin, currentUser, onReload }) => {
 
     const myId = onlyMine ? currentUser?.id : null;
 
+    const latestRequest = useRef(0);
+
     const fetchPatients = useCallback(async () => {
+        latestRequest.current += 1;
+        const request = latestRequest.current;
         try {
             const params = new URLSearchParams();
             params.append('page', currentPage);
@@ -45,12 +48,12 @@ export const usePatients = ({ isAdmin, currentUser, onReload }) => {
             }
 
             const response = await api.get(`/api/patients?${params.toString()}`);
-            const patientsData = response.data.content || [];
-            setPatients(patientsData);
-            setFilteredPatients(patientsData);
+            if (request !== latestRequest.current) return;
+            setPatients(response.data.content || []);
             setTotalPages(response.data.totalPages);
             setLoading(false);
         } catch (err) {
+            if (request !== latestRequest.current) return;
             setError('Error al cargar los pacientes');
             setLoading(false);
         }
@@ -60,27 +63,6 @@ export const usePatients = ({ isAdmin, currentUser, onReload }) => {
         fetchPatients();
         onReload();
     }, [fetchPatients, onReload]);
-
-    const debouncedSearch = useCallback(
-        (term) => {
-            if (term.trim() === '') {
-                setFilteredPatients(patients);
-            } else {
-                const filtered = patients.filter(patient =>
-                    (`${patient.firstName} ${patient.lastName}`).toLowerCase().includes(term.toLowerCase())
-                );
-                setFilteredPatients(filtered);
-            }
-        },
-        [patients]
-    );
-
-    useEffect(() => {
-        const timeoutId = setTimeout(() => {
-            debouncedSearch(searchTerm);
-        }, 300);
-        return () => clearTimeout(timeoutId);
-    }, [searchTerm, debouncedSearch]);
 
     const filters = {
         name: searchTerm,
@@ -120,7 +102,7 @@ export const usePatients = ({ isAdmin, currentUser, onReload }) => {
     };
 
     return {
-        patients: filteredPatients,
+        patients,
         loading,
         error,
         setError,

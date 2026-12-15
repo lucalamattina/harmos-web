@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import Patients from './Patients';
 import { AuthContext } from '../../context/AuthContext';
 import { ConfirmProvider } from '../../context/ConfirmContext';
@@ -380,6 +380,33 @@ describe('Patients – list and filters', () => {
         await screen.findByRole('option', { name: 'Psicología' });
         fireEvent.change(screen.getByDisplayValue('Todas las especialidades'), { target: { value: 'Psicología' } });
         await waitFor(() => expect(lastParams().get('specialty')).toBe('Psicología'));
+    });
+
+    test('searching by last name first shows what the API finds', async () => {
+        await renderAs({ isAdmin: true });
+        fireEvent.change(screen.getByPlaceholderText('Buscar paciente por nombre...'), { target: { value: 'García Ana' } });
+        await waitFor(() => expect(lastParams().get('name')).toBe('García Ana'));
+        await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
+        expect(screen.getByText('Ana García')).toBeInTheDocument();
+        expect(screen.queryByText('No se encontraron pacientes con ese nombre')).not.toBeInTheDocument();
+    });
+
+    test('a late response of an earlier search does not replace the latest one', async () => {
+        await renderAs({ isAdmin: true });
+        let answerEarlier;
+        api.get.mockImplementation((url) => {
+            if (!url.startsWith('/api/patients?')) return mockGet(url);
+            const name = new URLSearchParams(url.split('?')[1]).get('name');
+            if (name === 'B') return new Promise((resolve) => { answerEarlier = resolve; });
+            return Promise.resolve({ data: { content: [{ ...patient, firstName: 'Bruno' }], totalPages: 1 } });
+        });
+        const search = screen.getByPlaceholderText('Buscar paciente por nombre...');
+        fireEvent.change(search, { target: { value: 'B' } });
+        fireEvent.change(search, { target: { value: 'Br' } });
+        expect(await screen.findByText('Bruno García')).toBeInTheDocument();
+        await act(async () => answerEarlier({ data: { content: [{ ...patient, firstName: 'Beatriz' }], totalPages: 1 } }));
+        expect(screen.getByText('Bruno García')).toBeInTheDocument();
+        expect(screen.queryByText('Beatriz García')).not.toBeInTheDocument();
     });
 
     test('"Limpiar filtros" goes back to the first page', async () => {

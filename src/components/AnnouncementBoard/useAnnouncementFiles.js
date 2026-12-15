@@ -41,7 +41,7 @@ export const useAnnouncementFiles = (announcementId, listedImages) => {
         try {
             setDetailedImages((await fetchFiles()).images);
         } catch (err) {
-            setDetailedImages([]);
+            console.error('Error al cargar las imágenes:', err);
         }
         if (images.length > 0) {
             selectImage(index);
