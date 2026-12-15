@@ -131,6 +131,21 @@ describe('Scheduler – loading', () => {
         expect(JSON.parse(localStorage.getItem('scheduler_errors'))[0].operation).toBe('fetchSchedules');
     });
 
+    test('overlapping loads that fail count as one attempt', async () => {
+        const rejects = [];
+        getSchedules.mockImplementation(() => new Promise((_, reject) => rejects.push(reject)));
+        render(
+            <AuthContext.Provider value={{ isAdmin: true, currentUser: { id: 99 } }}>
+                <ConfirmProvider><Scheduler /></ConfirmProvider>
+            </AuthContext.Provider>
+        );
+        await waitFor(() => expect(rejects).toHaveLength(2));
+        await act(async () => rejects[0](new Error('boom')));
+        await act(async () => rejects[1](new Error('boom')));
+        expect(screen.getByText('1/3')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /2 intentos restantes/ })).toBeInTheDocument();
+    });
+
     test('offline does not call the API', async () => {
         const onLine = jest.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
         render(

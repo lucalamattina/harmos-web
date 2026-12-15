@@ -43,6 +43,8 @@ export const useSchedules = ({ doctorId, patient, currentDay }) => {
     const [events, setEvents] = useState([]);
     const [error, setError] = useState(null);
     const [errorDetails, setErrorDetails] = useState(NO_ERROR);
+    const retryCountRef = useRef(0);
+    retryCountRef.current = errorDetails.retryCount;
 
     const clearError = () => setErrorDetails(NO_ERROR);
 
@@ -55,6 +57,10 @@ export const useSchedules = ({ doctorId, patient, currentDay }) => {
     };
 
     useEffect(() => {
+        const isOnline = isOnlineRef.current;
+        // Read when the request starts: overlapping requests that fail count as one attempt.
+        const retryCount = retryCountRef.current;
+
         const fetchSchedules = async () => {
             const startTime = performance.now();
             setError(null);
@@ -68,7 +74,7 @@ export const useSchedules = ({ doctorId, patient, currentDay }) => {
 
                 console.log('📅 Parámetros de búsqueda:', params);
 
-                if (!isOnlineRef.current) {
+                if (!isOnline) {
                     throw new Error('Sin conexión a internet');
                 }
 
@@ -92,11 +98,11 @@ export const useSchedules = ({ doctorId, patient, currentDay }) => {
             } catch (err) {
                 logError(ERROR_TYPES.API, 'fetchSchedules', err, {
                     params: { doctorIdFilter: doctorId, selectedPatientFilter: patient },
-                    networkStatus: isOnlineRef.current
+                    networkStatus: isOnline
                 });
 
                 const isTimeout = err.message.includes('Timeout');
-                setErrorDetails((prev) => ({
+                setErrorDetails({
                     hasError: true,
                     type: isTimeout ? ERROR_TYPES.TIMEOUT : ERROR_TYPES.API,
                     message: isTimeout
@@ -104,9 +110,9 @@ export const useSchedules = ({ doctorId, patient, currentDay }) => {
                         : 'Error al cargar los horarios.',
                     lastOperation: 'fetchSchedules',
                     timestamp: new Date(),
-                    retryCount: prev.retryCount + 1,
-                    canRetry: prev.retryCount < 2
-                }));
+                    retryCount: retryCount + 1,
+                    canRetry: retryCount < 2
+                });
                 setError('Error al cargar los horarios.');
             }
         };
