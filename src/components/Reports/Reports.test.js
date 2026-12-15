@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
+import { act, render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import Reports from './Reports';
 import { AuthContext } from '../../context/AuthContext';
 import { ConfirmProvider } from '../../context/ConfirmContext';
@@ -233,7 +233,8 @@ describe('desktop behavior', () => {
         reportsError = null;
         api.get.mockImplementation((url) => {
             if (url.startsWith('/api/reports/all')) {
-                return reportsError ? Promise.reject(reportsError) : Promise.resolve({ data: reportsPage });
+                const page = Number(new URLSearchParams(url.split('?')[1]).get('page'));
+                return reportsError ? Promise.reject(reportsError) : Promise.resolve({ data: { ...reportsPage, currentPage: page } });
             }
             if (url.startsWith('/api/patients')) return Promise.resolve({ data: { content: patients } });
             if (url === '/api/specialties') return Promise.resolve({ data: specialties });
@@ -249,7 +250,7 @@ describe('desktop behavior', () => {
 
     const reportsCalls = () => api.get.mock.calls.map(([u]) => u).filter((u) => u.startsWith('/api/reports/all'));
     const lastReportsParams = () => new URLSearchParams(reportsCalls().pop().split('?')[1]);
-    const rowOf = async (title) => (await screen.findByText(title)).closest('tr');
+    const rowOf = (title) => screen.findByRole('row', { name: new RegExp(`^${title} `) });
 
     test('first load asks for page 0, newest first, 10 per page', async () => {
         renderAs(false);
@@ -416,5 +417,108 @@ describe('desktop behavior', () => {
         const dialog = await screen.findByRole('dialog');
         fireEvent.click(within(dialog).getByRole('button', { name: 'Eliminar' }));
         expect(await screen.findByText(message)).toBeInTheDocument();
+    });
+    // Lets the zero-delay page-0 refetch from the first load run, as it does in a browser before anyone clicks.
+    const goToPage2 = async () => {
+        await screen.findByText('Informe 1');
+        await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+        fireEvent.click(await screen.findByRole('button', { name: 'Página 2' }));
+        await waitFor(() => expect(lastReportsParams().get('page')).toBe('1'));
+        await screen.findByText('Informe 1');
+    };
+
+    test('delete on page 2 reloads page 2', async () => {
+        api.delete.mockResolvedValue({});
+        renderAs(false);
+        await goToPage2();
+        const before = reportsCalls().length;
+        fireEvent.click(within(await rowOf('Informe 1')).getByTitle('Eliminar'));
+        fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Eliminar' }));
+        await waitFor(() => expect(reportsCalls().length).toBeGreaterThan(before));
+        expect(lastReportsParams().get('page')).toBe('1');
+    });
+
+    test('changing a filter on page 2 goes back to page 1', async () => {
+        renderAs(true);
+        await screen.findByRole('option', { name: 'Valentina Ortiz' });
+        await goToPage2();
+        fireEvent.change(screen.getByDisplayValue('Todos los pacientes'), { target: { value: '5' } });
+        await waitFor(() => {
+            expect(lastReportsParams().get('patientId')).toBe('5');
+            expect(lastReportsParams().get('page')).toBe('0');
+        });
+    });
+
+    test('saving an edit reloads the current page', async () => {
+        api.put.mockResolvedValue({});
+        renderAs(false);
+        await goToPage2();
+        fireEvent.click(within(await rowOf('Informe 1')).getByTitle('Editar reporte'));
+        const dialog = await screen.findByRole('dialog');
+        fireEvent.change(within(dialog).getByDisplayValue('Informe 1'), { target: { value: 'Informe 1 corregido' } });
+        const before = reportsCalls().length;
+        fireEvent.click(within(dialog).getByRole('button', { name: /Guardar|Actualizar/ }));
+        await waitFor(() => expect(api.put).toHaveBeenCalledWith('/api/reports/1', expect.any(FormData), expect.anything()));
+        await waitFor(() => expect(reportsCalls().length).toBeGreaterThan(before));
+        expect(lastReportsParams().get('page')).toBe('1');
+    });
+
+    test('creating a report goes back to page 1', async () => {
+        api.post.mockResolvedValue({});
+        renderAs(true);
+        await screen.findByRole('option', { name: 'Valentina Ortiz' });
+        await goToPage2();
+        fireEvent.click(screen.getByRole('button', { name: /Nuevo informe/ }));
+        const dialog = await screen.findByRole('dialog');
+        fireEvent.change(within(dialog).getByPlaceholderText('Título del informe'), { target: { value: 'Informe nuevo' } });
+        fireEvent.change(within(dialog).getByLabelText('Paciente'), { target: { value: '5' } });
+        fireEvent.change(within(dialog).getByLabelText('Especialidad'), { target: { value: '1' } });
+        const file = new File(['%PDF-1.4'], 'informe.pdf', { type: 'application/pdf' });
+        fireEvent.change(dialog.querySelector('input[type="file"]'), { target: { files: [file] } });
+        const before = reportsCalls().length;
+        fireEvent.click(within(dialog).getByRole('button', { name: /Guardar|Crear/ }));
+        await waitFor(() => expect(api.post).toHaveBeenCalledWith('/api/reports', expect.any(FormData), expect.anything()));
+        await waitFor(() => expect(reportsCalls().length).toBeGreaterThan(before));
+        expect(lastReportsParams().get('page')).toBe('0');
+    });
+
+    const withFileResponse = (response) => {
+        const base = api.get.getMockImplementation();
+        api.get.mockImplementation((url) => (url === '/api/reports/1/file' ? response() : base(url)));
+    };
+
+    test('download without a download url says so', async () => {
+        withFileResponse(() => Promise.resolve({ data: { filename: 'informe.pdf', url: 'https://files/informe.pdf' } }));
+        renderAs(false);
+        fireEvent.click(within(await rowOf('Informe 1')).getByTitle('Descargar archivo'));
+        expect(await screen.findByText('URL de descarga no disponible')).toBeInTheDocument();
+    });
+
+    test('a failed download shows the API error', async () => {
+        withFileResponse(() => Promise.reject({ response: { status: 500, data: { error: 'Cloudinary caído' } } }));
+        renderAs(false);
+        fireEvent.click(within(await rowOf('Informe 1')).getByTitle('Descargar archivo'));
+        expect(await screen.findByText('Cloudinary caído')).toBeInTheDocument();
+    });
+
+    test('a failed detail load shows an error', async () => {
+        const base = api.get.getMockImplementation();
+        api.get.mockImplementation((url) => (url === '/api/reports/1' ? Promise.reject(new Error('boom')) : base(url)));
+        renderAs(false);
+        fireEvent.click(within(await rowOf('Informe 1')).getByTitle('Ver detalles'));
+        expect(await screen.findByText('Error al cargar el reporte')).toBeInTheDocument();
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    test('the viewer download button downloads the open report', async () => {
+        const click = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+        renderAs(false);
+        fireEvent.click(within(await rowOf('Informe 2')).getByTitle('Ver archivo'));
+        await screen.findByText('informe.pdf');
+        const calls = api.get.mock.calls.filter(([u]) => u === '/api/reports/2/file').length;
+        fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /^Descargar$/ }));
+        await waitFor(() => expect(click).toHaveBeenCalled());
+        expect(api.get.mock.calls.filter(([u]) => u === '/api/reports/2/file').length).toBe(calls + 1);
+        click.mockRestore();
     });
 });
