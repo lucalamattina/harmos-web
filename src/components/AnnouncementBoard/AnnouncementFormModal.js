@@ -72,7 +72,7 @@ const AnnouncementFormModal = ({ form }) => {
                         help="Formatos permitidos: JPG, PNG, GIF. Tamaño máximo: 5MB por imagen. Podés elegir varias imágenes."
                         onChange={form.changeImages}
                         summary={imageCount > 0 && (
-                            <>{imageCount} imagen{imageCount > 1 ? 'es' : ''} seleccionada{imageCount > 1 ? 's' : ''}</>
+                            <>{imageCount} {imageCount > 1 ? 'imágenes seleccionadas' : 'imagen seleccionada'}</>
                         )}
                     />
                     <AttachmentsField

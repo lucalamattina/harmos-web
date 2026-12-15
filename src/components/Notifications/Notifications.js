@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Dropdown, Badge, Button, Modal, Alert } from 'react-bootstrap';
+import { Dropdown, Badge, Alert } from 'react-bootstrap';
 import { FaBell } from 'react-icons/fa';
 import { getNotifications, markNotificationAsRead } from '../../api/notifications';
 import api from '../../api/api';
@@ -24,7 +24,7 @@ const Notifications = () => {
         }
     }, []);
 
-    const fetchNotifications = async () => {
+    const fetchNotifications = useCallback(async () => {
         try {
             setError('');
             const data = await getNotifications();
@@ -39,7 +39,7 @@ const Notifications = () => {
                 setError('Error al cargar las notificaciones.');
             }
         }
-    };
+    }, [handleNotificationsUpdate]);
 
     const handleNotificationClick = async (notification) => {
         try {
@@ -74,7 +74,7 @@ const Notifications = () => {
         }
     };
 
-    const { syncNow } = usePeriodicSync(
+    usePeriodicSync(
         handleNotificationsUpdate,
         null,
         120000
@@ -82,7 +82,7 @@ const Notifications = () => {
 
     useEffect(() => {
         fetchNotifications();
-    }, []);
+    }, [fetchNotifications]);
 
     return (
         <>

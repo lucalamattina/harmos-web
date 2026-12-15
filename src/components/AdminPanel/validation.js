@@ -53,5 +53,4 @@ export const specialtyValidators = {
         max: 100,
         field: 'El nombre',
     }),
-    data: (value) => (value && value.length > 500 ? 'La descripción no puede exceder 500 caracteres.' : ''),
 };

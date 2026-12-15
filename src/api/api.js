@@ -44,12 +44,6 @@ export const loginUser = async (email, password) => {
   }
 };
 
-export const logoutUser = () => {
-  localStorage.removeItem('token');
-  localStorage.removeItem('refreshToken');
-  window.dispatchEvent(new Event('auth-logout'));
-};
-
 export const requestPasswordReset = async (email) => {
   try {
     const response = await api.post('/api/users/forgot-password', { email });
@@ -59,24 +53,8 @@ export const requestPasswordReset = async (email) => {
   }
 };
 
-
-
 export const getSchedules = async (params = {}) => {
   const response = await api.get('/api/schedules', { params });
-  return response.data;
-};
-
-
-
-export const getUserById = async (id) => {
-  if (!id) throw new Error("User ID is required");
-  const response = await api.get(`/api/users/${id}`);
-  return response.data;
-};
-
-export const getPatientById = async (id) => {
-  if (!id) throw new Error("Patient ID is required");
-  const response = await api.get(`/api/patients/${id}`);
   return response.data;
 };
 
@@ -106,9 +84,5 @@ export const deleteSchedule = async (id) => {
   if (!id) throw new Error("Schedule ID is required");
   await api.delete(`/api/schedules/${id}`);
 };
-
-
-
-
 
 export default api;

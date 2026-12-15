@@ -126,7 +126,7 @@ describe('AnnouncementBoard – list', () => {
         expect(await screen.findByText('Autor: Autor desconocido')).toBeInTheDocument();
         expect(screen.getByText(`${'T'.repeat(50)}...`)).toBeInTheDocument();
         expect(screen.getByText(`${'c'.repeat(150)}...`)).toBeInTheDocument();
-        expect(screen.getByText('2 imagenes')).toBeInTheDocument();
+        expect(screen.getByText('2 imágenes')).toBeInTheDocument();
         expect(screen.getByText('2 archivos adjuntos')).toBeInTheDocument();
     });
 
@@ -168,7 +168,7 @@ describe('AnnouncementBoard – list', () => {
             files: ['', 'https://files/viejo.pdf', { filename: 'un-nombre-larguisimo.pdf' }, file(3), file(4), file(5)],
         }];
         await renderBoard();
-        expect(screen.getByText('8 imagenes')).toBeInTheDocument();
+        expect(screen.getByText('8 imágenes')).toBeInTheDocument();
         expect(screen.getAllByTitle('Click para ver imagen completa')).toHaveLength(6);
         expect(screen.getByText('+2')).toBeInTheDocument();
         expect(screen.getByText('5 archivos adjuntos')).toBeInTheDocument();
@@ -389,7 +389,7 @@ describe('AnnouncementBoard – form', () => {
         expect(within(form).getByText('Fonoaudiología', { selector: '.selected-specialties' })).toBeInTheDocument();
         pick(fileInputs(form)[0], [png, png]);
         pick(fileInputs(form)[1], [pdf]);
-        expect(within(form).getByText('2 imagenes seleccionadas')).toBeInTheDocument();
+        expect(within(form).getByText('2 imágenes seleccionadas')).toBeInTheDocument();
         expect(within(form).getByText('1 archivo seleccionado')).toBeInTheDocument();
         save(form);
 

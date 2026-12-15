@@ -29,7 +29,7 @@ const CardImages = ({ images, onOpen }) => {
         <div className="announcement-images mb-3">
             <small className="text-muted d-block mb-2">
                 <i className="bi bi-images me-1"></i>
-                {images.length} imagen{images.length > 1 ? 'es' : ''}
+                {images.length} {images.length > 1 ? 'imágenes' : 'imagen'}
             </small>
             <div className="d-flex flex-wrap gap-2">
                 {images.slice(0, MAX_IMAGES).map((image, index) => (

@@ -9,12 +9,10 @@ jest.mock('../../api/api', () => ({
     __esModule: true,
     default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn() },
     getSchedules: jest.fn(),
-    getUserById: jest.fn(),
     getUsers: jest.fn(),
     getPatients: jest.fn(),
     createSchedule: jest.fn(),
     deleteSchedule: jest.fn(),
-    getPatientById: jest.fn(),
 }));
 
 // jsdom has no layout, so a slot cannot be dragged on the real calendar.
@@ -342,6 +340,16 @@ describe('Scheduler – new schedule', () => {
         await fillForm();
         await act(() => new Promise((resolve) => setTimeout(resolve, 700)));
         expect(document.querySelector('.search-results-dropdown')).toBeNull();
+    });
+
+    test('picking a suggestion does not submit the form', async () => {
+        const onSubmit = jest.fn((e) => e.preventDefault());
+        document.addEventListener('submit', onSubmit);
+        await renderAs();
+        await openForm();
+        await fillForm();
+        document.removeEventListener('submit', onSubmit);
+        expect(onSubmit).not.toHaveBeenCalled();
     });
 
     test('a therapist cannot open the form from the calendar', async () => {

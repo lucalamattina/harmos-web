@@ -71,8 +71,6 @@ export const usePeriodicSync = (onNotificationsUpdate, onUserUpdate = null, inte
 
         return () => clearInterval(pollInterval);
     }, [isAuthenticated, syncData, intervalMs]);
-
-    return { syncNow: syncData };
 };
 
 export default usePeriodicSync; 

@@ -7,7 +7,7 @@ jest.mock('../../api/api', () => ({
     __esModule: true,
     default: { get: jest.fn(), patch: jest.fn() },
 }));
-jest.mock('../../hooks/usePeriodicSync', () => ({ usePeriodicSync: () => ({ syncNow: () => {} }) }));
+jest.mock('../../hooks/usePeriodicSync', () => ({ usePeriodicSync: () => {} }));
 
 const announcement = {
     id: 7, title: 'Reunión de equipo', content: 'Nos vemos el jueves.', date: '2026-12-10T18:00:00', createdByUserId: 1,

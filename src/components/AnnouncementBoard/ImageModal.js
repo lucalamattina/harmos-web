@@ -10,12 +10,13 @@ const imageSource = (image) => {
     return '';
 };
 
-const ViewerButton = ({ style, onClick, children }) => (
+const ViewerButton = ({ label, style, onClick, children }) => (
     <Button
         variant="link"
         className="position-absolute text-white"
         style={{ ...style, zIndex: 1050, fontSize: '1.5rem' }}
         onClick={onClick}
+        aria-label={label}
     >
         {children}
     </Button>
@@ -38,16 +39,16 @@ const ImageModal = ({ show, onHide, image, imageIndex, totalImages, onPrevious, 
     return (
         <Modal show={show} onHide={onHide} size="xl" centered dialogClassName="image-modal">
             <Modal.Body className="p-0 position-relative" style={{ backgroundColor: 'rgba(0,0,0,0.9)' }}>
-                <ViewerButton style={{ top: '10px', right: '10px' }} onClick={onHide}>
+                <ViewerButton label="Cerrar" style={{ top: '10px', right: '10px' }} onClick={onHide}>
                     <FaTimes />
                 </ViewerButton>
 
                 {totalImages > 1 && (
                     <>
-                        <ViewerButton style={{ top: '50%', left: '10px', transform: 'translateY(-50%)' }} onClick={onPrevious}>
+                        <ViewerButton label="Imagen anterior" style={{ top: '50%', left: '10px', transform: 'translateY(-50%)' }} onClick={onPrevious}>
                             <FaChevronLeft />
                         </ViewerButton>
-                        <ViewerButton style={{ top: '50%', right: '10px', transform: 'translateY(-50%)' }} onClick={onNext}>
+                        <ViewerButton label="Imagen siguiente" style={{ top: '50%', right: '10px', transform: 'translateY(-50%)' }} onClick={onNext}>
                             <FaChevronRight />
                         </ViewerButton>
                     </>

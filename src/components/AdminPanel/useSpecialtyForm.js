@@ -4,7 +4,7 @@ import { useValidatedForm } from '../../hooks/useValidatedForm';
 import { showSaveError } from './showSaveError';
 import { specialtyValidators } from './validation';
 
-const EMPTY_SPECIALTY = { name: '', data: '' };
+const EMPTY_SPECIALTY = { name: '' };
 
 export const useSpecialtyForm = ({ onSaved }) => {
     const [show, setShow] = useState(false);
@@ -23,7 +23,7 @@ export const useSpecialtyForm = ({ onSaved }) => {
 
     const openEdit = (specialtyToEdit) => {
         setSpecialty(specialtyToEdit);
-        form.setValues({ name: specialtyToEdit.name, data: specialtyToEdit.data || '' });
+        form.setValues({ name: specialtyToEdit.name });
         setShow(true);
     };
 
