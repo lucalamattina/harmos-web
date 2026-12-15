@@ -92,7 +92,7 @@ const DetailFiles = ({ files, onPreview, onDownload }) => {
     );
 };
 
-const AnnouncementModal = ({ show, onHide, announcement, authorName }) => {
+const AnnouncementModal = ({ show, onHide, announcement, authorName = 'Cargando...' }) => {
     const attachments = useAnnouncementFiles(announcement?.id, announcement?.images);
 
     if (!announcement) return null;

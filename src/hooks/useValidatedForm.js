@@ -57,7 +57,7 @@ export const useValidatedForm = (emptyValues, validators) => {
         validateAll,
         clearErrors,
         reset,
-        isBlocked: Object.values(errors).some(Boolean) && Object.values(touched).some(Boolean),
+        isBlocked: Object.keys(errors).some((name) => touched[name] && errors[name]),
         fieldProps: (name) => ({
             value: values[name],
             error: touched[name] && errors[name] ? errors[name] : '',

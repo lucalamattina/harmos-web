@@ -15,6 +15,7 @@ const announcement = {
 };
 const notifications = [
     { id: 1, message: 'Nuevo anuncio', date: '2026-12-10T18:00:00', read: false, announcementId: 7 },
+    { id: 3, message: 'Otro anuncio', date: '2026-12-10T18:00:00', read: true, announcementId: 8 },
     { id: 2, message: 'Sesión cancelada', date: '2026-12-10T18:00:00', read: false },
 ];
 
@@ -31,6 +32,7 @@ beforeEach(() => {
     api.get.mockImplementation(async (url) => {
         if (url.startsWith('/api/notifications')) return { data: notifications };
         if (url === '/api/announcements/7') return { data: announcement };
+        if (url === '/api/announcements/8') return { data: { ...announcement, id: 8, title: 'Cambio de horario', images: [] } };
         if (url === '/api/users/1') return { data: { name: 'Ana Paz' } };
         throw new Error(`unexpected ${url}`);
     });
@@ -58,6 +60,20 @@ describe('Notifications', () => {
 
         fireEvent.click(within(dialog).getByRole('button', { name: 'Cerrar' }));
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    });
+
+    test('opens another announcement after closing the first one', async () => {
+        await openMenu();
+        fireEvent.click(screen.getByText('Nuevo anuncio'));
+        fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cerrar' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+        fireEvent.click(screen.getByRole('button', { name: '1' }));
+        fireEvent.click(screen.getByText('Otro anuncio'));
+        const dialog = await screen.findByRole('dialog');
+        expect(within(dialog).getByText('Cambio de horario')).toBeInTheDocument();
+        expect(within(dialog).queryByText('Reunión de equipo')).not.toBeInTheDocument();
+        expect(within(dialog).queryByAltText(/^Imagen/)).not.toBeInTheDocument();
     });
 
     test('a notification without announcement is only marked as read', async () => {

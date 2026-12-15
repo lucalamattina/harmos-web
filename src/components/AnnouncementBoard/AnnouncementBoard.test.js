@@ -268,6 +268,57 @@ describe('AnnouncementBoard – images and files', () => {
         expect(await screen.findByText(message, { selector: 'p' })).toBeInTheDocument();
     });
 
+    const failFiles = () => {
+        const previous = api.get.getMockImplementation();
+        api.get.mockImplementation((url) => (/files$/.test(url) ? Promise.reject(new Error('boom')) : previous(url)));
+        return () => api.get.mockImplementation(previous);
+    };
+
+    test('if the detailed images fail, the listed one opens without arrows or counter', async () => {
+        failFiles();
+        await renderBoard();
+        fireEvent.click(screen.getAllByTitle('Click para ver imagen completa')[1]);
+        const viewer = await dialog();
+        expect(shownImage(viewer, 2)).toHaveAttribute('src', 'https://img/b.png');
+        expect(within(viewer).getAllByRole('button')).toHaveLength(1);
+        expect(within(viewer).queryByText(/ de /)).not.toBeInTheDocument();
+    });
+
+    test('a second image opens with its detailed version', async () => {
+        await renderBoard();
+        fireEvent.click(screen.getAllByTitle('Click para ver imagen completa')[0]);
+        fireEvent.click(within(await dialog()).getAllByRole('button')[0]);
+        await dialogClosed();
+        fireEvent.click(screen.getAllByTitle('Click para ver imagen completa')[1]);
+        expect(shownImage(await dialog(), 2)).toHaveAttribute('src', 'https://img/b-full.png');
+    });
+
+    test('a viewer error is gone when another file is opened', async () => {
+        const restore = failFiles();
+        await renderBoard();
+        fireEvent.click(screen.getAllByTitle('Ver archivo')[0]);
+        await screen.findByText('Error al cargar el archivo', { selector: 'p' });
+        fireEvent.keyDown(await dialog(), { key: 'Escape' });
+        await dialogClosed();
+        restore();
+        fireEvent.click(screen.getAllByTitle('Ver archivo')[1]);
+        const viewer = await dialog();
+        await waitFor(() => expect(within(viewer).getAllByText(/doc2\.pdf/).length).toBeGreaterThan(0));
+        expect(within(viewer).queryByText('Error al cargar el archivo', { selector: 'p' })).not.toBeInTheDocument();
+    });
+
+    test('a file without a signed link is not downloaded', async () => {
+        const previous = api.get.getMockImplementation();
+        api.get.mockImplementation(async (url) => (
+            /files$/.test(url) ? { data: { files: [{ url: 'https://files/f1.pdf' }, file(2)] } } : previous(url)
+        ));
+        await renderBoard();
+        fireEvent.click(screen.getAllByTitle('Descargar archivo')[0]);
+        fireEvent.click(screen.getAllByTitle('Descargar archivo')[1]);
+        await waitFor(() => expect(triggerDownload).toHaveBeenCalled());
+        expect(triggerDownload.mock.calls).toEqual([['https://files/f2.pdf?dl', 'doc2.pdf']]);
+    });
+
     test('a failed download does nothing visible', async () => {
         const previous = api.get.getMockImplementation();
         api.get.mockImplementation((url) => (/files$/.test(url) ? Promise.reject(new Error('boom')) : previous(url)));
@@ -292,6 +343,15 @@ describe('AnnouncementBoard – detail', () => {
         expect(within(detail).getByText(/10 de diciembre de 2026/)).toBeInTheDocument();
         fireEvent.click(within(detail).getByRole('button', { name: 'Cerrar' }));
         await dialogClosed();
+    });
+
+    test('the image count includes the empty ones', async () => {
+        list = [{ ...meeting, images: ['https://img/a.png', ''] }];
+        await renderBoard();
+        fireEvent.click(screen.getByText('Reunión de equipo'));
+        const detail = await dialog();
+        expect(within(detail).getByText('Imágenes (2)')).toBeInTheDocument();
+        expect(within(detail).getAllByAltText(/^Imagen/)).toHaveLength(1);
     });
 
     test('without attachments shows only the text, not cut', async () => {
@@ -471,6 +531,7 @@ describe('AnnouncementBoard – form', () => {
         ['404', { status: 404 }, 'El anuncio ya no existe.', 2],
         ['500', { status: 500, data: { error: 'Error interno' } }, 'Error al guardar el anuncio: Error interno', 1],
         ['400 on a field', { status: 400, data: { errors: { title: 'Título inválido' } } }, 'Título inválido', 1],
+        ['400 on the content', { status: 400, data: { errors: { content: 'Contenido inválido' } } }, 'Contenido inválido', 1],
         ['400 on another field', { status: 400, data: { errors: { date: 'inválida' } } }, 'date: inválida', 1],
     ])('a %s error stays in the form', async (_, response, message, requests) => {
         api.post.mockRejectedValue({ response });
@@ -481,6 +542,81 @@ describe('AnnouncementBoard – form', () => {
         expect(await within(form).findByText(message)).toBeInTheDocument();
         expect(title(form)).toHaveValue('Anuncio nuevo');
         await waitFor(() => expect(listRequests()).toHaveLength(requests));
+    });
+
+    test('a 400 on the title and another field shows both messages', async () => {
+        api.post.mockRejectedValue({ response: { status: 400, data: { errors: { title: 'Título inválido', date: 'inválida' } } } });
+        await renderBoard();
+        const form = await openNew();
+        fill(form);
+        save(form);
+        expect(await within(form).findByText('Título inválido')).toBeInTheDocument();
+        expect(within(form).getByText('date: inválida')).toBeInTheDocument();
+    });
+
+    test('a field error that arrives after closing does not block the next attempt', async () => {
+        let fail;
+        api.post.mockReturnValue(new Promise((_, reject) => { fail = reject; }));
+        await renderBoard();
+        const form = await openNew();
+        fill(form);
+        save(form);
+        await within(form).findByRole('button', { name: 'Guardando...' });
+        fireEvent.click(within(form).getByRole('button', { name: 'Close' }));
+        await dialogClosed();
+        await act(async () => fail({ response: { status: 400, data: { errors: { title: 'Título inválido' } } } }));
+        const reopened = await openNew();
+        fireEvent.blur(content(reopened));
+        expect(within(reopened).getByRole('button', { name: 'Guardar' })).toBeEnabled();
+    });
+
+    test('retrying a failed edit updates the same announcement', async () => {
+        api.put.mockRejectedValueOnce({ response: { status: 500, data: { error: 'Error interno' } } });
+        await renderBoard();
+        const form = await openEdit();
+        save(form);
+        await within(form).findByText('Error al guardar el anuncio: Error interno');
+        save(form);
+        await dialogClosed();
+        expect(api.put.mock.calls.map(([url]) => url)).toEqual(['/api/announcements/1', '/api/announcements/1']);
+        expect(api.post).not.toHaveBeenCalled();
+    });
+
+    test('attachments added while editing are uploaded to that announcement', async () => {
+        await renderBoard();
+        const form = await openEdit();
+        pick(fileInputs(form)[0], [png]);
+        pick(fileInputs(form)[1], [pdf]);
+        save(form);
+        await dialogClosed();
+        expect(api.post).toHaveBeenCalledTimes(1);
+        const [url, formData] = api.post.mock.calls[0];
+        expect(url).toBe('/api/announcements/1/files');
+        expect(formData.getAll('images')).toEqual([png]);
+        expect(formData.getAll('files')).toEqual([pdf]);
+    });
+
+    test('a failed upload keeps the form open with the error', async () => {
+        api.post.mockImplementation(async (url) => {
+            if (/files$/.test(url)) throw Object.assign(new Error('boom'), { response: { status: 500, data: { error: 'Sin espacio' } } });
+            return { data: { id: 30 } };
+        });
+        await renderBoard();
+        const form = await openNew();
+        fill(form);
+        pick(fileInputs(form)[0], [png]);
+        save(form);
+        expect(await within(form).findByText('Error al guardar el anuncio: Sin espacio')).toBeInTheDocument();
+        expect(title(form)).toHaveValue('Anuncio nuevo');
+    });
+
+    test('a valid file can replace a rejected one', async () => {
+        await renderBoard();
+        const form = await openNew();
+        pick(fileInputs(form)[1], [exe]);
+        expect(within(form).queryByText(/archivos? seleccionado/)).not.toBeInTheDocument();
+        pick(fileInputs(form)[1], [pdf]);
+        expect(within(form).getByText('1 archivo seleccionado')).toBeInTheDocument();
     });
 
     test('without a session it does not save', async () => {
