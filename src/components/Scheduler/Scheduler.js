@@ -12,6 +12,7 @@ import {Button, Form, Modal, Spinner, Container, Alert, ListGroup, InputGroup, C
 import { getSchedules, getUserById, getUsers, getPatients, createSchedule, deleteSchedule, getPatientById } from "../../api/api";
 import { es } from 'date-fns/locale';
 import { AuthContext } from "../../context/AuthContext";
+import { useConfirm } from "../../context/ConfirmContext";
 import { useMobileDetection } from '../../hooks/useMobileDetection';
 import { buildCalendarEvent, cardTitle } from './scheduleEvents';
 import { MineChip, MineChipField, MineLink } from '../MineFilter/MineFilter';
@@ -266,12 +267,8 @@ function Scheduler() {
     const [isSearchingPatients, setIsSearchingPatients] = useState(false);
     const [saveError, setSaveError] = useState('');
 
-    const [isDeleting, setIsDeleting] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
-    const [deleteError, setDeleteError] = useState('');
-
-    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-    const [scheduleToDelete, setScheduleToDelete] = useState(null);
+    const confirm = useConfirm();
 
 
     const [error, setError] = useState(null);
@@ -535,36 +532,26 @@ function Scheduler() {
     };
 
     const handleDeleteScheduleClick = () => {
-        setScheduleToDelete(seeEvent);
-        setShowDeleteConfirm(true);
-    };
-
-    const confirmDeleteSchedule = async () => {
-        if (!scheduleToDelete?.id) {
-            setDeleteError("No se ha seleccionado ningún horario para eliminar.");
-            return;
-        }
-
-        setIsDeleting(true);
-        setDeleteError('');
-
-        try {
-            await deleteSchedule(scheduleToDelete.id);
-            
-            setAllEvents(prev => prev.filter(event => event.id !== scheduleToDelete.id));
-            
-            setShowDeleteConfirm(false);
-            handleClose(); 
-            setScheduleToDelete(null);
-
-        } catch (err) {
-            const errorMessage = err.response?.data?.message || err.message || "Ocurrió un error inesperado al eliminar el horario.";
-            setDeleteError(errorMessage);
-            console.error("Error deleting schedule:", err);
-            // Keep the confirmation modal open to show the error.
-        } finally {
-            setIsDeleting(false);
-        }
+        const schedule = seeEvent;
+        handleClose();
+        confirm({
+            title: 'Eliminar horario',
+            message: (
+                <>
+                    <p>¿Seguro que querés eliminar este horario?</p>
+                    <p className="mb-0"><strong>{schedule.doctorName} con {schedule.patientName}</strong></p>
+                </>
+            ),
+            onConfirm: async () => {
+                try {
+                    await deleteSchedule(schedule.id);
+                } catch (err) {
+                    console.error("Error deleting schedule:", err);
+                    throw new Error(err.response?.data?.message || 'No se pudo eliminar el horario.');
+                }
+                setAllEvents(prev => prev.filter(event => event.id !== schedule.id));
+            },
+        });
     };
 
     useEffect(() => {
@@ -1017,31 +1004,6 @@ function Scheduler() {
                 </Modal.Footer>
             </Modal>
 
-            <Modal show={showDeleteConfirm} onHide={() => setShowDeleteConfirm(false)} centered>
-                <Modal.Header closeButton>
-                    <Modal.Title>Confirmar eliminación</Modal.Title>
-                </Modal.Header>
-                <Modal.Body>
-                    {deleteError && <Alert variant="danger">{deleteError}</Alert>}
-                    <p>¿Seguro que querés eliminar este horario?</p>
-                    <p><strong>{scheduleToDelete?.doctorName} con {scheduleToDelete?.patientName}</strong></p>
-                </Modal.Body>
-                <Modal.Footer>
-                    <Button 
-                        variant="secondary" 
-                        onClick={() => {
-                            setShowDeleteConfirm(false);
-                            setDeleteError('');
-                        }}
-                        disabled={isDeleting}
-                    >
-                        Cancelar
-                    </Button>
-                    <Button variant="danger" onClick={confirmDeleteSchedule} disabled={isDeleting}>
-                        {isDeleting ? <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" /> : 'Eliminar'}
-                    </Button>
-                </Modal.Footer>
-            </Modal>
         </Container>
     );
 }
