@@ -15,7 +15,7 @@ import NewScheduleModal from './NewScheduleModal';
 import ScheduleCalendar from './ScheduleCalendar';
 import ScheduleDetailModal from './ScheduleDetailModal';
 import ScheduleFilters from './ScheduleFilters';
-import SchedulerErrorScreen from './SchedulerErrorScreen';
+import ScheduleLoadError from './ScheduleLoadError';
 import { useCardLabel } from './useCardLabel';
 import { useNewSchedule } from './useNewSchedule';
 import { useScheduleFilters } from './useScheduleFilters';
@@ -31,7 +31,7 @@ const Scheduler = () => {
     // Avoids rendering the calendar before the first mobile detection.
     const [isInitialized, setIsInitialized] = useState(false);
     const [filtersExpanded, setFiltersExpanded] = useState(!isMobile);
-    const [currentDay, setCurrentDay] = useState(currentMonday);
+    const [currentDay] = useState(currentMonday);
     const [showDetails, setShowDetails] = useState(false);
     const [selectedEvent, setSelectedEvent] = useState(null);
 
@@ -41,16 +41,12 @@ const Scheduler = () => {
     }, []);
 
     useEffect(() => {
-        if (isInitialized) setCurrentDay(currentMonday());
-    }, [isInitialized]);
-
-    useEffect(() => {
         if (isInitialized) setFiltersExpanded(!isMobile);
     }, [isMobile, isInitialized]);
 
     const filters = useScheduleFilters({ isAdmin, currentUser });
     const { showMineChip } = filters;
-    const { events, addEvent, removeEvent, error, errorDetails, clearError, retry } = useSchedules({
+    const { events, addEvent, removeEvent, error, isLoading, retry } = useSchedules({
         doctorId: filters.doctorId,
         patient: filters.selectedPatient,
         currentDay,
@@ -96,16 +92,6 @@ const Scheduler = () => {
         });
     };
 
-    if (errorDetails.hasError) {
-        return <SchedulerErrorScreen details={errorDetails} onRetry={retry} onClose={clearError} />;
-    }
-
-    if (error) return (
-        <Container className="d-flex justify-content-center align-items-center" style={{ minHeight: '200px' }}>
-            <Alert variant="danger" className="text-center">{error}</Alert>
-        </Container>
-    );
-
     if (!isInitialized) {
         return (
             <Container className="d-flex justify-content-center align-items-center" style={{ minHeight: '200px' }}>
@@ -149,15 +135,19 @@ const Scheduler = () => {
                     </div>
                 </Card.Header>
                 <Card.Body>
-                    <ScheduleCalendar
-                        events={events}
-                        date={currentDay}
-                        cardLabel={cardLabel}
-                        isMobile={isMobile}
-                        selectable={isAdmin}
-                        onSelectEvent={handleSelectEvent}
-                        onSelectSlot={handleSelectSlot}
-                    />
+                    {error ? (
+                        <ScheduleLoadError message={error} isLoading={isLoading} onRetry={retry} />
+                    ) : (
+                        <ScheduleCalendar
+                            events={events}
+                            date={currentDay}
+                            cardLabel={cardLabel}
+                            isMobile={isMobile}
+                            selectable={isAdmin}
+                            onSelectEvent={handleSelectEvent}
+                            onSelectSlot={handleSelectSlot}
+                        />
+                    )}
                 </Card.Body>
             </Card>
 

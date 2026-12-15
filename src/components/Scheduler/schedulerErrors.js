@@ -1,7 +1,6 @@
 export const ERROR_TYPES = {
     NETWORK: 'NETWORK',
     API: 'API',
-    TIMEOUT: 'TIMEOUT',
 };
 
 export const logError = (type, operation, error, additionalInfo = {}) => {

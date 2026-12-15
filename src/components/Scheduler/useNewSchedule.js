@@ -25,10 +25,8 @@ export const useNewSchedule = ({ onCreated }) => {
 
     const close = () => {
         setValues(EMPTY);
-        doctorSearch.setTerm('');
-        patientSearch.setTerm('');
-        doctorSearch.clearResults();
-        patientSearch.clearResults();
+        doctorSearch.choose('');
+        patientSearch.choose('');
         setError('');
         setShow(false);
     };
