@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { parseApiError } from '../../utils/apiErrors';
-import { fetchReportFile, toViewerData, triggerDownload } from '../../utils/reportFiles';
+import { parseApiError } from '../utils/apiErrors';
+import { fetchReportFile, toViewerData, triggerDownload } from '../utils/reportFiles';
 
-export const useReportFile = (setError) => {
+export const useReportFile = ({ onError, missingUrlMessage, fallbackFilename }) => {
     const [show, setShow] = useState(false);
     const [fileData, setFileData] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
@@ -30,19 +30,26 @@ export const useReportFile = (setError) => {
         try {
             const file = await fetchReportFile(report.id);
             if (!file?.download_url) {
-                setError('URL de descarga no disponible');
+                onError(missingUrlMessage);
                 return;
             }
-            triggerDownload(file.download_url, file.filename || 'reporte');
+            triggerDownload(file.download_url, file.filename || fallbackFilename);
         } catch (error) {
             console.error('Error al descargar archivo:', error);
-            setError(parseApiError(error, 'Error al descargar el archivo').message);
+            onError(parseApiError(error, 'Error al descargar el archivo').message);
         }
+    };
+
+    const hide = () => {
+        setShow(false);
+        setFileData(null);
+        setViewerError(null);
+        setReportId(null);
     };
 
     const viewerProps = {
         show,
-        onHide: () => setShow(false),
+        onHide: hide,
         fileData,
         isLoading,
         error: viewerError,

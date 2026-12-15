@@ -342,3 +342,365 @@ describe('Patients – mobile layout', () => {
         expect(await within(dialog).findByText('Dra. Pérez')).toBeInTheDocument();
     });
 });
+
+describe('Patients – list and filters', () => {
+    const patientCalls = () => api.get.mock.calls.map(([u]) => u).filter((u) => u.startsWith('/api/patients?'));
+    const lastParams = () => new URLSearchParams(patientCalls().pop().split('?')[1]);
+
+    beforeEach(() => {
+        api.get.mockImplementation((url) => {
+            if (url === '/api/specialties') return Promise.resolve({ data: [{ id: 3, name: 'Psicología' }] });
+            if (url.startsWith('/api/patients?')) return Promise.resolve({ data: { content: [patient], totalPages: 3 } });
+            return mockGet(url);
+        });
+    });
+
+    test('first load asks for page 0, 10 per page, sorted', async () => {
+        await renderAs({ isAdmin: true });
+        const params = lastParams();
+        expect(params.get('page')).toBe('0');
+        expect(params.get('size')).toBe('10');
+        expect(params.getAll('sort').length + params.getAll('sortBy').length).toBeGreaterThan(0);
+        expect(screen.getByText('1234567')).toBeInTheDocument();
+        expect(screen.getByText('Activo', { selector: 'span' })).toBeInTheDocument();
+    });
+
+    test('name, status and specialty filters are sent and reset the page', async () => {
+        await renderAs({ isAdmin: true });
+        fireEvent.click(screen.getByRole('button', { name: 'Página 2' }));
+        await waitFor(() => expect(lastParams().get('page')).toBe('1'));
+
+        fireEvent.change(screen.getByPlaceholderText('Buscar paciente por nombre...'), { target: { value: 'Ana' } });
+        await waitFor(() => expect(lastParams().get('name')).toBe('Ana'));
+        expect(lastParams().get('page')).toBe('0');
+
+        fireEvent.change(screen.getByDisplayValue('Todos los estados'), { target: { value: 'INACTIVE' } });
+        await waitFor(() => expect(lastParams().get('status')).toBe('INACTIVE'));
+
+        await screen.findByRole('option', { name: 'Psicología' });
+        fireEvent.change(screen.getByDisplayValue('Todas las especialidades'), { target: { value: 'Psicología' } });
+        await waitFor(() => expect(lastParams().get('specialty')).toBe('Psicología'));
+    });
+
+    test('"Limpiar filtros" goes back to the first page', async () => {
+        await renderAs({ isAdmin: true });
+        fireEvent.click(screen.getByRole('button', { name: 'Página 2' }));
+        await waitFor(() => expect(lastParams().get('page')).toBe('1'));
+        fireEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
+        await waitFor(() => expect(lastParams().get('page')).toBe('0'));
+    });
+
+    test('status options use the Spanish labels', async () => {
+        await renderAs({ isAdmin: true });
+        expect(await screen.findByRole('option', { name: 'Inactivo' })).toHaveValue('INACTIVE');
+    });
+
+    test('an empty page shows the empty message', async () => {
+        api.get.mockImplementation((url) => (url.startsWith('/api/patients?')
+            ? Promise.resolve({ data: { content: [], totalPages: 0 } })
+            : mockGet(url)));
+        render(
+            <AuthContext.Provider value={{ isAdmin: true, currentUser: { id: 1 } }}>
+                <ConfirmProvider><Patients /></ConfirmProvider>
+            </AuthContext.Provider>
+        );
+        expect(await screen.findByText('No se encontraron pacientes con ese nombre')).toBeInTheDocument();
+    });
+
+    test('a failed load replaces the page with an error', async () => {
+        api.get.mockImplementation((url) => (url.startsWith('/api/patients?') ? Promise.reject(new Error('boom')) : mockGet(url)));
+        render(
+            <AuthContext.Provider value={{ isAdmin: true, currentUser: { id: 1 } }}>
+                <ConfirmProvider><Patients /></ConfirmProvider>
+            </AuthContext.Provider>
+        );
+        expect(await screen.findByText('Error al cargar los pacientes')).toBeInTheDocument();
+        expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    });
+
+    test('delete reloads the list', async () => {
+        api.delete.mockResolvedValue({});
+        await renderAs({ isAdmin: true });
+        const before = patientCalls().length;
+        fireEvent.click(screen.getByRole('button', { name: 'Eliminar paciente' }));
+        const dialog = await screen.findByRole('dialog');
+        expect(within(dialog).getByText('¿Seguro que querés eliminar a Ana García?')).toBeInTheDocument();
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Eliminar' }));
+        await waitFor(() => expect(patientCalls().length).toBeGreaterThan(before));
+    });
+
+    test('a failed delete replaces the page with an error', async () => {
+        api.delete.mockRejectedValue({ response: { status: 500, data: {} } });
+        await renderAs({ isAdmin: true });
+        fireEvent.click(screen.getByRole('button', { name: 'Eliminar paciente' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Eliminar' }));
+        expect(await screen.findByText('Error al eliminar el paciente')).toBeInTheDocument();
+    });
+});
+
+describe('Patients – edit and create', () => {
+    test('edit loads the patient before opening the form', async () => {
+        await renderAs({ isAdmin: true });
+        fireEvent.click(screen.getByRole('button', { name: 'Editar paciente' }));
+        const dialog = await screen.findByRole('dialog');
+        expect(api.get).toHaveBeenCalledWith('/api/patients/1');
+        expect(await within(dialog).findByDisplayValue('García')).toBeInTheDocument();
+        expect(within(dialog).getByText('Dra. Pérez')).toBeInTheDocument();
+    });
+
+    test('edit that cannot load the patient replaces the page with an error', async () => {
+        api.get.mockImplementation((url) => (url === '/api/patients/1' ? Promise.reject(new Error('boom')) : mockGet(url)));
+        await renderAs({ isAdmin: true });
+        fireEvent.click(screen.getByRole('button', { name: 'Editar paciente' }));
+        expect(await screen.findByText('Error al cargar los datos del paciente para editar')).toBeInTheDocument();
+    });
+
+    test('creating a patient reloads the list', async () => {
+        api.post.mockResolvedValue({ data: { id: 2 } });
+        await renderAs({ isAdmin: true });
+        const before = api.get.mock.calls.filter(([u]) => u.startsWith('/api/patients?')).length;
+        fireEvent.click(screen.getByRole('button', { name: /nuevo paciente/i }));
+        const dialog = await screen.findByRole('dialog');
+        fireEvent.change(within(dialog).getByPlaceholderText('Nombre del paciente'), { target: { value: 'Juan' } });
+        fireEvent.change(within(dialog).getByPlaceholderText('Apellido del paciente'), { target: { value: 'Pérez' } });
+        fireEvent.change(within(dialog).getByPlaceholderText('Número de teléfono'), { target: { value: '1234567' } });
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+        await waitFor(() => expect(api.post).toHaveBeenCalledWith('/api/patients', expect.anything()));
+        await waitFor(() => expect(api.get.mock.calls.filter(([u]) => u.startsWith('/api/patients?')).length).toBeGreaterThan(before));
+    });
+
+    test('the form lists therapists from the users endpoint', async () => {
+        await renderAs({ isAdmin: true });
+        fireEvent.click(screen.getByRole('button', { name: /nuevo paciente/i }));
+        const dialog = await screen.findByRole('dialog');
+        expect(await within(dialog).findByText('Dr. López')).toBeInTheDocument();
+        expect(api.get.mock.calls.some(([u]) => u.startsWith('/api/users?page=0&size=1000'))).toBe(true);
+    });
+});
+
+describe('Patients – details', () => {
+    const reportWithFile = {
+        id: 7,
+        title: 'Evaluación inicial',
+        date: '2026-12-01T10:00:00',
+        specialty: { name: 'Psicología' },
+        doctor: { name: 'Dra. Pérez' },
+        file: { downloadUrl: 'https://files/eval.pdf?dl' },
+    };
+    const reportWithoutFile = { ...reportWithFile, id: 8, title: 'Sin archivo', file: null };
+
+    const withReports = (reports) => {
+        api.get.mockImplementation((url) => {
+            if (url.startsWith('/api/reports/all')) return Promise.resolve({ data: { reports } });
+            if (url === '/api/reports/7/file') {
+                return Promise.resolve({ data: { filename: 'eval.pdf', url: 'https://files/eval.pdf', download_url: 'https://files/eval.pdf?dl' } });
+            }
+            return mockGet(url);
+        });
+    };
+
+    const openDetails = async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Ver paciente' }));
+        return screen.findByRole('dialog');
+    };
+
+    test('shows phone, status, therapists and asks for the patient reports', async () => {
+        withReports([reportWithFile]);
+        await renderAs({ isAdmin: false });
+        const dialog = await openDetails();
+
+        expect(within(dialog).getByText('Ana García')).toBeInTheDocument();
+        expect(within(dialog).getByText('1 terapeuta')).toBeInTheDocument();
+        expect(within(dialog).getByText('Dra. Pérez', { selector: 'span' })).toBeInTheDocument();
+        expect(await within(dialog).findByText('Evaluación inicial')).toBeInTheDocument();
+        expect(within(dialog).getByText('1 informe')).toBeInTheDocument();
+
+        const url = api.get.mock.calls.map(([u]) => u).find((u) => u.startsWith('/api/reports/all'));
+        const params = new URLSearchParams(url.split('?')[1]);
+        expect(params.get('patientId')).toBe('1');
+        expect(params.get('size')).toBe('100');
+    });
+
+    test('without reports it says so', async () => {
+        await renderAs({ isAdmin: false });
+        const dialog = await openDetails();
+        expect(await within(dialog).findByText('Este paciente aún no tiene informes.')).toBeInTheDocument();
+    });
+
+    test('a report without a file cannot be opened or downloaded', async () => {
+        withReports([reportWithoutFile]);
+        await renderAs({ isAdmin: false });
+        const dialog = await openDetails();
+        const row = await within(dialog).findByRole('row', { name: /Sin archivo/ });
+        expect(within(row).getByTitle('Ver archivo')).toBeDisabled();
+        expect(within(row).getByTitle('Descargar archivo')).toBeDisabled();
+    });
+
+    test('failing to load the reports shows an error inside the details', async () => {
+        api.get.mockImplementation((url) => (url.startsWith('/api/reports/all') ? Promise.reject(new Error('boom')) : mockGet(url)));
+        await renderAs({ isAdmin: false });
+        const dialog = await openDetails();
+        expect(await within(dialog).findByText('Error al cargar los informes del paciente')).toBeInTheDocument();
+    });
+
+    test('a report file opens in the viewer', async () => {
+        withReports([reportWithFile]);
+        await renderAs({ isAdmin: false });
+        const dialog = await openDetails();
+        const row = await within(dialog).findByRole('row', { name: /Evaluación inicial/ });
+        fireEvent.click(within(row).getByTitle('Ver archivo'));
+        await waitFor(() => expect(api.get).toHaveBeenCalledWith('/api/reports/7/file'));
+        expect(await screen.findByText('eval.pdf')).toBeInTheDocument();
+    });
+
+    test('a report file downloads through a link', async () => {
+        const click = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+        withReports([reportWithFile]);
+        await renderAs({ isAdmin: false });
+        const dialog = await openDetails();
+        const row = await within(dialog).findByRole('row', { name: /Evaluación inicial/ });
+        fireEvent.click(within(row).getByTitle('Descargar archivo'));
+        await waitFor(() => expect(click).toHaveBeenCalled());
+        expect(click.mock.instances[0].href).toBe('https://files/eval.pdf?dl');
+        click.mockRestore();
+    });
+
+    test('a download without a url replaces the page with an error', async () => {
+        api.get.mockImplementation((url) => {
+            if (url.startsWith('/api/reports/all')) return Promise.resolve({ data: { reports: [reportWithFile] } });
+            if (url === '/api/reports/7/file') return Promise.resolve({ data: { filename: 'eval.pdf' } });
+            return mockGet(url);
+        });
+        await renderAs({ isAdmin: false });
+        const dialog = await openDetails();
+        const row = await within(dialog).findByRole('row', { name: /Evaluación inicial/ });
+        fireEvent.click(within(row).getByTitle('Descargar archivo'));
+        expect(await screen.findByText('No se encontró archivo para descargar')).toBeInTheDocument();
+    });
+
+    test('a failed details load replaces the page with an error', async () => {
+        api.get.mockImplementation((url) => (url === '/api/patients/1' ? Promise.reject(new Error('boom')) : mockGet(url)));
+        await renderAs({ isAdmin: false });
+        fireEvent.click(screen.getByRole('button', { name: 'Ver paciente' }));
+        expect(await screen.findByText('Error al cargar los detalles del paciente')).toBeInTheDocument();
+    });
+
+    test('closing the details with Cerrar hides them', async () => {
+        await renderAs({ isAdmin: false });
+        const dialog = await openDetails();
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Cerrar' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    });
+
+    test('assigning therapists posts each one, reloads and refreshes the details', async () => {
+        api.post.mockResolvedValue({});
+        await renderAs({ isAdmin: true });
+        const dialog = await openDetails();
+        fireEvent.click(await within(dialog).findByRole('button', { name: /agregar terapeutas$/i }));
+
+        await screen.findByText('Agregar terapeutas', { selector: '.modal-title' });
+        const assignDialog = screen
+            .getAllByRole('dialog')
+            .find(d => within(d).queryByText('Agregar terapeutas', { selector: '.modal-title' }));
+        expect(within(assignDialog).queryByText('Dra. Pérez')).not.toBeInTheDocument();
+        fireEvent.click(await within(assignDialog).findByText('Dr. López'));
+        const detailCalls = api.get.mock.calls.filter(([u]) => u === '/api/patients/1').length;
+        const listCalls = () => api.get.mock.calls.filter(([u]) => u.startsWith('/api/patients?')).length;
+        const listCallsBefore = listCalls();
+        fireEvent.click(within(assignDialog).getByRole('button', { name: 'Agregar (1)' }));
+
+        await waitFor(() => expect(api.post).toHaveBeenCalledWith('/api/patients/1/doctors/20'));
+        await waitFor(() => expect(api.get.mock.calls.filter(([u]) => u === '/api/patients/1').length).toBe(detailCalls + 1));
+        expect(listCalls()).toBe(listCallsBefore + 1);
+        await waitFor(() => expect(screen.queryByText('Agregar terapeutas', { selector: '.modal-title' })).not.toBeInTheDocument());
+    });
+
+    test('closing the file viewer keeps the details open and the file can be reopened', async () => {
+        withReports([reportWithFile]);
+        await renderAs({ isAdmin: false });
+        const dialog = await openDetails();
+        const row = await within(dialog).findByRole('row', { name: /Evaluación inicial/ });
+        fireEvent.click(within(row).getByTitle('Ver archivo'));
+        await screen.findByText('eval.pdf');
+        const viewer = screen.getAllByRole('dialog').find(d => within(d).queryByText('eval.pdf'));
+        fireEvent.click(within(viewer).getByRole('button', { name: '' }));
+        await waitFor(() => expect(screen.queryByText('eval.pdf')).not.toBeInTheDocument());
+        expect(within(dialog).getByText('Evaluación inicial')).toBeInTheDocument();
+
+        fireEvent.click(within(row).getByTitle('Ver archivo'));
+        expect(await screen.findByText('eval.pdf')).toBeInTheDocument();
+    });
+
+    test('on phones the reports are cards that open the file', async () => {
+        mockIsMobile = true;
+        withReports([reportWithFile, reportWithoutFile]);
+        await renderAs({ isAdmin: false });
+        fireEvent.click(screen.getByRole('button', { name: 'Ver paciente Ana García' }));
+        const dialog = await screen.findByRole('dialog');
+
+        const withoutFile = await within(dialog).findByRole('button', { name: 'Abrir Sin archivo' });
+        expect(within(dialog).queryByRole('table')).not.toBeInTheDocument();
+        expect(within(withoutFile).getByRole('button', { name: 'Abrir' })).toBeDisabled();
+        expect(within(withoutFile).getByRole('button', { name: 'Descargar' })).toBeDisabled();
+        fireEvent.click(withoutFile);
+        expect(api.get).not.toHaveBeenCalledWith('/api/reports/8/file');
+
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Abrir Evaluación inicial' }));
+        expect(await screen.findByText('eval.pdf')).toBeInTheDocument();
+    });
+});
+
+describe('Patients – therapist picker', () => {
+    const lastDoctorParams = () => {
+        const url = api.get.mock.calls.map(([u]) => u).filter((u) => u.startsWith('/api/users?')).pop();
+        return new URLSearchParams(url.split('?')[1]);
+    };
+
+    beforeEach(() => {
+        api.get.mockImplementation((url) => (url === '/api/specialties'
+            ? Promise.resolve({ data: [{ id: 3, name: 'Psicología' }] })
+            : mockGet(url)));
+    });
+
+    const dialogTitled = async (title) => {
+        await screen.findByText(title, { selector: '.modal-title' });
+        return screen.getAllByRole('dialog').find(d => within(d).queryByText(title, { selector: '.modal-title' }));
+    };
+
+    const searchAndClose = async (open, title) => {
+        await renderAs({ isAdmin: true });
+        await open();
+        let dialog = await dialogTitled(title);
+
+        fireEvent.change(within(dialog).getByLabelText('Buscar terapeuta por nombre'), { target: { value: 'López' } });
+        await waitFor(() => expect(lastDoctorParams().get('name')).toBe('López'));
+        fireEvent.change(within(dialog).getByLabelText('Filtrar por especialidad'), { target: { value: 'Psicología' } });
+        await waitFor(() => expect(lastDoctorParams().get('specialties')).toBe('Psicología'));
+
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+        await waitFor(() => expect(screen.queryByText(title, { selector: '.modal-title' })).not.toBeInTheDocument());
+
+        await open();
+        dialog = await dialogTitled(title);
+        expect(within(dialog).getByLabelText('Buscar terapeuta por nombre')).toHaveValue('');
+        expect(within(dialog).getByLabelText('Filtrar por especialidad')).toHaveValue('');
+        await waitFor(() => {
+            expect(lastDoctorParams().has('name')).toBe(false);
+            expect(lastDoctorParams().has('specialties')).toBe(false);
+        });
+    };
+
+    test('the form searches therapists and clears the search on close', async () => {
+        await searchAndClose(
+            async () => fireEvent.click(screen.getByRole('button', { name: /nuevo paciente/i })),
+            'Nuevo paciente'
+        );
+    });
+
+    test('the assign dialog searches therapists and clears the search on close', async () => {
+        await searchAndClose(async () => {
+            if (!screen.queryByRole('dialog')) fireEvent.click(screen.getByRole('button', { name: 'Ver paciente' }));
+            fireEvent.click(await screen.findByRole('button', { name: /agregar terapeutas$/i }));
+        }, 'Agregar terapeutas');
+    });
+});

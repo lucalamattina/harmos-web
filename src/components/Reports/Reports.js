@@ -6,6 +6,7 @@ import { AuthContext } from '../../context/AuthContext';
 import { useConfirm } from '../../context/ConfirmContext';
 import { useMobileDetection, useCardLayout } from '../../hooks/useMobileDetection';
 import { usePeriodicSync } from '../../hooks/usePeriodicSync';
+import { useReportFile } from '../../hooks/useReportFile';
 import { parseApiError } from '../../utils/apiErrors';
 import FileViewer from '../FileViewer/FileViewer';
 import FilterCard from '../FilterCard/FilterCard';
@@ -13,7 +14,6 @@ import ReportDetailModal from './ReportDetailModal';
 import ReportFilters from './ReportFilters';
 import ReportFormModal from './ReportFormModal';
 import ReportList from './ReportList';
-import { useReportFile } from './useReportFile';
 import { useReportLookups } from './useReportLookups';
 import { useReports } from './useReports';
 import './Reports.css';
@@ -48,7 +48,11 @@ const Reports = () => {
         totalElements,
         fetchReports,
     } = useReports(loadLookups);
-    const reportFile = useReportFile(setError);
+    const reportFile = useReportFile({
+        onError: setError,
+        missingUrlMessage: 'URL de descarga no disponible',
+        fallbackFilename: 'reporte',
+    });
 
     const [showForm, setShowForm] = useState(false);
     const [formReport, setFormReport] = useState(null);
