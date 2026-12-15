@@ -146,6 +146,40 @@ describe('Scheduler – loading', () => {
         expect(screen.getByRole('button', { name: /2 intentos restantes/ })).toBeInTheDocument();
     });
 
+    describe('error screen buttons', () => {
+        const { location } = window;
+        beforeEach(() => {
+            delete window.location;
+            window.location = { href: location.href, reload: jest.fn() };
+        });
+        afterEach(() => { window.location = location; });
+
+        const renderFailed = async () => {
+            getSchedules.mockRejectedValue(new Error('boom'));
+            render(
+                <AuthContext.Provider value={{ isAdmin: true, currentUser: { id: 99 } }}>
+                    <ConfirmProvider><Scheduler /></ConfirmProvider>
+                </AuthContext.Provider>
+            );
+            await waitFor(() => expect(getSchedules).toHaveBeenCalledTimes(2));
+            await screen.findByText('fetchSchedules');
+        };
+
+        test('"Reintentar" reloads the page', async () => {
+            await renderFailed();
+            fireEvent.click(screen.getByRole('button', { name: /Reintentar/ }));
+            expect(window.location.reload).toHaveBeenCalledTimes(1);
+        });
+
+        test('"Cerrar error" closes the details without reloading', async () => {
+            await renderFailed();
+            fireEvent.click(screen.getByRole('button', { name: 'Cerrar error' }));
+            expect(screen.queryByText('fetchSchedules')).not.toBeInTheDocument();
+            expect(screen.getByText('Error al cargar los horarios.')).toBeInTheDocument();
+            expect(window.location.reload).not.toHaveBeenCalled();
+        });
+    });
+
     test('offline does not call the API', async () => {
         const onLine = jest.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
         render(
@@ -185,6 +219,19 @@ describe('Scheduler – filters', () => {
         await waitFor(() => expect(lastParams()).toEqual({ doctorId: 7 }));
         expect(screen.getByText('Seleccionado: Diego Sosa')).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: /Diego Sin Rol/ })).not.toBeInTheDocument();
+    });
+
+    test('"Solo los míos" replaces the chosen therapist', async () => {
+        await renderAs();
+        await pickResult('Buscar por nombre de terapeuta...', 'Diego', 'Diego Sosa (diego@harmos.example.com)');
+        await waitFor(() => expect(lastParams()).toEqual({ doctorId: 7 }));
+        fireEvent.click(screen.getByRole('button', { name: 'Solo los míos' }));
+        await waitFor(() => expect(lastParams()).toEqual({ doctorId: 99 }));
+        expect(screen.queryByText('Seleccionado: Diego Sosa')).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getAllByRole('button', { name: 'Quitar filtro de mis horarios' })[0]);
+        await waitFor(() => expect(lastParams()).toEqual({}));
+        expect(screen.getByPlaceholderText('Buscar por nombre de terapeuta...')).toHaveValue('');
     });
 
     test('one letter does not search', async () => {
@@ -294,6 +341,18 @@ describe('Scheduler – new schedule', () => {
             id: 50, doctorName: 'Diego Sosa', patientName: 'Juan Gómez', scheduleTime: '12:15 - 13:00',
         });
         expect(getSchedules).toHaveBeenCalledTimes(2);
+    });
+
+    test('"Guardar" is disabled while saving', async () => {
+        let finish;
+        createSchedule.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+        await renderAs();
+        const dialog = await openForm();
+        await fillForm();
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+        expect(await within(dialog).findByRole('button', { name: 'Guardando...' })).toBeDisabled();
+        await act(async () => finish({ id: 50 }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     });
 
     test('an API error stays in the form', async () => {
