@@ -1,539 +1,80 @@
-import './Scheduler.css'
-import format from "date-fns/format";
-import getDay from "date-fns/getDay";
-import parse from "date-fns/parse";
-import startOfWeek from "date-fns/startOfWeek";
-import addDays from "date-fns/addDays";
-import { Calendar, Views, dateFnsLocalizer } from "react-big-calendar";
-import React, {useCallback, useMemo, useState, useEffect, useContext} from "react";
-import "react-datepicker/dist/react-datepicker.css";
-import "react-big-calendar/lib/css/react-big-calendar.css";
-import {Button, Form, Modal, Spinner, Container, Alert, ListGroup, InputGroup, Card, Row, Col, Badge } from "react-bootstrap";
-import { getSchedules, getUserById, getUsers, getPatients, createSchedule, deleteSchedule, getPatientById } from "../../api/api";
-import { es } from 'date-fns/locale';
-import { AuthContext } from "../../context/AuthContext";
-import { useConfirm } from "../../context/ConfirmContext";
+import './Scheduler.css';
+import 'react-big-calendar/lib/css/react-big-calendar.css';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
+import { startOfWeek } from 'date-fns';
+import { Alert, Card, Container } from 'react-bootstrap';
+import { deleteSchedule } from '../../api/api';
+import { AuthContext } from '../../context/AuthContext';
+import { useConfirm } from '../../context/ConfirmContext';
 import { useMobileDetection } from '../../hooks/useMobileDetection';
-import { buildCalendarEvent, cardTitle } from './scheduleEvents';
-import { MineChip, MineChipField, MineLink } from '../MineFilter/MineFilter';
-import FilterCard, { FilterField } from '../FilterCard/FilterCard';
+import FilterCard from '../FilterCard/FilterCard';
+import { MineChip } from '../MineFilter/MineFilter';
+import CardLabelSwitch from './CardLabelSwitch';
+import NewScheduleModal from './NewScheduleModal';
+import ScheduleCalendar from './ScheduleCalendar';
+import ScheduleDetailModal from './ScheduleDetailModal';
+import ScheduleFilters from './ScheduleFilters';
+import SchedulerErrorScreen from './SchedulerErrorScreen';
+import { useCardLabel } from './useCardLabel';
+import { useNewSchedule } from './useNewSchedule';
+import { useScheduleFilters } from './useScheduleFilters';
+import { useSchedules } from './useSchedules';
 
-const CARD_LABEL_KEY = 'harmos.scheduleCardLabel';
-const CARD_LABELS = [
-    { value: 'doctor', label: 'Terapeuta' },
-    { value: 'patient', label: 'Paciente' },
-];
+const currentMonday = () => startOfWeek(new Date(), { weekStartsOn: 1 });
 
-function useDebounce(value, delay) {
-    const [debouncedValue, setDebouncedValue] = useState(value);
-    useEffect(() => {
-        const handler = setTimeout(() => {
-            setDebouncedValue(value);
-        }, delay);
-        return () => {
-            clearTimeout(handler);
-        };
-    }, [value, delay]);
-    return debouncedValue;
-}
-
-const ERROR_TYPES = {
-    NETWORK: 'NETWORK',
-    API: 'API', 
-    TIMEOUT: 'TIMEOUT',
-    CALENDAR: 'CALENDAR',
-    DATA: 'DATA'
-};
-
-const logError = (type, operation, error, additionalInfo = {}) => {
-    const timestamp = new Date().toISOString();
-    const errorInfo = {
-        timestamp,
-        type,
-        operation,
-        error: {
-            message: error?.message,
-            status: error?.response?.status,
-            statusText: error?.response?.statusText,
-            data: error?.response?.data
-        },
-        additionalInfo,
-        userAgent: navigator.userAgent,
-        url: window.location.href
-    };
-    
-    console.error(`🚨 [SCHEDULER ERROR] ${type} - ${operation}:`, errorInfo);
-    
-    try {
-        const savedErrors = JSON.parse(localStorage.getItem('scheduler_errors') || '[]');
-        savedErrors.push(errorInfo);
-        if (savedErrors.length > 10) {
-            savedErrors.shift();
-        }
-        localStorage.setItem('scheduler_errors', JSON.stringify(savedErrors));
-    } catch (e) {
-        console.warn('No se pudo guardar error en localStorage:', e);
-    }
-    
-    return errorInfo;
-};
-
-const withTimeout = (promise, timeoutMs = 10000, operation = 'API Call') => {
-    return Promise.race([
-        promise,
-        new Promise((_, reject) => 
-            setTimeout(() => reject(new Error(`Timeout: ${operation} tardó más de ${timeoutMs}ms`)), timeoutMs)
-        )
-    ]);
-};
-
-const locales = {
-    "es": es,
-};
-
-const messages = {
-    allDay: 'Todo el día',
-    previous: 'Anterior',
-    next: 'Siguiente',
-    today: 'Hoy',
-    month: 'Mes',
-    week: 'Semana',
-    work_week: 'Semana laboral',
-    day: 'Día',
-    agenda: 'Agenda',
-    date: 'Fecha',
-    time: 'Hora',
-    event: 'Evento',
-    noEventsInRange: 'No hay eventos en este rango.',
-    showMore: total => `+ Ver más (${total})`
-};
-
-const localizer = dateFnsLocalizer({
-    format,
-    parse,
-    startOfWeek,
-    getDay,
-    locales,
-});
-
-function Scheduler() {
+const Scheduler = () => {
     const { isAdmin, currentUser } = useContext(AuthContext);
-    const [show, setShow] = useState(false);
-    const handleClose = () => setShow(false);
-    const handleShow = () => setShow(true);
-
     const isMobile = useMobileDetection();
-    
+    const confirm = useConfirm();
+
     // Avoids rendering the calendar before the first mobile detection.
     const [isInitialized, setIsInitialized] = useState(false);
-    
-    const [errorDetails, setErrorDetails] = useState({
-        hasError: false,
-        type: null,
-        message: '',
-        lastOperation: '',
-        timestamp: null,
-        retryCount: 0,
-        canRetry: false
-    });
-    
-    const [networkStatus, setNetworkStatus] = useState({
-        isOnline: navigator.onLine,
-        lastCheck: new Date(),
-        apiResponsive: true,
-        latency: null
-    });
-    
-    const [loadingStates, setLoadingStates] = useState({
-        schedules: false,
-        calendar: false,
-        initializing: true
-    });
-    
-    const [performanceMetrics, setPerformanceMetrics] = useState({
-        schedulesLoadTime: null,
-        calendarRenderTime: null,
-        lastUpdate: null
-    });
-    
+    const [filtersExpanded, setFiltersExpanded] = useState(!isMobile);
+    const [currentDay, setCurrentDay] = useState(currentMonday);
+    const [showDetails, setShowDetails] = useState(false);
+    const [selectedEvent, setSelectedEvent] = useState(null);
+
     useEffect(() => {
-        const timer = setTimeout(() => {
-            setIsInitialized(true);
-            setLoadingStates(prev => ({ ...prev, initializing: false }));
-        }, 150);
-        
+        const timer = setTimeout(() => setIsInitialized(true), 150);
         return () => clearTimeout(timer);
     }, []);
-    
-    useEffect(() => {
-        const handleOnline = () => {
-            setNetworkStatus(prev => ({ 
-                ...prev, 
-                isOnline: true, 
-                lastCheck: new Date() 
-            }));
-            console.log('🌐 Conexión restaurada');
-        };
-        
-        const handleOffline = () => {
-            setNetworkStatus(prev => ({ 
-                ...prev, 
-                isOnline: false, 
-                lastCheck: new Date() 
-            }));
-            logError(ERROR_TYPES.NETWORK, 'Connection Lost', new Error('Usuario offline'));
-        };
-        
-        window.addEventListener('online', handleOnline);
-        window.addEventListener('offline', handleOffline);
-        
-        return () => {
-            window.removeEventListener('online', handleOnline);
-            window.removeEventListener('offline', handleOffline);
-        };
-    }, []);
-
-    const [filtersExpanded, setFiltersExpanded] = useState(!isMobile);
-
-    const [currentDay, setCurrentDay] = useState(() => {
-        const today = new Date();
-        return startOfWeek(today, { weekStartsOn: 1 });
-    });
-
-    const clearError = () => {
-        setErrorDetails({
-            hasError: false,
-            type: null,
-            message: '',
-            lastOperation: '',
-            timestamp: null,
-            retryCount: 0,
-            canRetry: false
-        });
-    };
-    
-    const retryLastOperation = () => {
-        if (errorDetails.canRetry && errorDetails.retryCount < 3) {
-            console.log(`🔄 Reintentando operación: ${errorDetails.lastOperation}`);
-            clearError();
-            
-            window.location.reload();
-        }
-    };
 
     useEffect(() => {
-        if (!isInitialized) return;
-        
-        const today = new Date();
-        const targetDay = startOfWeek(today, { weekStartsOn: 1 });
-        
-        setCurrentDay(targetDay);
+        if (isInitialized) setCurrentDay(currentMonday());
     }, [isInitialized]);
 
     useEffect(() => {
-        if (!isInitialized) return;
-        
-        setFiltersExpanded(!isMobile);
+        if (isInitialized) setFiltersExpanded(!isMobile);
     }, [isMobile, isInitialized]);
 
-
-
-    const [seeEvent, setSeeEvent] = useState({
-        title: "",
-        id: null,
-        patientName: "",
-        scheduleTime: ""
+    const filters = useScheduleFilters({ isAdmin, currentUser });
+    const { showMineChip } = filters;
+    const { events, addEvent, removeEvent, error, errorDetails, clearError, retry } = useSchedules({
+        doctorId: filters.doctorId,
+        patient: filters.selectedPatient,
+        currentDay,
     });
-
-    const [showNew, setShowNew] = useState(false);
-    const handleShowNew = () => setShowNew(true);
-
-    const [newEvent, setNewEvent] = useState({
-        title: "",
-        start: null,
-        end: null,
-        selectedDoctor: null,
-        selectedPatient: null,
-    });
-    const [doctorSearchTerm, setDoctorSearchTerm] = useState("");
-    const [patientSearchTerm, setPatientSearchTerm] = useState("");
-    const debouncedDoctorSearchTerm = useDebounce(doctorSearchTerm, 500);
-    const debouncedPatientSearchTerm = useDebounce(patientSearchTerm, 500);
-
-    const [doctorResults, setDoctorResults] = useState([]);
-    const [patientResults, setPatientResults] = useState([]);
-
-    const [isSearchingDoctors, setIsSearchingDoctors] = useState(false);
-    const [isSearchingPatients, setIsSearchingPatients] = useState(false);
-    const [saveError, setSaveError] = useState('');
-
-    const [isSaving, setIsSaving] = useState(false);
-    const confirm = useConfirm();
-
-
-    const [error, setError] = useState(null);
-    const [allEvents, setAllEvents] = useState([]);
-
-    const [doctorFilterTerm, setDoctorFilterTerm] = useState('');
-    const [patientFilterTerm, setPatientFilterTerm] = useState('');
-    const [selectedDoctorFilter, setSelectedDoctorFilter] = useState(null);
-    const [selectedPatientFilter, setSelectedPatientFilter] = useState(null);
-    // Admins have no patients or schedules of their own, so they start seeing everyone.
-    const [onlyMine, setOnlyMine] = useState(!isAdmin);
-    const showMineChip = onlyMine && currentUser?.id != null;
-    const doctorIdFilter = showMineChip ? currentUser.id : selectedDoctorFilter?.id;
-    const [storedCardLabel, setStoredCardLabel] = useState(() => {
-        try {
-            return localStorage.getItem(CARD_LABEL_KEY);
-        } catch {
-            return null;
-        }
-    });
-    const cardLabel = storedCardLabel || (showMineChip ? 'patient' : 'doctor');
-    const changeCardLabel = (value) => {
-        setStoredCardLabel(value);
-        try {
-            localStorage.setItem(CARD_LABEL_KEY, value);
-        } catch {
-        }
-    };
-    const [doctorFilterResults, setDoctorFilterResults] = useState([]);
-    const [patientFilterResults, setPatientFilterResults] = useState([]);
-
-    const debouncedDoctorFilterTerm = useDebounce(doctorFilterTerm, 500);
-    const debouncedPatientFilterTerm = useDebounce(patientFilterTerm, 500);
-
-
-
-
-
-    useEffect(() => {
-        const fetchSchedules = async () => {
-            const startTime = performance.now();
-            setLoadingStates(prev => ({ ...prev, schedules: true }));
-            setError(null);
-            
-            try {
-                console.log('📅 Iniciando carga de horarios...');
-                
-                const params = {};
-                if (doctorIdFilter) params.doctorId = doctorIdFilter;
-                if (selectedPatientFilter) params.patientId = selectedPatientFilter.id;
-
-                console.log('📅 Parámetros de búsqueda:', params);
-                
-                if (!networkStatus.isOnline) {
-                    throw new Error('Sin conexión a internet');
-                }
-
-                const schedules = await withTimeout(getSchedules(params), 15000, 'getSchedules');
-                console.log(`📅 Horarios obtenidos: ${schedules?.length || 0} items`);
-                
-                if (!schedules || !Array.isArray(schedules)) {
-                    throw new Error('Respuesta inválida de horarios: no es un array');
-                }
-
-                const dayMap = {
-                    MONDAY: 1, TUESDAY: 2, WEDNESDAY: 3, THURSDAY: 4,
-                    FRIDAY: 5, SATURDAY: 6, SUNDAY: 0,
-                };
-
-                const weekStart = startOfWeek(currentDay, { weekStartsOn: 1 });
-
-                console.log('🔄 Procesando eventos del calendario...');
-                console.log('📅 Semana objetivo:', format(weekStart, 'dd/MM/yyyy'), '-', format(addDays(weekStart, 6), 'dd/MM/yyyy'));
-                console.log('🎯 CurrentDay:', format(currentDay, 'dd/MM/yyyy'));
-
-                const CHUNK_SIZE = 10;
-                const events = [];
-
-                for (let i = 0; i < schedules.length; i += CHUNK_SIZE) {
-                    const chunk = schedules.slice(i, i + CHUNK_SIZE);
-                    const processedChunk = chunk.map((sch) => {
-                        const doctorName = `${sch.doctor.firstName} ${sch.doctor.lastName}`;
-                        const patientName = `${sch.patient.firstName} ${sch.patient.lastName}`;
-
-                        let dayOffset = dayMap[sch.dayOfWeek];
-                        if (dayOffset === undefined) {
-                            console.warn(`⚠️ dayOfWeek inválido: ${sch.dayOfWeek}`);
-                            return null;
-                        }
-
-                        if (dayOffset === 0) dayOffset = 7;
-                        const date = new Date(weekStart);
-                        date.setDate(weekStart.getDate() + (dayOffset - 1));
-                        
-                        const start = new Date(date);
-                        start.setHours(sch.hourFrom, sch.minuteFrom, 0, 0);
-                        
-                        const end = new Date(date);
-                        end.setHours(sch.hourTo, sch.minuteTo, 0, 0);
-
-                        if (isNaN(start.getTime()) || isNaN(end.getTime())) {
-                            console.warn(`⚠️ Fechas inválidas para horario ${sch.id}:`, {
-                                hourFrom: sch.hourFrom,
-                                minuteFrom: sch.minuteFrom,
-                                hourTo: sch.hourTo,
-                                minuteTo: sch.minuteTo
-                            });
-                            return null;
-                        }
-
-                        return buildCalendarEvent({ id: sch.id, doctorName, patientName, start, end });
-                    });
-
-                    events.push(...processedChunk.filter(Boolean));
-                }
-
-                setAllEvents(events);
-                const loadTime = performance.now() - startTime;
-                setPerformanceMetrics(prev => ({ 
-                    ...prev, 
-                    schedulesLoadTime: loadTime,
-                    lastUpdate: new Date() 
-                }));
-                
-                console.log(`✅ Horarios cargados exitosamente en ${loadTime.toFixed(2)}ms`);
-                clearError();
-                
-            } catch (err) {
-                const errorInfo = logError(ERROR_TYPES.API, 'fetchSchedules', err, {
-                    params: { doctorIdFilter, selectedPatientFilter },
-                    networkStatus: networkStatus.isOnline
-                });
-                
-                setErrorDetails({
-                    hasError: true,
-                    type: err.message.includes('Timeout') ? ERROR_TYPES.TIMEOUT : ERROR_TYPES.API,
-                    message: err.message.includes('Timeout') 
-                        ? 'La carga de horarios está tardando demasiado. Revisá tu conexión.' 
-                        : 'Error al cargar los horarios.',
-                    lastOperation: 'fetchSchedules',
-                    timestamp: new Date(),
-                    retryCount: errorDetails.retryCount + 1,
-                    canRetry: errorDetails.retryCount < 2
-                });
-                
-                setError('Error al cargar los horarios.');
-            } finally {
-                setLoadingStates(prev => ({ ...prev, schedules: false }));
-            }
-        };
-
-        fetchSchedules();
-    }, [doctorIdFilter, selectedPatientFilter, currentDay]);
-
-    const handleClearFilters = () => {
-        setDoctorFilterTerm('');
-        setPatientFilterTerm('');
-        setSelectedDoctorFilter(null);
-        setSelectedPatientFilter(null);
-        setOnlyMine(false);
-    };
-
-    const changeOnlyMine = (value) => {
-        setOnlyMine(value);
-        setDoctorFilterTerm('');
-        setSelectedDoctorFilter(null);
-        setDoctorFilterResults([]);
-    };
-
-    const activeFilterCount = [showMineChip || selectedDoctorFilter, selectedPatientFilter].filter(Boolean).length;
+    const newSchedule = useNewSchedule({ onCreated: addEvent });
+    const [cardLabel, changeCardLabel] = useCardLabel(showMineChip ? 'patient' : 'doctor');
 
     const mineChipProps = {
         label: `${currentUser?.name || 'Mis horarios'} (vos)`,
         removeLabel: 'Quitar filtro de mis horarios',
-        onRemove: () => changeOnlyMine(false),
+        onRemove: () => filters.changeOnlyMine(false),
     };
 
-    const handleSelectSlot = useCallback(({ start, end }) => {
-        if (!isAdmin) {
-            return;
-        }
-        handleShowNew();
-        setNewEvent({
-            title: "", start, end,
-            selectedDoctor: null, selectedPatient: null,
-        });
-        setSaveError('');
-    }, [isAdmin]);
+    const handleSelectSlot = (slot) => {
+        if (isAdmin) newSchedule.open(slot);
+    };
 
     const handleSelectEvent = useCallback((event) => {
-        setSeeEvent(event);
-        handleShow();
+        setSelectedEvent(event);
+        setShowDetails(true);
     }, []);
 
-    const { scrollToTime, components } = useMemo(() => ({
-        scrollToTime: new Date(1970, 1, 1, 6),
-        components: {
-            work_week: {
-                header: ({ date }) => {
-                    return <span>{format(date, 'eeee', { locale: es })}</span>
-                }
-            }
-        }
-    }), []);
-
-    const resetNewEventForm = () => {
-        setNewEvent({
-            title: "", start: null, end: null,
-            selectedDoctor: null, selectedPatient: null,
-        });
-        setDoctorSearchTerm("");
-        setPatientSearchTerm("");
-        setDoctorResults([]);
-        setPatientResults([]);
-        setSaveError('');
-    };
-
-    const handleSaveNewEvent = async () => {
-        setSaveError('');
-        if (!newEvent.selectedDoctor || !newEvent.selectedPatient || !newEvent.start || !newEvent.end) {
-            setSaveError("Completá todos los campos: terapeuta, paciente y horario.");
-            return;
-        }
-
-        const dayOfWeekStrings = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
-        const scheduleData = {
-            dayOfWeek: dayOfWeekStrings[newEvent.start.getDay()],
-            hourFrom: newEvent.start.getHours(),
-            minuteFrom: newEvent.start.getMinutes(),
-            hourTo: newEvent.end.getHours(),
-            minuteTo: newEvent.end.getMinutes(),
-            doctorUserId: newEvent.selectedDoctor.id,
-            patientId: newEvent.selectedPatient.id,
-        };
-
-        setIsSaving(true);
-        try {
-            const created = await createSchedule(scheduleData);
-            const doctor = newEvent.selectedDoctor;
-            const patient = newEvent.selectedPatient;
-            const newCalendarEvent = buildCalendarEvent({
-                id: created.id,
-                doctorName: doctor.name || `${doctor.firstName} ${doctor.lastName}`,
-                patientName: `${patient.firstName} ${patient.lastName}`,
-                start: newEvent.start,
-                end: newEvent.end,
-            });
-            setAllEvents((prev) => [...prev, newCalendarEvent]);
-            resetNewEventForm();
-            setShowNew(false);
-        } catch (err) {
-            setSaveError(err.response?.data?.message || err.message || "Error al crear el horario. Revisá los datos.");
-        } finally {
-            setIsSaving(false);
-        }
-    };
-
-    const handleCancelNewEvent = () => {
-        resetNewEventForm();
-        setShowNew(false);
-    };
-
-    const handleDeleteScheduleClick = () => {
-        const schedule = seeEvent;
-        handleClose();
+    const handleDelete = () => {
+        const schedule = selectedEvent;
+        setShowDetails(false);
         confirm({
             title: 'Eliminar horario',
             message: (
@@ -549,141 +90,13 @@ function Scheduler() {
                     console.error("Error deleting schedule:", err);
                     throw new Error(err.response?.data?.message || 'No se pudo eliminar el horario.');
                 }
-                setAllEvents(prev => prev.filter(event => event.id !== schedule.id));
+                removeEvent(schedule.id);
             },
         });
     };
 
-    useEffect(() => {
-        const search = async (term, searchFn, resultsSetter) => {
-            if (term.length < 2) {
-                resultsSetter([]);
-                return;
-            }
-            try {
-                const results = await searchFn({ name: term });
-                resultsSetter(results);
-            } catch (error) {
-                resultsSetter([]);
-            }
-        };
-
-        search(debouncedDoctorFilterTerm, async (params) => {
-            const users = await getUsers(params);
-            return users.filter(u => u.roles && (u.roles.includes('DOCTOR') || u.roles.includes('ADMINISTRATOR')));
-        }, setDoctorFilterResults);
-    }, [debouncedDoctorFilterTerm]);
-
-    useEffect(() => {
-        const search = async (term, searchFn, resultsSetter) => {
-            if (term.length < 2) {
-                resultsSetter([]);
-                return;
-            }
-            try {
-                const results = await searchFn({ name: term });
-                resultsSetter(results);
-            } catch (error) {
-                resultsSetter([]);
-            }
-        };
-
-        search(debouncedPatientFilterTerm, getPatients, setPatientFilterResults);
-    }, [debouncedPatientFilterTerm]);
-
-
-    useEffect(() => {
-        const search = async (term, searchFn, resultsSetter, searchingSetter) => {
-            if (term.length < 2) {
-                resultsSetter([]);
-                return;
-            }
-            searchingSetter(true);
-            try {
-                const results = await searchFn({ name: term });
-                resultsSetter(results);
-            } catch (error) {
-                resultsSetter([]);
-            }
-            searchingSetter(false);
-        };
-
-        search(debouncedDoctorSearchTerm, async (params) => {
-            const users = await getUsers(params);
-            return users.filter(u => u.roles && (u.roles.includes('DOCTOR') || u.roles.includes('ADMINISTRATOR')));
-        }, setDoctorResults, setIsSearchingDoctors);
-    }, [debouncedDoctorSearchTerm]);
-
-    useEffect(() => {
-        const search = async (term, searchFn, resultsSetter, searchingSetter) => {
-            if (term.length < 2) {
-                resultsSetter([]);
-                return;
-            }
-            searchingSetter(true);
-            try {
-                const results = await searchFn({ name: term });
-                resultsSetter(results);
-            } catch (error) {
-                resultsSetter([]);
-            }
-            searchingSetter(false);
-        };
-
-        search(debouncedPatientSearchTerm, getPatients, setPatientResults, setIsSearchingPatients);
-    }, [debouncedPatientSearchTerm]);
-
-
-
-
-    const handleSelectDoctor = (doctor) => {
-        setNewEvent(prev => ({ ...prev, selectedDoctor: doctor }));
-        setDoctorSearchTerm(doctor.name);
-        setDoctorResults([]);
-    };
-    const handleSelectPatient = (patient) => {
-        setNewEvent(prev => ({ ...prev, selectedPatient: patient }));
-        setPatientSearchTerm(`${patient.firstName} ${patient.lastName}`);
-        setPatientResults([]);
-    };
-
-    let formats = {
-        timeGutterFormat: 'HH:mm',
-        dayHeaderFormat: isMobile ? 'EEEE' : 'eeee',
-        weekdayFormat: 'eeee',
-        dayFormat: 'eeee',
-        dayRangeHeaderFormat: ({ start, end }, culture, localizer) =>
-            localizer.format(start, 'eeee', culture) + ' - ' + localizer.format(end, 'eeee', culture)
-    }
-
-    
-
     if (errorDetails.hasError) {
-        return (
-            <Container className="d-flex flex-column justify-content-center align-items-center" style={{ minHeight: '400px' }}>
-                <Alert variant="danger" className="text-center w-100">
-                    <Alert.Heading>🚨 Error detectado</Alert.Heading>
-                    <p><strong>Tipo:</strong> {errorDetails.type}</p>
-                    <p><strong>Mensaje:</strong> {errorDetails.message}</p>
-                    <p><strong>Operación:</strong> {errorDetails.lastOperation}</p>
-                    <p><strong>Timestamp:</strong> {errorDetails.timestamp?.toLocaleString()}</p>
-                    <p><strong>Intentos:</strong> {errorDetails.retryCount}/3</p>
-                    <hr />
-                    <div className="d-flex gap-2 justify-content-center">
-                        {errorDetails.canRetry && (
-                            <Button variant="warning" onClick={retryLastOperation}>
-                                🔄 Reintentar ({3 - errorDetails.retryCount} intentos restantes)
-                            </Button>
-                        )}
-                        <Button variant="outline-secondary" onClick={clearError}>
-                            Cerrar error
-                        </Button>
-
-                    </div>
-                </Alert>
-
-            </Container>
-        );
+        return <SchedulerErrorScreen details={errorDetails} onRetry={retry} onClose={clearError} />;
     }
 
     if (error) return (
@@ -712,300 +125,52 @@ function Scheduler() {
                     <strong>Vista de administrador:</strong> Como administrador, podés ver todos los horarios, crear nuevos y eliminarlos.
                 </Alert>
             )}
-            
 
             <FilterCard
                 expanded={filtersExpanded}
                 onToggle={() => setFiltersExpanded(!filtersExpanded)}
-                activeCount={activeFilterCount}
-                onClear={handleClearFilters}
+                activeCount={filters.activeCount}
+                onClear={filters.clear}
                 summary={showMineChip && <MineChip {...mineChipProps} />}
             >
-                <FilterField lg={6}>
-                    <Form.Group style={{ position: 'relative' }}>
-                        <Form.Label>Paciente</Form.Label>
-                        <InputGroup>
-                            <InputGroup.Text>
-                                <i className="bi bi-search"></i>
-                            </InputGroup.Text>
-                            <Form.Control
-                                type="text"
-                                placeholder="Buscar por nombre de paciente..."
-                                value={patientFilterTerm}
-                                onChange={e => {
-                                    setPatientFilterTerm(e.target.value);
-                                    setSelectedPatientFilter(null);
-                                }}
-                            />
-                        </InputGroup>
-                        {patientFilterResults.length > 0 && (
-                            <ListGroup className="search-results-dropdown">
-                                {patientFilterResults.map(pat => (
-                                    <ListGroup.Item key={pat.id} action onClick={() => {
-                                        setSelectedPatientFilter(pat);
-                                        setPatientFilterTerm(`${pat.firstName} ${pat.lastName}`);
-                                        setPatientFilterResults([]);
-                                    }}>
-                                        {`${pat.firstName} ${pat.lastName}`}
-                                    </ListGroup.Item>
-                                ))}
-                            </ListGroup>
-                        )}
-                        {selectedPatientFilter && <small className="text-success d-block mt-1">Seleccionado: {`${selectedPatientFilter.firstName} ${selectedPatientFilter.lastName}`}</small>}
-                    </Form.Group>
-                </FilterField>
-                <FilterField lg={6}>
-                    <Form.Group style={{ position: 'relative' }}>
-                        <div className="d-flex justify-content-between align-items-baseline">
-                            <Form.Label>Terapeuta</Form.Label>
-                            {!showMineChip && currentUser?.id != null && (
-                                <MineLink onClick={() => changeOnlyMine(true)} />
-                            )}
-                        </div>
-                        <InputGroup>
-                            <InputGroup.Text>
-                                <i className="bi bi-person"></i>
-                            </InputGroup.Text>
-                            {showMineChip ? (
-                                <MineChipField {...mineChipProps} />
-                            ) : (
-                                <Form.Control
-                                    type="text"
-                                    placeholder="Buscar por nombre de terapeuta..."
-                                    value={doctorFilterTerm}
-                                    onChange={e => {
-                                        setDoctorFilterTerm(e.target.value);
-                                        setSelectedDoctorFilter(null);
-                                    }}
-                                />
-                            )}
-                        </InputGroup>
-                        {doctorFilterResults.length > 0 && (
-                            <ListGroup className="search-results-dropdown">
-                                {doctorFilterResults.map(doc => (
-                                    <ListGroup.Item key={doc.id} action onClick={() => {
-                                        setSelectedDoctorFilter(doc);
-                                        setDoctorFilterTerm(doc.name);
-                                        setDoctorFilterResults([]);
-                                    }}>
-                                        {doc.name} ({doc.email})
-                                    </ListGroup.Item>
-                                ))}
-                            </ListGroup>
-                        )}
-                        {selectedDoctorFilter && <small className="text-success d-block mt-1">Seleccionado: {selectedDoctorFilter.name}</small>}
-                    </Form.Group>
-                </FilterField>
+                <ScheduleFilters
+                    filters={filters}
+                    canFilterMine={currentUser?.id != null}
+                    mineChipProps={mineChipProps}
+                />
             </FilterCard>
 
             <Card>
                 <Card.Header>
                     <div className="d-flex justify-content-between align-items-center">
                         <span className="scheduler-card-title">Agenda por días</span>
-                        <div className="card-label-switch" role="group" aria-label="Nombre que se muestra en cada turno">
-                            <span className="card-label-switch-caption">Mostrar:</span>
-                            {CARD_LABELS.map(({ value, label }) => (
-                                <button
-                                    key={value}
-                                    type="button"
-                                    className={cardLabel === value ? 'active' : ''}
-                                    aria-pressed={cardLabel === value}
-                                    onClick={() => changeCardLabel(value)}
-                                >
-                                    {label}
-                                </button>
-                            ))}
-                        </div>
+                        <CardLabelSwitch value={cardLabel} onChange={changeCardLabel} />
                     </div>
-
-
                 </Card.Header>
                 <Card.Body>
-
-
-                    <div 
-                        className="Scheduler"
-                        style={{
-                            minHeight: isMobile ? '500px' : '600px'
-                        }}
-                    >
-                        
-                        <Calendar 
-                            key={`calendar-${isMobile ? 'mobile' : 'desktop'}-${isInitialized ? 'ready' : 'loading'}-${allEvents.length}`}
-                                                    views={[Views.WORK_WEEK]}
-                        defaultView={Views.WORK_WEEK}
-                        view={Views.WORK_WEEK}
-                            localizer={localizer}
-                            events={allEvents}
-                            onSelectEvent={handleSelectEvent}
-                            onSelectSlot={handleSelectSlot}
-                            selectable={isAdmin}
-                            onView={() => {}}
-                            scrollToTime={scrollToTime}
-                            startAccessor="start" 
-                            endAccessor="end"
-                            style={{ 
-                                height: isMobile ? 500 : 600, 
-                                margin: "0",
-                                minHeight: isMobile ? '500px' : '600px',
-                                backgroundColor: 'white'
-                            }}
-                            step={15}
-                            timeslots={4}
-                            min={new Date(2016, 10, 1, 8, 0, 0)}
-                            max={new Date(2016, 10, 1, 20, 0, 0)}
-                            toolbar={false}
-                            formats={formats}
-                            culture='es'
-                            messages={messages}
-                            components={components}
-                            titleAccessor={(event) => cardTitle(event, cardLabel)}
-                            allDaySlot={false}
-                            date={currentDay}
-                            onNavigate={(date) => {}}
-                        />
-                    </div>
-                    
-                    
+                    <ScheduleCalendar
+                        events={events}
+                        date={currentDay}
+                        cardLabel={cardLabel}
+                        isMobile={isMobile}
+                        selectable={isAdmin}
+                        onSelectEvent={handleSelectEvent}
+                        onSelectSlot={handleSelectSlot}
+                    />
                 </Card.Body>
             </Card>
 
-            <Modal show={show} onHide={handleClose}>
-                <Modal.Header closeButton>
-                    <Modal.Title>Horario</Modal.Title>
-                </Modal.Header>
-                <Modal.Body>
-                    <p><strong>Terapeuta:</strong> {seeEvent.doctorName}</p>
-                    <p><strong>Paciente:</strong> {seeEvent.patientName}</p>
-                    <p><strong>Hora:</strong> {seeEvent.scheduleTime}</p>
+            <ScheduleDetailModal
+                show={showDetails}
+                event={selectedEvent}
+                isAdmin={isAdmin}
+                onHide={() => setShowDetails(false)}
+                onDelete={handleDelete}
+            />
 
-                </Modal.Body>
-                <Modal.Footer>
-                    {isAdmin &&
-                        <Button variant="danger" onClick={handleDeleteScheduleClick}>
-                            Eliminar
-                        </Button>
-                    }
-                    <Button variant="primary" onClick={handleClose}>
-                        Cerrar
-                    </Button>
-                </Modal.Footer>
-            </Modal>
-
-            <Modal show={showNew} onHide={handleCancelNewEvent}>
-                <Modal.Header closeButton>
-                    <Modal.Title>Nuevo horario</Modal.Title>
-                </Modal.Header>
-                <Modal.Body>
-                    <Form>
-                        {saveError && <Alert variant="danger">{saveError}</Alert>}
-                        <Form.Group className="mb-3">
-                            <Form.Label>Terapeuta</Form.Label>
-                            <InputGroup>
-                                <Form.Control
-                                    type="text"
-                                    placeholder="Buscar terapeuta por nombre..."
-                                    value={doctorSearchTerm}
-                                    onChange={e => {
-                                        setDoctorSearchTerm(e.target.value);
-                                        setNewEvent(prev => ({ ...prev, selectedDoctor: null }));
-                                    }}
-                                />
-                                {isSearchingDoctors && <InputGroup.Text><Spinner animation="border" size="sm" /></InputGroup.Text>}
-                            </InputGroup>
-                            {doctorResults.length > 0 && (
-                                <ListGroup className="search-results-dropdown">
-                                    {doctorResults.map(doc => (
-                                        <ListGroup.Item key={doc.id} action onClick={() => handleSelectDoctor(doc)}>
-                                            {doc.name} ({doc.email})
-                                        </ListGroup.Item>
-                                    ))}
-                                </ListGroup>
-                            )}
-                            {newEvent.selectedDoctor && <small className="text-success d-block mt-1">Seleccionado: {newEvent.selectedDoctor.name}</small>}
-                        </Form.Group>
-
-                        <Form.Group className="mb-3">
-                            <Form.Label>Paciente</Form.Label>
-                            <InputGroup>
-                                <Form.Control
-                                    type="text"
-                                    placeholder="Buscar paciente por nombre..."
-                                    value={patientSearchTerm}
-                                    onChange={e => {
-                                        setPatientSearchTerm(e.target.value);
-                                        setNewEvent(prev => ({ ...prev, selectedPatient: null }));
-                                    }}
-                                />
-                                {isSearchingPatients && <InputGroup.Text><Spinner animation="border" size="sm" /></InputGroup.Text>}
-                            </InputGroup>
-                            {patientResults.length > 0 && (
-                                <ListGroup className="search-results-dropdown">
-                                    {patientResults.map(pat => (
-                                        <ListGroup.Item key={pat.id} action onClick={() => handleSelectPatient(pat)}>
-                                            {`${pat.firstName} ${pat.lastName}`}
-                                        </ListGroup.Item>
-                                    ))}
-                                </ListGroup>
-                            )}
-                            {newEvent.selectedPatient && <small className="text-success d-block mt-1">Seleccionado: {`${newEvent.selectedPatient.firstName} ${newEvent.selectedPatient.lastName}`}</small>}
-                        </Form.Group>
-
-
-
-                        {newEvent.start && (
-                            <Alert variant="info" className="mb-3">
-                                {`Día: ${format(newEvent.start, 'eeee', { locale: es }).replace(/^\w/, (c) => c.toUpperCase())}`}
-                            </Alert>
-                        )}
-                        <Row>
-                            <Col>
-                                <Form.Group className="mb-3">
-                                    <Form.Label>Hora inicio</Form.Label>
-                                    <Form.Control
-                                        type="time"
-                                        value={newEvent.start ? format(newEvent.start, 'HH:mm') : ''}
-                                        onChange={e => {
-                                            if (!newEvent.start || !e.target.value) return;
-                                            const [h, m] = e.target.value.split(':').map(Number);
-                                            const updated = new Date(newEvent.start);
-                                            updated.setHours(h, m, 0, 0);
-                                            setNewEvent(prev => ({ ...prev, start: updated }));
-                                        }}
-                                    />
-                                </Form.Group>
-                            </Col>
-                            <Col>
-                                <Form.Group className="mb-3">
-                                    <Form.Label>Hora fin</Form.Label>
-                                    <Form.Control
-                                        type="time"
-                                        value={newEvent.end ? format(newEvent.end, 'HH:mm') : ''}
-                                        onChange={e => {
-                                            if (!newEvent.end || !e.target.value) return;
-                                            const [h, m] = e.target.value.split(':').map(Number);
-                                            const updated = new Date(newEvent.end);
-                                            updated.setHours(h, m, 0, 0);
-                                            setNewEvent(prev => ({ ...prev, end: updated }));
-                                        }}
-                                    />
-                                </Form.Group>
-                            </Col>
-                        </Row>
-                    </Form>
-                </Modal.Body>
-                <Modal.Footer>
-                    <Button variant="secondary" onClick={handleCancelNewEvent}>
-                        Cerrar
-                    </Button>
-                    <Button variant="primary" onClick={handleSaveNewEvent} disabled={isSaving}>
-                        {isSaving ? <><Spinner as="span" animation="border" size="sm" className="me-2" />Guardando...</> : 'Guardar'}
-                    </Button>
-                </Modal.Footer>
-            </Modal>
-
+            <NewScheduleModal form={newSchedule} />
         </Container>
     );
-}
+};
 
 export default Scheduler;
