@@ -1,18 +1,78 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Container, Card, Spinner, Button } from 'react-bootstrap';
 import { FaArrowLeft, FaCalendarAlt, FaUser, FaTags, FaSearch, FaExclamationCircle } from 'react-icons/fa';
 import { StatusPage } from '../ErrorPages';
 import api from '../../api/api';
-import { AuthContext } from '../../context/AuthContext';
-import { AnnouncementModal } from './AnnouncementBoard';
 import { formatDate } from '../../utils/dateUtils';
+import AnnouncementModal from './AnnouncementModal';
+import { formatSpecialties, hideBrokenImage, imageUrl } from './attachments';
 import './AnnouncementBoard.css';
+
+const MAX_IMAGES = 3;
+
+const PageImages = ({ images, onOpen }) => {
+    if (!images || images.length === 0) return null;
+    return (
+        <div className="mt-3">
+            <h6 className="text-muted mb-2">Imágenes adjuntas:</h6>
+            <div className="single-announcement-images">
+                {images.slice(0, MAX_IMAGES).map((image, index) => (
+                    <div key={index} className="position-relative">
+                        <img
+                            src={imageUrl(image)}
+                            alt={`Imagen ${index + 1}`}
+                            className="single-announcement-image"
+                            onClick={onOpen}
+                            onError={hideBrokenImage}
+                        />
+                    </div>
+                ))}
+                {images.length > MAX_IMAGES && (
+                    <div
+                        className="d-flex align-items-center justify-content-center"
+                        style={{
+                            width: '100px',
+                            height: '100px',
+                            backgroundColor: '#f8f9fa',
+                            borderRadius: '8px',
+                            cursor: 'pointer',
+                            border: '2px dashed #dee2e6'
+                        }}
+                        onClick={onOpen}
+                    >
+                        <span className="text-muted">+{images.length - MAX_IMAGES} más</span>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+};
+
+const PageFiles = ({ files, onOpen }) => {
+    if (!files || files.length === 0) return null;
+    return (
+        <div className="single-announcement-files">
+            <h6 className="text-muted mb-2">Archivos adjuntos:</h6>
+            <div>
+                {files.map((file, index) => (
+                    <div key={index} className="single-announcement-file-item">
+                        <span className="text-truncate flex-grow-1">
+                            {typeof file === 'object' ? file.filename || file.name : file}
+                        </span>
+                        <Button variant="outline-primary" size="sm" onClick={onOpen}>
+                            Ver
+                        </Button>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+};
 
 const SingleAnnouncement = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { isAdmin } = useContext(AuthContext);
     const [announcement, setAnnouncement] = useState(null);
     const [authorName, setAuthorName] = useState('Cargando...');
     const [loading, setLoading] = useState(true);
@@ -59,82 +119,6 @@ const SingleAnnouncement = () => {
             fetchAnnouncement();
         }
     }, [id]);
-
-    const formatSpecialties = (specialties) => {
-        if (!specialties || specialties.length === 0) return 'Todas las especialidades';
-        return specialties.map(spec => typeof spec === 'object' ? spec.name : spec).join(', ');
-    };
-
-    const renderImages = (images) => {
-        if (!images || images.length === 0) return null;
-        
-        return (
-            <div className="mt-3">
-                <h6 className="text-muted mb-2">Imágenes adjuntas:</h6>
-                <div className="single-announcement-images">
-                    {images.slice(0, 3).map((image, index) => {
-                        const imageUrl = typeof image === 'string' ? image : image.url;
-                        return (
-                            <div key={index} className="position-relative">
-                                <img 
-                                    src={imageUrl}
-                                    alt={`Imagen ${index + 1}`}
-                                    className="single-announcement-image"
-                                    onClick={() => setShowModal(true)}
-                                    onError={(e) => {
-                                        e.target.style.display = 'none';
-                                    }}
-                                />
-                            </div>
-                        );
-                    })}
-                    {images.length > 3 && (
-                        <div 
-                            className="d-flex align-items-center justify-content-center"
-                            style={{
-                                width: '100px',
-                                height: '100px',
-                                backgroundColor: '#f8f9fa',
-                                borderRadius: '8px',
-                                cursor: 'pointer',
-                                border: '2px dashed #dee2e6'
-                            }}
-                            onClick={() => setShowModal(true)}
-                        >
-                            <span className="text-muted">+{images.length - 3} más</span>
-                        </div>
-                    )}
-                </div>
-            </div>
-        );
-    };
-
-    const renderFiles = (files) => {
-        if (!files || files.length === 0) return null;
-        
-        return (
-            <div className="single-announcement-files">
-                <h6 className="text-muted mb-2">Archivos adjuntos:</h6>
-                <div>
-                    {files.map((file, index) => {
-                        const filename = typeof file === 'object' ? file.filename || file.name : file;
-                        return (
-                            <div key={index} className="single-announcement-file-item">
-                                <span className="text-truncate flex-grow-1">{filename}</span>
-                                <Button 
-                                    variant="outline-primary" 
-                                    size="sm"
-                                    onClick={() => setShowModal(true)}
-                                >
-                                    Ver
-                                </Button>
-                            </div>
-                        );
-                    })}
-                </div>
-            </div>
-        );
-    };
 
     if (loading) {
         return (
@@ -219,21 +203,19 @@ const SingleAnnouncement = () => {
                         {announcement.content}
                     </div>
 
-                    {renderImages(announcement.images)}
-                    {renderFiles(announcement.files)}
+                    <PageImages images={announcement.images} onOpen={() => setShowModal(true)} />
+                    <PageFiles files={announcement.files} onOpen={() => setShowModal(true)} />
                 </Card.Body>
             </Card>
 
-            {announcement && (
-                <AnnouncementModal
-                    show={showModal}
-                    onHide={() => setShowModal(false)}
-                    announcement={announcement}
-                    authorName={authorName}
-                />
-            )}
+            <AnnouncementModal
+                show={showModal}
+                onHide={() => setShowModal(false)}
+                announcement={announcement}
+                authorName={authorName}
+            />
         </Container>
     );
 };
 
-export default SingleAnnouncement; 
+export default SingleAnnouncement;

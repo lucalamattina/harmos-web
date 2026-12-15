@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import api from '../../api/api';
-import { useValidatedForm } from './useValidatedForm';
+import { useValidatedForm } from '../../hooks/useValidatedForm';
 import { userValidators } from './validation';
 
 const EMPTY_USER = {
