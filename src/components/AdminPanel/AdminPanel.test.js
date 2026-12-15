@@ -19,8 +19,8 @@ const leo = {
     id: 2, name: 'Leo Gil', firstName: 'Leo', lastName: 'Gil', email: 'leo@harmos.example.com',
     phone: '11-4455-2000', specialty: null, roles: ['DOCTOR'],
 };
-const psychology = { id: 10, name: 'Psicología', data: 'Adultos' };
-const speech = { id: 11, name: 'Fonoaudiología', data: null };
+const psychology = { id: 10, name: 'Psicología' };
+const speech = { id: 11, name: 'Fonoaudiología' };
 
 let totalPages;
 
@@ -542,9 +542,8 @@ describe('AdminPanel – specialties', () => {
         await renderPanel();
         const form = await openNew();
         type(form, 'Nombre de la especialidad', 'Nutrición');
-        type(form, 'Descripción de la especialidad (opcional)', 'Infantil');
         save(form);
-        await waitFor(() => expect(api.post).toHaveBeenCalledWith('/api/specialties', { name: 'Nutrición', data: 'Infantil' }));
+        await waitFor(() => expect(api.post).toHaveBeenCalledWith('/api/specialties', { name: 'Nutrición' }));
         await dialogClosed();
         expect(specialtyRequests()).toHaveLength(2);
         expect(userRequests()).toHaveLength(1);
@@ -554,14 +553,14 @@ describe('AdminPanel – specialties', () => {
         await renderPanel();
         const form = await openSpecialty('Psicología', 0);
         expect(within(form).getByText('Editar especialidad')).toBeInTheDocument();
-        expect(within(form).getByPlaceholderText(/Descripción/)).toHaveValue('Adultos');
+        expect(within(form).getAllByRole('textbox')).toHaveLength(1);
         type(form, 'Nombre de la especialidad', 'Psicología clínica');
         save(form);
-        await waitFor(() => expect(api.put).toHaveBeenCalledWith('/api/specialties/10', { name: 'Psicología clínica', data: 'Adultos' }));
+        await waitFor(() => expect(api.put).toHaveBeenCalledWith('/api/specialties/10', { name: 'Psicología clínica' }));
         await dialogClosed();
     });
 
-    test('validates name and description', async () => {
+    test('validates the name', async () => {
         await renderPanel();
         const form = await openNew();
         save(form);
@@ -572,18 +571,14 @@ describe('AdminPanel – specialties', () => {
         expect(within(form).getByText('El nombre debe tener al menos 2 caracteres.')).toBeInTheDocument();
         type(form, 'Nombre de la especialidad', 'n'.repeat(101));
         expect(within(form).getByText('El nombre no puede exceder 100 caracteres.')).toBeInTheDocument();
-        type(form, /Descripción/, 'd'.repeat(501));
-        expect(within(form).getByText('La descripción no puede exceder 500 caracteres.')).toBeInTheDocument();
         expect(api.post).not.toHaveBeenCalled();
     });
 
-    test('accepts the longest name and description, and counts them', async () => {
+    test('accepts the longest name and counts it', async () => {
         await renderPanel();
         const form = await openNew();
         type(form, 'Nombre de la especialidad', 'n'.repeat(100));
-        type(form, /Descripción/, 'd'.repeat(500));
         expect(within(form).getByText('100/100 caracteres')).toBeInTheDocument();
-        expect(within(form).getByText('500/500 caracteres')).toBeInTheDocument();
         save(form);
         await waitFor(() => expect(api.post).toHaveBeenCalledTimes(1));
         await dialogClosed();

@@ -20,15 +20,6 @@ const SpecialtyFormModal = ({ form }) => (
                     maxLength={100}
                     {...form.fieldProps('name')}
                 />
-                <ValidatedField
-                    label="Descripción"
-                    optional
-                    as="textarea"
-                    rows={3}
-                    placeholder="Descripción de la especialidad (opcional)"
-                    maxLength={500}
-                    {...form.fieldProps('data')}
-                />
 
                 <FormActions onCancel={form.close} disabled={form.isBlocked} />
             </Form>

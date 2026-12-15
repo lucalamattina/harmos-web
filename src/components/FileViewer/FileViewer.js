@@ -443,6 +443,7 @@ const FileViewer = ({ show, onHide, fileData, isLoading, error, onDownload }) =>
                         className="text-dark"
                         onClick={onHide}
                         style={{ fontSize: '1.2rem' }}
+                        aria-label="Cerrar"
                     >
                         <FaTimes />
                     </Button>

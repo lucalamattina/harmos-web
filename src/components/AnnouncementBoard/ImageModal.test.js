@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import ImageModal from './ImageModal';
 
 test.each([
@@ -18,4 +18,16 @@ test.each([
     fireEvent.keyDown(document, { key: 'ArrowRight' });
     expect(onPrevious).toHaveBeenCalledTimes(calls);
     expect(onNext).toHaveBeenCalledTimes(calls);
+});
+
+test('the viewer buttons have a name', () => {
+    const handlers = { onHide: jest.fn(), onPrevious: jest.fn(), onNext: jest.fn() };
+    render(<ImageModal show image="https://img/a.png" imageIndex={0} totalImages={2} {...handlers} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Imagen anterior' }));
+    expect(handlers.onPrevious).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Imagen siguiente' }));
+    expect(handlers.onNext).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
+    expect(handlers.onHide).toHaveBeenCalledTimes(1);
 });

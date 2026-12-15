@@ -9,12 +9,10 @@ jest.mock('../../api/api', () => ({
     __esModule: true,
     default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn() },
     getSchedules: jest.fn(),
-    getUserById: jest.fn(),
     getUsers: jest.fn(),
     getPatients: jest.fn(),
     createSchedule: jest.fn(),
     deleteSchedule: jest.fn(),
-    getPatientById: jest.fn(),
 }));
 
 // jsdom has no layout, so a slot cannot be dragged on the real calendar.

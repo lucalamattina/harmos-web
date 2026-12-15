@@ -46,27 +46,6 @@ export const formatDate = (dateString, options = {}) => {
 };
 
 /**
- * Formats only the date part, without the time.
- */
-export const formatDateOnly = (dateString) => {
-    return formatDate(dateString, {
-        hour: undefined,
-        minute: undefined
-    });
-};
-
-/**
- * Formats a compact date and short time.
- */
-export const formatDateCompact = (dateString) => {
-    return formatDate(dateString, {
-        month: 'short',
-        hour: '2-digit',
-        minute: '2-digit'
-    });
-};
-
-/**
  * Formats a numeric date (12/12/2026) for table cells.
  */
 export const formatNumericDate = (dateString) => {
@@ -122,12 +101,3 @@ export const formatRelativeDate = (dateString) => {
         return 'Fecha no válida';
     }
 };
-
-/**
- * Converts a date to an ISO string in local time (without the trailing Z).
- */
-export const toLocalISOString = (date) => {
-    const offset = date.getTimezoneOffset();
-    const localDate = new Date(date.getTime() - (offset * 60 * 1000));
-    return localDate.toISOString().slice(0, -1);
-}; 

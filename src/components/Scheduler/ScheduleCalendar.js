@@ -55,7 +55,6 @@ const ScheduleCalendar = ({ events, date, cardLabel, isMobile, selectable, onSel
     return (
         <div className="Scheduler" style={{ minHeight: `${height}px` }}>
             <Calendar
-                key={`calendar-${isMobile ? 'mobile' : 'desktop'}-${events.length}`}
                 views={VIEWS}
                 defaultView={Views.WORK_WEEK}
                 view={Views.WORK_WEEK}

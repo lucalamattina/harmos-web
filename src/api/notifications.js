@@ -16,7 +16,6 @@ export const markNotificationAsRead = async (notificationId) => {
         return response.data;
     } catch (error) {
         console.error('Error marking notification as read:', error.response?.status, error.response?.data);
-        const token = localStorage.getItem('token');
         throw error;
     }
 }; 

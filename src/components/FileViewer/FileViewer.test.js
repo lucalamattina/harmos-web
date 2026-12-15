@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import FileViewer from './FileViewer';
 
 describe('FileViewer error', () => {
@@ -18,4 +18,12 @@ describe('FileViewer error', () => {
 
         expect(screen.getByText('El archivo no existe')).toBeInTheDocument();
     });
+});
+
+test('the close button has a name', () => {
+    const onHide = jest.fn();
+    render(<FileViewer show onHide={onHide} fileData={null} isLoading={false} error="El archivo no existe" />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
+    expect(onHide).toHaveBeenCalledTimes(1);
 });

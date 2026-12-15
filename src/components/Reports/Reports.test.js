@@ -643,7 +643,7 @@ describe('desktop behavior', () => {
         renderAs(false);
         fireEvent.click(within(await rowOf('Informe 1')).getByTitle('Ver archivo'));
         await screen.findByText('informe.pdf');
-        fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '' }));
+        fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cerrar' }));
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
         fireEvent.click(within(await rowOf('Informe 2')).getByTitle('Ver archivo'));

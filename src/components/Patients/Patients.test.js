@@ -723,7 +723,7 @@ describe('Patients – details', () => {
         fireEvent.click(within(row).getByTitle('Ver archivo'));
         await screen.findByText('eval.pdf');
         const viewer = screen.getAllByRole('dialog').find(d => within(d).queryByText('eval.pdf'));
-        fireEvent.click(within(viewer).getByRole('button', { name: '' }));
+        fireEvent.click(within(viewer).getByRole('button', { name: 'Cerrar' }));
         await waitFor(() => expect(screen.queryByText('eval.pdf')).not.toBeInTheDocument());
         expect(within(dialog).getByText('Evaluación inicial')).toBeInTheDocument();
 

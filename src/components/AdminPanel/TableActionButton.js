@@ -3,7 +3,7 @@ import { Button, OverlayTrigger, Tooltip } from 'react-bootstrap';
 
 const TableActionButton = ({ tooltip, variant, className, onClick, children }) => (
     <OverlayTrigger placement="top" overlay={<Tooltip>{tooltip}</Tooltip>}>
-        <Button variant={variant} size="sm" className={className} onClick={onClick}>
+        <Button variant={variant} size="sm" className={className} onClick={onClick} aria-label={tooltip}>
             {children}
         </Button>
     </OverlayTrigger>

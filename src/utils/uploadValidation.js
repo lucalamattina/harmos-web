@@ -11,14 +11,6 @@ export const ALLOWED_DOCUMENT_TYPES = {
     pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
 };
 
-// Image MIMEs accepted by the announcement image upload flow.
-export const ALLOWED_IMAGE_TYPES = {
-    jpg:  'image/jpeg',
-    jpeg: 'image/jpeg',
-    png:  'image/png',
-    gif:  'image/gif',
-};
-
 export const DOC_ACCEPT_ATTR = Object.keys(ALLOWED_DOCUMENT_TYPES).map(e => '.' + e).join(',');
 export const IMG_ACCEPT_ATTR = 'image/*';
 
