@@ -34,11 +34,17 @@ export const useValidatedForm = (emptyValues, validators) => {
         return false;
     };
 
-    const reset = () => {
-        setValues(emptyValues);
+    const setFieldErrors = (newErrors) => setErrors((prev) => ({ ...prev, ...newErrors }));
+
+    const clearErrors = () => {
         setErrors({});
         setTouched({});
         setFormError('');
+    };
+
+    const reset = () => {
+        setValues(emptyValues);
+        clearErrors();
     };
 
     return {
@@ -47,7 +53,9 @@ export const useValidatedForm = (emptyValues, validators) => {
         setValue,
         formError,
         setFormError,
+        setFieldErrors,
         validateAll,
+        clearErrors,
         reset,
         isBlocked: Object.values(errors).some(Boolean) && Object.values(touched).some(Boolean),
         fieldProps: (name) => ({
