@@ -19,10 +19,15 @@ const uploadAttachments = async (announcementId, { images, files }) => {
     return response.data;
 };
 
+const coversAll = (chosen, specialties) =>
+    specialties.length > 0 && specialties.every(({ id }) => chosen.some((specialty) => specialty.id === id));
+
 export const useAnnouncementForm = ({ fetchAnnouncements }) => {
     const [show, setShow] = useState(false);
     const [editing, setEditing] = useState(null);
     const [saving, setSaving] = useState(false);
+    const [savedWithIssues, setSavedWithIssues] = useState(false);
+    const [fileInputsKey, setFileInputsKey] = useState(0);
     const [specialties, setSpecialties] = useState([]);
     const {
         values, setValues, setValue, setFieldErrors, setFormError, validateAll, clearErrors, reset, ...form
@@ -31,16 +36,20 @@ export const useAnnouncementForm = ({ fetchAnnouncements }) => {
     useEffect(() => {
         if (show) {
             api.get('/api/specialties')
-                .then(res => setSpecialties(res.data))
+                .then(({ data }) => {
+                    setSpecialties(data);
+                    setValues((prev) => (coversAll(prev.specialties, data) ? { ...prev, specialties: [] } : prev));
+                })
                 .catch(() => setSpecialties([]));
         }
-    }, [show]);
+    }, [show, setValues]);
 
     const openNew = () => {
         if (editing) {
             setEditing(null);
             reset();
         }
+        setSavedWithIssues(false);
         setShow(true);
     };
 
@@ -54,6 +63,7 @@ export const useAnnouncementForm = ({ fetchAnnouncements }) => {
             files: [],
         });
         clearErrors();
+        setSavedWithIssues(false);
         setShow(true);
     };
 
@@ -62,10 +72,12 @@ export const useAnnouncementForm = ({ fetchAnnouncements }) => {
         clearErrors();
     };
 
-    const toggleSpecialty = (id) => {
-        const selected = values.specialties;
-        setValue('specialties', selected.includes(id) ? selected.filter((other) => other !== id) : [...selected, id]);
+    const toggleSpecialty = (specialty) => {
+        const others = values.specialties.filter(({ id }) => id !== specialty.id);
+        setValue('specialties', others.length < values.specialties.length ? others : [...others, specialty]);
     };
+
+    const chooseAllSpecialties = () => setValue('specialties', []);
 
     const changeImages = (e) => setValue('images', Array.from(e.target.files));
 
@@ -88,7 +100,7 @@ export const useAnnouncementForm = ({ fetchAnnouncements }) => {
         const payload = {
             title: values.title,
             content: values.content,
-            specialties: specialties.filter(({ id }) => values.specialties.includes(id)).map(({ name }) => name),
+            specialties: values.specialties.map(({ name }) => name),
         };
         if (editing) {
             await api.put(`/api/announcements/${editing.id}`, payload);
@@ -115,20 +127,39 @@ export const useAnnouncementForm = ({ fetchAnnouncements }) => {
         console.error('Error details:', err.response?.data);
     };
 
+    const keepOpenAfterSaving = async (announcementId, message) => {
+        setEditing({ id: announcementId });
+        setSavedWithIssues(true);
+        setFormError(message);
+        await fetchAnnouncements();
+    };
+
+    const clearAttachments = () => {
+        setValues((prev) => ({ ...prev, images: [], files: [] }));
+        setFileInputsKey((key) => key + 1);
+    };
+
     const save = async () => {
-        if (!validateAll()) return;
+        if (saving || !validateAll()) return;
 
         setSaving(true);
         try {
             const announcementId = await saveAnnouncement();
 
             if (announcementId && (values.images.length > 0 || values.files.length > 0)) {
-                const result = await uploadAttachments(announcementId, values);
-                if (result?.errors?.length > 0) {
-                    setFormError(`Anuncio guardado correctamente, pero hubo problemas con algunos archivos:\n${result.errors.join('\n')}`);
+                let result;
+                try {
+                    result = await uploadAttachments(announcementId, values);
+                } catch (err) {
+                    const { message, status } = parseApiError(err, 'no hubo respuesta del servidor');
+                    if (status === 404) throw err;
+                    await keepOpenAfterSaving(announcementId, `El anuncio se guardó, pero no se pudieron subir los archivos: ${message}\nTocá "Guardar" para reintentar.`);
+                    return;
                 }
-                if (result?.uploaded === 0) {
-                    console.error('❌ No se subió ningún archivo');
+                if (result?.errors?.length > 0) {
+                    clearAttachments();
+                    await keepOpenAfterSaving(announcementId, `El anuncio se guardó, pero estos archivos no se pudieron subir:\n${result.errors.join('\n')}\nSi querés, volvé a elegirlos y tocá "Guardar".`);
+                    return;
                 }
             }
 
@@ -149,11 +180,14 @@ export const useAnnouncementForm = ({ fetchAnnouncements }) => {
         show,
         isEditing: Boolean(editing),
         saving,
+        savedWithIssues,
+        fileInputsKey,
         specialties,
         openNew,
         openEdit,
         close,
         toggleSpecialty,
+        chooseAllSpecialties,
         changeImages,
         changeFiles,
         save,
