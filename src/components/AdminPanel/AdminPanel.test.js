@@ -239,6 +239,7 @@ describe('AdminPanel – user form', () => {
         ['Nombre del usuario', ' A ', 'El nombre debe tener al menos 2 caracteres.'],
         ['correo@ejemplo.com', `${'c'.repeat(95)}@a.com`, 'El email no puede exceder 100 caracteres.'],
         ['Número de teléfono', '123456', 'Ingresá un número de teléfono válido (7-20 dígitos).'],
+        ['Número de teléfono', ' 123456 ', 'Ingresá un número de teléfono válido (7-20 dígitos).'],
         ['Número de teléfono', '1'.repeat(21), 'Ingresá un número de teléfono válido (7-20 dígitos).'],
         ['Número de teléfono', '11-4455-ABCD', 'Ingresá un número de teléfono válido (7-20 dígitos).'],
         ['Contraseña (mínimo 6 caracteres)', '12345', 'La contraseña debe tener al menos 6 caracteres.'],
@@ -356,6 +357,9 @@ describe('AdminPanel – user form', () => {
         expect(within(clean).getByRole('button', { name: 'Guardar' })).toBeEnabled();
         type(clean, 'Nombre del usuario', 'E');
         expect(within(clean).queryByText(/al menos 2 caracteres/)).not.toBeInTheDocument();
+        type(clean, 'Nombre del usuario', 'Eva');
+        fireEvent.blur(within(clean).getByPlaceholderText('Nombre del usuario'));
+        expect(within(clean).getByRole('button', { name: 'Guardar' })).toBeEnabled();
     });
 
     test.each([
