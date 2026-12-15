@@ -225,6 +225,20 @@ describe('AdminPanel – user form', () => {
         await dialogClosed();
     });
 
+    // The API only sends the full name. Known bug kept as is, see C11.
+    test('editing a user without separate names asks for them again', async () => {
+        const { firstName, lastName, ...fromApi } = leo;
+        api.get.mockImplementation(async (url) => (url === '/api/specialties'
+            ? { data: [psychology] }
+            : { data: { content: [ana, fromApi], number: 0, totalPages: 1, totalElements: 2, size: 10 } }));
+        await renderPanel();
+        const form = await openUserAction('Editar usuario', 1);
+        expect(within(form).getByPlaceholderText('Nombre del usuario')).toHaveValue('');
+        save(form);
+        expect(await within(form).findByText('El nombre es obligatorio.')).toBeInTheDocument();
+        expect(api.put).not.toHaveBeenCalled();
+    });
+
     test('the table buttons open the same form', async () => {
         await renderPanel();
         const row = screen.getByRole('row', { name: /Leo Gil/ });

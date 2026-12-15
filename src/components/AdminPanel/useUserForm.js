@@ -1,0 +1,70 @@
+import { useState } from 'react';
+import api from '../../api/api';
+import { useValidatedForm } from './useValidatedForm';
+import { userValidators } from './validation';
+
+const EMPTY_USER = {
+    firstName: '',
+    lastName: '',
+    email: '',
+    password: '',
+    phone: '',
+    specialty: '',
+    roles: ['DOCTOR'],
+};
+
+export const useUserForm = ({ onSaved }) => {
+    const [show, setShow] = useState(false);
+    const [user, setUser] = useState(null);
+    const form = useValidatedForm(EMPTY_USER, userValidators(Boolean(user)));
+
+    const reset = () => {
+        setUser(null);
+        form.reset();
+    };
+
+    const openNew = () => {
+        reset();
+        setShow(true);
+    };
+
+    const openEdit = (userToEdit) => {
+        setUser(userToEdit);
+        form.setValues({
+            firstName: userToEdit.firstName || '',
+            lastName: userToEdit.lastName || '',
+            email: userToEdit.email,
+            phone: userToEdit.phone,
+            specialty: userToEdit.specialty || '',
+            roles: Array.isArray(userToEdit.roles) ? userToEdit.roles : [userToEdit.role || 'DOCTOR'],
+            password: '',
+        });
+        setShow(true);
+    };
+
+    const close = () => {
+        setShow(false);
+        reset();
+    };
+
+    const submit = async (e) => {
+        e.preventDefault();
+        if (!form.validateAll()) return;
+
+        const { password, ...payload } = form.values;
+        try {
+            if (user) {
+                await api.put(`/api/users/${user.id}`, payload);
+            } else {
+                await api.post('/api/users', { ...payload, password });
+            }
+            onSaved();
+            close();
+        } catch (err) {
+            console.error('Error al guardar usuario:', err);
+            form.setFormError(err.response?.data?.error || err.response?.data?.message || 'Error al guardar usuario');
+        }
+    };
+
+    return { ...form, show, isEditing: Boolean(user), openNew, openEdit, close, submit };
+};

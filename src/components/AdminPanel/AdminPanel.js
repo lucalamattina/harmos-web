@@ -1,252 +1,55 @@
-import React, { useState, useEffect, useContext, useCallback, useRef } from 'react';
-import { Container, Tabs, Tab, Table, Button, Modal, Form, Alert, OverlayTrigger, Tooltip, InputGroup, Card } from 'react-bootstrap';
-import { FaTrash, FaEdit, FaPlus, FaUserPlus, FaExclamationCircle } from 'react-icons/fa';
+import React, { useContext, useEffect, useState } from 'react';
+import { Alert, Button, Card, Container, Tab, Tabs } from 'react-bootstrap';
+import { FaPlus } from 'react-icons/fa';
+import api from '../../api/api';
 import { AuthContext } from '../../context/AuthContext';
 import { useConfirm } from '../../context/ConfirmContext';
-import api from '../../api/api';
-import './AdminPanel.css';
-import Pagination from '../Pagination/Pagination';
-import FilterCard, { FilterField } from '../FilterCard/FilterCard';
-import { Forbidden } from '../ErrorPages';
 import { useMobileDetection } from '../../hooks/useMobileDetection';
+import { Forbidden } from '../ErrorPages';
+import FilterCard from '../FilterCard/FilterCard';
+import Pagination from '../Pagination/Pagination';
+import AssignSpecialtyModal from './AssignSpecialtyModal';
+import SpecialtyFormModal from './SpecialtyFormModal';
+import SpecialtyTable from './SpecialtyTable';
+import UserCards from './UserCards';
+import UserFilters from './UserFilters';
+import UserFormModal from './UserFormModal';
+import UserTable from './UserTable';
+import { useAdminUsers } from './useAdminUsers';
+import { useSpecialties } from './useSpecialties';
+import { useSpecialtyForm } from './useSpecialtyForm';
+import { useUserForm } from './useUserForm';
+import './AdminPanel.css';
 
 const AdminPanel = () => {
     const { isAdmin } = useContext(AuthContext);
-    const [users, setUsers] = useState([]);
-    const [specialties, setSpecialties] = useState([]);
-    const [, setLoading] = useState(true);
-    const [error, setError] = useState('');
-    const [showUserModal, setShowUserModal] = useState(false);
-    const [showSpecialtyModal, setShowSpecialtyModal] = useState(false);
-    const [showAssignModal, setShowAssignModal] = useState(false);
-    const [selectedUser, setSelectedUser] = useState(null);
-    const [selectedSpecialty, setSelectedSpecialty] = useState(null);
-    const [formData, setFormData] = useState({
-        firstName: '',
-        lastName: '',
-        email: '',
-        password: '',
-        phone: '',
-        specialty: '',
-        roles: ['DOCTOR']
-    });
-    const [specialtyFormData, setSpecialtyFormData] = useState({
-        name: '',
-        data: ''
-    });
-    const [pagination, setPagination] = useState({
-        currentPage: 0,
-        totalPages: 0,
-        totalElements: 0,
-        pageSize: 10
-    });
-    const [filterEmail, setFilterEmail] = useState('');
-    const [filterName, setFilterName] = useState('');
-    const [filterSpecialties, setFilterSpecialties] = useState([]);
+    const confirm = useConfirm();
     const isMobile = useMobileDetection();
+    const [error, setError] = useState('');
     const [filtersExpanded, setFiltersExpanded] = useState(!isMobile);
+    const [userToAssign, setUserToAssign] = useState(null);
+    const [showAssignModal, setShowAssignModal] = useState(false);
+    const [selectedSpecialty, setSelectedSpecialty] = useState(null);
+
+    const { users, pagination, filters, setFilter, clearFilters, fetchUsers } = useAdminUsers({ onError: setError });
+    const { specialties, fetchSpecialties } = useSpecialties({ onError: setError });
+    const userForm = useUserForm({ onSaved: () => fetchUsers(0) });
+    const specialtyForm = useSpecialtyForm({
+        specialty: selectedSpecialty,
+        setSpecialty: setSelectedSpecialty,
+        onSaved: fetchSpecialties,
+    });
 
     useEffect(() => {
         setFiltersExpanded(!isMobile);
     }, [isMobile]);
-    const confirm = useConfirm();
-
-    const [userFormErrors, setUserFormErrors] = useState({
-        firstName: '',
-        lastName: '',
-        email: '',
-        phone: '',
-        password: ''
-    });
-    const [userFieldsTouched, setUserFieldsTouched] = useState({
-        firstName: false,
-        lastName: false,
-        email: false,
-        phone: false,
-        password: false
-    });
-    const [userFormError, setUserFormError] = useState('');
-    const userFormErrorRef = useRef(null);
-
-    useEffect(() => {
-        if (userFormError && userFormErrorRef.current) {
-            userFormErrorRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-    }, [userFormError]);
-
-    const [specialtyFormErrors, setSpecialtyFormErrors] = useState({
-        name: '',
-        data: ''
-    });
-    const [specialtyFieldsTouched, setSpecialtyFieldsTouched] = useState({
-        name: false,
-        data: false
-    });
-    const [specialtyFormError, setSpecialtyFormError] = useState('');
-
-
-
-    const fetchUsers = useCallback(async (page = 0, filters = {}) => {
-        try {
-            const params = {
-                page,
-                size: pagination.pageSize,
-                ...filters
-            };
-            if (filters.specialties && filters.specialties.length > 0) {
-                params.specialties = filters.specialties;
-            }
-            const query = new URLSearchParams();
-            if (params.email) query.append('email', params.email);
-            if (params.name) query.append('name', params.name);
-            if (params.specialties && params.specialties.length > 0) {
-                params.specialties.forEach(s => query.append('specialties', s));
-            }
-            query.append('page', params.page);
-            query.append('size', params.size);
-            const response = await api.get(`/api/users?${query.toString()}`);
-            const usersData = response.data.content || [];
-            setUsers(usersData);
-            setPagination({
-                currentPage: response.data.number,
-                totalPages: response.data.totalPages,
-                totalElements: response.data.totalElements,
-                pageSize: response.data.size
-            });
-        } catch (err) {
-            setError('Error al cargar usuarios');
-        } finally {
-            setLoading(false);
-        }
-    }, [pagination.pageSize, setLoading]);
 
     useEffect(() => {
         if (isAdmin) {
-            fetchUsers(0, {
-                email: filterEmail,
-                name: filterName,
-                specialties: filterSpecialties
-            });
+            fetchUsers(0, filters);
             fetchSpecialties();
         }
-    }, [isAdmin, fetchUsers, filterEmail, filterName, filterSpecialties]);
-
-
-
-    const fetchSpecialties = async () => {
-        try {
-            const response = await api.get('/api/specialties');
-            setSpecialties(response.data);
-        } catch (err) {
-            setError('Error al cargar especialidades');
-        }
-    };
-
-    const handleUserSubmit = async (e) => {
-        e.preventDefault();
-        
-        setUserFormError('');
-        
-        const fieldsToValidate = ['firstName', 'lastName', 'email', 'phone'];
-        if (!selectedUser) fieldsToValidate.push('password');
-        
-        const touchedFields = {};
-        fieldsToValidate.forEach(field => {
-            touchedFields[field] = true;
-        });
-        setUserFieldsTouched(prev => ({ ...prev, ...touchedFields }));
-        
-        const errors = {};
-        errors.firstName = validateFirstName(formData.firstName);
-        errors.lastName = validateLastName(formData.lastName);
-        errors.email = validateEmail(formData.email);
-        errors.phone = validatePhone(formData.phone);
-        if (!selectedUser) {
-            errors.password = validatePassword(formData.password);
-        }
-        
-        setUserFormErrors(errors);
-        
-        const hasErrors = Object.values(errors).some(error => error !== '');
-        if (hasErrors) {
-            setUserFormError('Corregí los errores antes de continuar.');
-            return;
-        }
-
-        try {
-            const payload = {
-                email: formData.email,
-                firstName: formData.firstName,
-                lastName: formData.lastName,
-                phone: formData.phone,
-                specialty: formData.specialty,
-                roles: formData.roles
-            };
-            
-            if (!selectedUser) {
-                payload.password = formData.password;
-            }
-            
-            if (selectedUser) {
-                await api.put(`/api/users/${selectedUser.id}`, payload);
-            } else {
-                await api.post('/api/users', payload);
-            }
-            setShowUserModal(false);
-            fetchUsers(0);
-            resetForm();
-        } catch (err) {
-            console.error('Error al guardar usuario:', err);
-            const errorMessage = err.response?.data?.error || err.response?.data?.message || 'Error al guardar usuario';
-            setUserFormError(errorMessage);
-        }
-    };
-
-    const handleSpecialtySubmit = async (e) => {
-        e.preventDefault();
-        
-        setSpecialtyFormError('');
-        
-        setSpecialtyFieldsTouched({
-            name: true,
-            data: true
-        });
-        
-        const errors = {};
-        errors.name = validateSpecialtyName(specialtyFormData.name);
-        errors.data = validateSpecialtyData(specialtyFormData.data);
-        
-        setSpecialtyFormErrors(errors);
-        
-        const hasErrors = Object.values(errors).some(error => error !== '');
-        if (hasErrors) {
-            setSpecialtyFormError('Corregí los errores antes de continuar.');
-            return;
-        }
-
-        try {
-            if (selectedSpecialty) {
-                await api.put(`/api/specialties/${selectedSpecialty.id}`, { 
-                    name: specialtyFormData.name, 
-                    data: specialtyFormData.data 
-                });
-            } else {
-                await api.post('/api/specialties', {
-                    name: specialtyFormData.name,
-                    data: specialtyFormData.data
-                });
-            }
-            setShowSpecialtyModal(false);
-            fetchSpecialties();
-            resetSpecialtyForm();
-        } catch (err) {
-            console.error('Error al guardar especialidad:', err);
-            const errorMessage = err.response?.data?.error || err.response?.data?.message || 'Error al guardar especialidad';
-            setSpecialtyFormError(errorMessage);
-        }
-    };
-
-
+    }, [isAdmin, fetchUsers, fetchSpecialties, filters]);
 
     const handleDeleteUser = (user) => {
         confirm({
@@ -263,9 +66,7 @@ const AdminPanel = () => {
         });
     };
 
-    const handleDeleteSpecialty = async (specialtyNameOrObj) => {
-        const specialty = typeof specialtyNameOrObj === 'object' ? specialtyNameOrObj : specialties.find(s => s.name === specialtyNameOrObj);
-        if (!specialty || !specialty.id) return;
+    const handleDeleteSpecialty = (specialty) => {
         confirm({
             title: 'Eliminar especialidad',
             message: `¿Seguro que querés eliminar la especialidad ${specialty.name}?`,
@@ -280,12 +81,10 @@ const AdminPanel = () => {
         });
     };
 
-
-
     const handleAssignSpecialty = async (e) => {
         e.preventDefault();
         try {
-            await api.post(`/api/users/${selectedUser.id}/specialties/${selectedSpecialty.id}`);
+            await api.post(`/api/users/${userToAssign.id}/specialties/${selectedSpecialty.id}`);
             setShowAssignModal(false);
             fetchUsers(0);
         } catch (err) {
@@ -293,259 +92,13 @@ const AdminPanel = () => {
         }
     };
 
-    const resetForm = () => {
-        setFormData({
-            firstName: '',
-            lastName: '',
-            email: '',
-            password: '',
-            phone: '',
-            specialty: '',
-            roles: ['DOCTOR']
-        });
-        setSelectedUser(null);
-        clearUserFormErrors();
-    };
-
-    const resetSpecialtyForm = () => {
-        setSpecialtyFormData({
-            name: '',
-            data: ''
-        });
-        setSelectedSpecialty(null);
-        clearSpecialtyFormErrors();
-    };
-
-
-
-    const handleCloseUserModal = () => {
-        setShowUserModal(false);
-        resetForm();
-    };
-
-    const handleCloseSpecialtyModal = () => {
-        setShowSpecialtyModal(false);
-        resetSpecialtyForm();
-    };
-
-
-
-    const handlePageChange = (page) => {
-        fetchUsers(page);
-    };
-
-    const validateFirstName = (value) => {
-        if (!value || value.trim().length === 0) {
-            return 'El nombre es obligatorio.';
-        }
-        if (value.trim().length < 2) {
-            return 'El nombre debe tener al menos 2 caracteres.';
-        }
-        if (value.length > 50) {
-            return 'El nombre no puede exceder 50 caracteres.';
-        }
-        return '';
-    };
-
-    const validateLastName = (value) => {
-        if (!value || value.trim().length === 0) {
-            return 'El apellido es obligatorio.';
-        }
-        if (value.trim().length < 2) {
-            return 'El apellido debe tener al menos 2 caracteres.';
-        }
-        if (value.length > 50) {
-            return 'El apellido no puede exceder 50 caracteres.';
-        }
-        return '';
-    };
-
-    const validateEmail = (value) => {
-        if (!value || value.trim().length === 0) {
-            return 'El email es obligatorio.';
-        }
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(value)) {
-            return 'Ingresá un email válido.';
-        }
-        if (value.length > 100) {
-            return 'El email no puede exceder 100 caracteres.';
-        }
-        return '';
-    };
-
-    const validatePhone = (value) => {
-        if (!value || value.trim().length === 0) {
-            return 'El teléfono es obligatorio.';
-        }
-        const phoneRegex = /^[\d\s\-\(\)\+]{7,20}$/;
-        if (!phoneRegex.test(value.trim())) {
-            return 'Ingresá un número de teléfono válido (7-20 dígitos).';
-        }
-        return '';
-    };
-
-    const validatePassword = (value) => {
-        if (!selectedUser) {
-            if (!value || value.trim().length === 0) {
-                return 'La contraseña es obligatoria.';
-            }
-            if (value.length < 6) {
-                return 'La contraseña debe tener al menos 6 caracteres.';
-            }
-            if (value.length > 50) {
-                return 'La contraseña no puede exceder 50 caracteres.';
-            }
-        }
-        return '';
-    };
-
-    const validateSpecialtyName = (value) => {
-        if (!value || value.trim().length === 0) {
-            return 'El nombre de la especialidad es obligatorio.';
-        }
-        if (value.trim().length < 2) {
-            return 'El nombre debe tener al menos 2 caracteres.';
-        }
-        if (value.length > 100) {
-            return 'El nombre no puede exceder 100 caracteres.';
-        }
-        return '';
-    };
-
-    const validateSpecialtyData = (value) => {
-        if (value && value.length > 500) {
-            return 'La descripción no puede exceder 500 caracteres.';
-        }
-        return '';
-    };
-
-
-
-    const handleUserFieldChange = (fieldName, value) => {
-        setFormData(prev => ({ ...prev, [fieldName]: value }));
-        
-        if (userFieldsTouched[fieldName]) {
-            let error = '';
-            switch (fieldName) {
-                case 'firstName':
-                    error = validateFirstName(value);
-                    break;
-                case 'lastName':
-                    error = validateLastName(value);
-                    break;
-                case 'email':
-                    error = validateEmail(value);
-                    break;
-                case 'phone':
-                    error = validatePhone(value);
-                    break;
-                case 'password':
-                    error = validatePassword(value);
-                    break;
-                default:
-                    break;
-            }
-            setUserFormErrors(prev => ({ ...prev, [fieldName]: error }));
-        }
-        
-        if (userFormError) setUserFormError('');
-    };
-
-    const handleUserFieldBlur = (fieldName) => {
-        setUserFieldsTouched(prev => ({ ...prev, [fieldName]: true }));
-        
-        let error = '';
-        const value = formData[fieldName];
-        switch (fieldName) {
-            case 'firstName':
-                error = validateFirstName(value);
-                break;
-            case 'lastName':
-                error = validateLastName(value);
-                break;
-            case 'email':
-                error = validateEmail(value);
-                break;
-            case 'phone':
-                error = validatePhone(value);
-                break;
-            case 'password':
-                error = validatePassword(value);
-                break;
-            default:
-                break;
-        }
-        setUserFormErrors(prev => ({ ...prev, [fieldName]: error }));
-    };
-
-    const handleSpecialtyFieldChange = (fieldName, value) => {
-        setSpecialtyFormData(prev => ({ ...prev, [fieldName]: value }));
-        
-        if (specialtyFieldsTouched[fieldName]) {
-            let error = '';
-            switch (fieldName) {
-                case 'name':
-                    error = validateSpecialtyName(value);
-                    break;
-                case 'data':
-                    error = validateSpecialtyData(value);
-                    break;
-                default:
-                    break;
-            }
-            setSpecialtyFormErrors(prev => ({ ...prev, [fieldName]: error }));
-        }
-        
-        if (specialtyFormError) setSpecialtyFormError('');
-    };
-
-    const handleSpecialtyFieldBlur = (fieldName) => {
-        setSpecialtyFieldsTouched(prev => ({ ...prev, [fieldName]: true }));
-        
-        let error = '';
-        const value = specialtyFormData[fieldName];
-        switch (fieldName) {
-            case 'name':
-                error = validateSpecialtyName(value);
-                break;
-            case 'data':
-                error = validateSpecialtyData(value);
-                break;
-            default:
-                break;
-        }
-        setSpecialtyFormErrors(prev => ({ ...prev, [fieldName]: error }));
-    };
-
-    const clearUserFormErrors = () => {
-        setUserFormErrors({
-            firstName: '',
-            lastName: '',
-            email: '',
-            phone: '',
-            password: ''
-        });
-        setUserFieldsTouched({
-            firstName: false,
-            lastName: false,
-            email: false,
-            phone: false,
-            password: false
-        });
-        setUserFormError('');
-    };
-
-    const clearSpecialtyFormErrors = () => {
-        setSpecialtyFormErrors({
-            name: '',
-            data: ''
-        });
-        setSpecialtyFieldsTouched({
-            name: false,
-            data: false
-        });
-        setSpecialtyFormError('');
+    const userActions = {
+        onEdit: userForm.openEdit,
+        onAssign: (user) => {
+            setUserToAssign(user);
+            setShowAssignModal(true);
+        },
+        onDelete: handleDeleteUser,
     };
 
     if (!isAdmin) {
@@ -556,594 +109,61 @@ const AdminPanel = () => {
         <Container className="admin-panel mt-4">
             <h2>Panel de administración</h2>
             {error && <Alert variant="danger">{error}</Alert>}
-            
+
             <Tabs defaultActiveKey="users" className="mb-3">
                 <Tab eventKey="users" title="Usuarios">
                     <FilterCard
                         expanded={filtersExpanded}
                         onToggle={() => setFiltersExpanded(!filtersExpanded)}
-                        activeCount={[filterName, filterEmail, filterSpecialties.length].filter(Boolean).length}
-                        onClear={() => {
-                            setFilterName('');
-                            setFilterEmail('');
-                            setFilterSpecialties([]);
-                        }}
+                        activeCount={Object.values(filters).filter(Boolean).length}
+                        onClear={clearFilters}
                         action={
-                            <Button
-                                className="create-button"
-                                onClick={() => {
-                                    resetForm();
-                                    setShowUserModal(true);
-                                }}
-                            >
+                            <Button className="create-button" onClick={userForm.openNew}>
                                 <FaPlus className="me-2" />
                                 Nuevo usuario
                             </Button>
                         }
                     >
-                        <FilterField md={6} lg={4}>
-                            <Form.Group controlId="admin-filter-name">
-                                <Form.Label>Buscar por nombre</Form.Label>
-                                <InputGroup>
-                                    <InputGroup.Text>
-                                        <i className="bi bi-search"></i>
-                                    </InputGroup.Text>
-                                    <Form.Control
-                                        type="text"
-                                        placeholder="Buscar usuario por nombre..."
-                                        value={filterName}
-                                        onChange={e => setFilterName(e.target.value)}
-                                    />
-                                </InputGroup>
-                            </Form.Group>
-                        </FilterField>
-                        <FilterField md={6} lg={4}>
-                            <Form.Group controlId="admin-filter-email">
-                                <Form.Label>Email</Form.Label>
-                                <InputGroup>
-                                    <InputGroup.Text>
-                                        <i className="bi bi-envelope"></i>
-                                    </InputGroup.Text>
-                                    <Form.Control
-                                        type="text"
-                                        placeholder="Buscar por email..."
-                                        value={filterEmail}
-                                        onChange={e => setFilterEmail(e.target.value)}
-                                    />
-                                </InputGroup>
-                            </Form.Group>
-                        </FilterField>
-                        <FilterField md={6} lg={4}>
-                            <Form.Group controlId="admin-filter-specialty">
-                                <Form.Label>Especialidad</Form.Label>
-                                <Form.Select
-                                    value={filterSpecialties[0] || ''}
-                                    onChange={e => setFilterSpecialties(e.target.value ? [e.target.value] : [])}
-                                >
-                                    <option value="">Todas las especialidades</option>
-                                    {specialties.map(spec => (
-                                        <option key={spec.id} value={spec.name}>{spec.name}</option>
-                                    ))}
-                                </Form.Select>
-                            </Form.Group>
-                        </FilterField>
+                        <UserFilters filters={filters} setFilter={setFilter} specialties={specialties} />
                     </FilterCard>
                     <Card>
                         <Card.Body>
-                            <Table striped bordered hover>
-                                <thead>
-                                    <tr>
-                                        <th>Nombre</th>
-                                        <th>Email</th>
-                                        <th>Teléfono</th>
-                                        <th>Especialidad</th>
-                                        <th>Acciones</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {users.map(user => (
-                                        <tr key={user.id}>
-                                            <td>{user.name}</td>
-                                            <td>{user.email}</td>
-                                            <td>{user.phone}</td>
-                                            <td>{user.specialty || 'Ninguna'}</td>
-                                            <td>
-                                                                                 <OverlayTrigger placement="top" overlay={<Tooltip>Editar usuario</Tooltip>}>
-                                                 <Button
-                                                     variant="outline-warning"
-                                                     size="sm"
-                                                     className="me-2"
-                                                     onClick={() => {
-                                                         setSelectedUser(user);
-                                                         setFormData({
-                                                             firstName: user.firstName || '',
-                                                             lastName: user.lastName || '',
-                                                             email: user.email,
-                                                             phone: user.phone,
-                                                             specialty: user.specialty || '',
-                                                             roles: Array.isArray(user.roles) ? user.roles : [user.role || 'DOCTOR'],
-                                                             password: ''
-                                                         });
-                                                         setShowUserModal(true);
-                                                     }}
-                                                 >
-                                                     <FaEdit />
-                                                 </Button>
-                                             </OverlayTrigger>
-                                                                                 <OverlayTrigger placement="top" overlay={<Tooltip>Asignar especialidad</Tooltip>}>
-                                                <Button 
-                                                    variant="outline-success" 
-                                                    size="sm" 
-                                                    className="me-2"
-                                                    onClick={() => {
-                                                        setSelectedUser(user);
-                                                        setShowAssignModal(true);
-                                                    }}
-                                                >
-                                                    <FaUserPlus />
-                                                </Button>
-                                            </OverlayTrigger>
-                                            <OverlayTrigger placement="top" overlay={<Tooltip>Eliminar usuario</Tooltip>}>
-                                                <Button 
-                                                    variant="outline-danger" 
-                                                    size="sm"
-                                                    onClick={() => handleDeleteUser(user)}
-                                                >
-                                                    <FaTrash />
-                                                </Button>
-                                            </OverlayTrigger>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </Table>
-
-                        <div className="users-mobile-cards">
-                            {users.map(user => (
-                                <div key={user.id} className="user-mobile-card">
-                                    <h6>{user.name}</h6>
-                                    <div className="mobile-card-row">
-                                        <span className="mobile-card-label">Email:</span>
-                                        <span className="mobile-card-value">{user.email}</span>
-                                    </div>
-                                    <div className="mobile-card-row">
-                                        <span className="mobile-card-label">Teléfono:</span>
-                                        <span className="mobile-card-value">{user.phone}</span>
-                                    </div>
-                                    <div className="mobile-card-row">
-                                        <span className="mobile-card-label">Especialidad:</span>
-                                        <span className="mobile-card-value">{user.specialty || 'Ninguna'}</span>
-                                    </div>
-                                                                 <div className="mobile-card-actions">
-                                     <Button
-                                         variant="outline-warning"
-                                         size="sm"
-                                         onClick={() => {
-                                             setSelectedUser(user);
-                                             setFormData({
-                                                 firstName: user.firstName || '',
-                                                 lastName: user.lastName || '',
-                                                 email: user.email,
-                                                 phone: user.phone,
-                                                 specialty: user.specialty || '',
-                                                 roles: Array.isArray(user.roles) ? user.roles : [user.role || 'DOCTOR'],
-                                                 password: ''
-                                             });
-                                             setShowUserModal(true);
-                                         }}
-                                         title="Editar usuario"
-                                     >
-                                         <FaEdit />
-                                     </Button>
-                                    <Button 
-                                        variant="outline-success" 
-                                        size="sm"
-                                        onClick={() => {
-                                            setSelectedUser(user);
-                                            setShowAssignModal(true);
-                                        }}
-                                        title="Asignar especialidad"
-                                    >
-                                        <FaUserPlus />
-                                    </Button>
-                                    <Button 
-                                        variant="outline-danger" 
-                                        size="sm"
-                                        onClick={() => handleDeleteUser(user)}
-                                        title="Eliminar usuario"
-                                    >
-                                        <FaTrash />
-                                    </Button>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-
-                    <Pagination page={pagination.currentPage} totalPages={pagination.totalPages} onChange={handlePageChange} />
-                </Card.Body>
-            </Card>
-        </Tab>
-
-        <Tab eventKey="specialties" title="Especialidades">
-            <Card>
-                <Card.Body>
-                    <Button 
-                        variant="primary" 
-                        className="mb-3"
-                        onClick={() => {
-                            resetSpecialtyForm();
-                            setShowSpecialtyModal(true);
-                        }}
-                    >
-                        <FaPlus /> Nueva especialidad
-                    </Button>
-                    
-                    <Table striped bordered hover>
-                        <thead>
-                            <tr>
-                                <th>Nombre</th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {specialties.map(specialty => (
-                                <tr key={specialty.id}>
-                                    <td>{specialty.name}</td>
-                                    <td>
-                                                                                 <OverlayTrigger placement="top" overlay={<Tooltip>Editar especialidad</Tooltip>}>
-                                             <Button 
-                                                 variant="outline-warning" 
-                                                 size="sm" 
-                                                 className="me-2"
-                                                 onClick={() => {
-                                                     setSelectedSpecialty(specialty);
-                                                     setSpecialtyFormData({
-                                                         name: specialty.name,
-                                                         data: specialty.data || ''
-                                                     });
-                                                     setShowSpecialtyModal(true);
-                                                 }}
-                                             >
-                                                 <FaEdit />
-                                             </Button>
-                                         </OverlayTrigger>
-                                        <OverlayTrigger placement="top" overlay={<Tooltip>Eliminar especialidad</Tooltip>}>
-                                            <Button 
-                                                variant="outline-danger" 
-                                                size="sm"
-                                                onClick={() => handleDeleteSpecialty(specialty)}
-                                            >
-                                                <FaTrash />
-                                            </Button>
-                                        </OverlayTrigger>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </Table>
-                </Card.Body>
-            </Card>
-        </Tab>
-
-
-    </Tabs>
-
-            <Modal show={showUserModal} onHide={handleCloseUserModal} size="lg">
-                <Modal.Header closeButton>
-                    <Modal.Title>{selectedUser ? 'Editar usuario' : 'Nuevo usuario'}</Modal.Title>
-                </Modal.Header>
-                <Modal.Body>
-                    <Form onSubmit={handleUserSubmit}>
-                        {userFormError && (
-                            <Alert ref={userFormErrorRef} variant="danger" className="d-flex align-items-center mb-3">
-                                <FaExclamationCircle className="me-2" />
-                                <div style={{ whiteSpace: 'pre-line' }}>{userFormError}</div>
-                            </Alert>
-                        )}
-
-                        <Form.Group className="mb-3">
-                            <Form.Label>Nombre</Form.Label>
-                            <Form.Control
-                                type="text"
-                                placeholder="Nombre del usuario"
-                                value={formData.firstName}
-                                maxLength={50}
-                                onChange={(e) => handleUserFieldChange('firstName', e.target.value)}
-                                onBlur={(e) => handleUserFieldBlur('firstName')}
-                                style={userFieldsTouched.firstName && userFormErrors.firstName ? { 
-                                    border: '2px solid #d00', 
-                                    background: '#fff6f6' 
-                                } : {}}
-                                className={userFieldsTouched.firstName && userFormErrors.firstName ? 'error-input' : ''}
+                            <UserTable users={users} actions={userActions} />
+                            <UserCards users={users} actions={userActions} />
+                            <Pagination
+                                page={pagination.currentPage}
+                                totalPages={pagination.totalPages}
+                                onChange={(page) => fetchUsers(page)}
                             />
-                            <div className="d-flex justify-content-between">
-                                <div>
-                                    {userFieldsTouched.firstName && userFormErrors.firstName && (
-                                        <div className="text-danger d-flex align-items-center mt-1" style={{ fontSize: '0.875rem' }}>
-                                            <FaExclamationCircle className="me-1" /> {userFormErrors.firstName}
-                                        </div>
-                                    )}
-                                </div>
-                                <Form.Text className="text-muted">
-                                    {formData.firstName.length}/50 caracteres
-                                </Form.Text>
-                            </div>
-                        </Form.Group>
-                        <Form.Group className="mb-3">
-                            <Form.Label>Apellido</Form.Label>
-                            <Form.Control
-                                type="text"
-                                placeholder="Apellido del usuario"
-                                value={formData.lastName}
-                                maxLength={50}
-                                onChange={(e) => handleUserFieldChange('lastName', e.target.value)}
-                                onBlur={(e) => handleUserFieldBlur('lastName')}
-                                style={userFieldsTouched.lastName && userFormErrors.lastName ? { 
-                                    border: '2px solid #d00', 
-                                    background: '#fff6f6' 
-                                } : {}}
-                                className={userFieldsTouched.lastName && userFormErrors.lastName ? 'error-input' : ''}
-                            />
-                            <div className="d-flex justify-content-between">
-                                <div>
-                                    {userFieldsTouched.lastName && userFormErrors.lastName && (
-                                        <div className="text-danger d-flex align-items-center mt-1" style={{ fontSize: '0.875rem' }}>
-                                            <FaExclamationCircle className="me-1" /> {userFormErrors.lastName}
-                                        </div>
-                                    )}
-                                </div>
-                                <Form.Text className="text-muted">
-                                    {formData.lastName.length}/50 caracteres
-                                </Form.Text>
-                            </div>
-                        </Form.Group>
-                        <Form.Group className="mb-3">
-                            <Form.Label>Email</Form.Label>
-                            <Form.Control
-                                type="email"
-                                placeholder="correo@ejemplo.com"
-                                value={formData.email}
-                                maxLength={100}
-                                onChange={(e) => handleUserFieldChange('email', e.target.value)}
-                                onBlur={(e) => handleUserFieldBlur('email')}
-                                style={userFieldsTouched.email && userFormErrors.email ? { 
-                                    border: '2px solid #d00', 
-                                    background: '#fff6f6' 
-                                } : {}}
-                                className={userFieldsTouched.email && userFormErrors.email ? 'error-input' : ''}
-                            />
-                            <div className="d-flex justify-content-between">
-                                <div>
-                                    {userFieldsTouched.email && userFormErrors.email && (
-                                        <div className="text-danger d-flex align-items-center mt-1" style={{ fontSize: '0.875rem' }}>
-                                            <FaExclamationCircle className="me-1" /> {userFormErrors.email}
-                                        </div>
-                                    )}
-                                </div>
-                                <Form.Text className="text-muted">
-                                    {formData.email.length}/100 caracteres
-                                </Form.Text>
-                            </div>
-                        </Form.Group>
-                        <Form.Group className="mb-3">
-                            <Form.Label>Teléfono</Form.Label>
-                            <Form.Control
-                                type="tel"
-                                placeholder="Número de teléfono"
-                                value={formData.phone}
-                                maxLength={20}
-                                onChange={(e) => handleUserFieldChange('phone', e.target.value)}
-                                onBlur={(e) => handleUserFieldBlur('phone')}
-                                style={userFieldsTouched.phone && userFormErrors.phone ? { 
-                                    border: '2px solid #d00', 
-                                    background: '#fff6f6' 
-                                } : {}}
-                                className={userFieldsTouched.phone && userFormErrors.phone ? 'error-input' : ''}
-                            />
-                            {userFieldsTouched.phone && userFormErrors.phone && (
-                                <div className="text-danger d-flex align-items-center mt-1" style={{ fontSize: '0.875rem' }}>
-                                    <FaExclamationCircle className="me-1" /> {userFormErrors.phone}
-                                </div>
-                            )}
-                            <Form.Text className="text-muted">
-                                Con código de área, por ejemplo 11-4455-1023.
-                            </Form.Text>
-                        </Form.Group>
-                        {!selectedUser && (
-                            <Form.Group className="mb-3">
-                                <Form.Label>Contraseña</Form.Label>
-                                <Form.Control
-                                    type="password"
-                                    placeholder="Contraseña (mínimo 6 caracteres)"
-                                    value={formData.password}
-                                    maxLength={50}
-                                    onChange={(e) => handleUserFieldChange('password', e.target.value)}
-                                    onBlur={(e) => handleUserFieldBlur('password')}
-                                    style={userFieldsTouched.password && userFormErrors.password ? { 
-                                        border: '2px solid #d00', 
-                                        background: '#fff6f6' 
-                                    } : {}}
-                                    className={userFieldsTouched.password && userFormErrors.password ? 'error-input' : ''}
-                                />
-                                <div className="d-flex justify-content-between">
-                                    <div>
-                                        {userFieldsTouched.password && userFormErrors.password && (
-                                            <div className="text-danger d-flex align-items-center mt-1" style={{ fontSize: '0.875rem' }}>
-                                                <FaExclamationCircle className="me-1" /> {userFormErrors.password}
-                                            </div>
-                                        )}
-                                    </div>
-                                    <Form.Text className="text-muted">
-                                        {formData.password.length}/50 caracteres
-                                    </Form.Text>
-                                </div>
-                            </Form.Group>
-                        )}
-                        <Form.Group className="mb-3">
-                            <Form.Label>Especialidad</Form.Label>
-                            <Form.Select
-                                value={formData.specialty}
-                                onChange={(e) => setFormData(prev => ({ ...prev, specialty: e.target.value }))}
-                            >
-                                <option value="">Sin especialidad</option>
-                                {specialties.map(spec => (
-                                    <option key={spec.id} value={spec.name}>{spec.name}</option>
-                                ))}
-                            </Form.Select>
-                        </Form.Group>
-                        <Form.Group className="mb-3">
-                            <Form.Label>Rol</Form.Label>
-                            <Form.Select
-                                value={formData.roles[0]}
-                                onChange={(e) => setFormData({...formData, roles: [e.target.value]})}
-                            >
-                                <option value="DOCTOR">Terapeuta</option>
-                                <option value="ADMINISTRATOR">Administrador</option>
-                            </Form.Select>
-                        </Form.Group>
-                        
-                        <div className="d-flex gap-2 modal-form-actions">
-                            <Button variant="secondary" onClick={handleCloseUserModal}>
-                                Cancelar
+                        </Card.Body>
+                    </Card>
+                </Tab>
+
+                <Tab eventKey="specialties" title="Especialidades">
+                    <Card>
+                        <Card.Body>
+                            <Button variant="primary" className="mb-3" onClick={specialtyForm.openNew}>
+                                <FaPlus /> Nueva especialidad
                             </Button>
-                            <Button 
-                                variant="primary" 
-                                type="submit"
-                                disabled={
-                                    Object.values(userFormErrors).some(error => error !== '') && 
-                                    Object.values(userFieldsTouched).some(touched => touched)
-                                }
-                            >
-                                Guardar
-                            </Button>
-                        </div>
-                    </Form>
-                </Modal.Body>
-            </Modal>
-
-            <Modal show={showSpecialtyModal} onHide={handleCloseSpecialtyModal}>
-                <Modal.Header closeButton>
-                    <Modal.Title>{selectedSpecialty ? 'Editar especialidad' : 'Nueva especialidad'}</Modal.Title>
-                </Modal.Header>
-                <Modal.Body>
-                    <Form onSubmit={handleSpecialtySubmit}>
-                        {specialtyFormError && (
-                            <Alert variant="danger" className="d-flex align-items-center mb-3">
-                                <FaExclamationCircle className="me-2" />
-                                <div style={{ whiteSpace: 'pre-line' }}>{specialtyFormError}</div>
-                            </Alert>
-                        )}
-
-                        <Form.Group className="mb-3">
-                            <Form.Label>Nombre</Form.Label>
-                            <Form.Control
-                                type="text"
-                                placeholder="Nombre de la especialidad"
-                                value={specialtyFormData.name}
-                                maxLength={100}
-                                onChange={(e) => handleSpecialtyFieldChange('name', e.target.value)}
-                                onBlur={(e) => handleSpecialtyFieldBlur('name')}
-                                style={specialtyFieldsTouched.name && specialtyFormErrors.name ? { 
-                                    border: '2px solid #d00', 
-                                    background: '#fff6f6' 
-                                } : {}}
-                                className={specialtyFieldsTouched.name && specialtyFormErrors.name ? 'error-input' : ''}
+                            <SpecialtyTable
+                                specialties={specialties}
+                                actions={{ onEdit: specialtyForm.openEdit, onDelete: handleDeleteSpecialty }}
                             />
-                            <div className="d-flex justify-content-between">
-                                <div>
-                                    {specialtyFieldsTouched.name && specialtyFormErrors.name && (
-                                        <div className="text-danger d-flex align-items-center mt-1" style={{ fontSize: '0.875rem' }}>
-                                            <FaExclamationCircle className="me-1" /> {specialtyFormErrors.name}
-                                        </div>
-                                    )}
-                                </div>
-                                <Form.Text className="text-muted">
-                                    {specialtyFormData.name.length}/100 caracteres
-                                </Form.Text>
-                            </div>
-                        </Form.Group>
-                        <Form.Group className="mb-3">
-                            <Form.Label data-optional>Descripción</Form.Label>
-                            <Form.Control
-                                as="textarea"
-                                rows={3}
-                                placeholder="Descripción de la especialidad (opcional)"
-                                value={specialtyFormData.data}
-                                maxLength={500}
-                                onChange={(e) => handleSpecialtyFieldChange('data', e.target.value)}
-                                onBlur={(e) => handleSpecialtyFieldBlur('data')}
-                                style={specialtyFieldsTouched.data && specialtyFormErrors.data ? { 
-                                    border: '2px solid #d00', 
-                                    background: '#fff6f6' 
-                                } : {}}
-                                className={specialtyFieldsTouched.data && specialtyFormErrors.data ? 'error-input' : ''}
-                            />
-                            <div className="d-flex justify-content-between">
-                                <div>
-                                    {specialtyFieldsTouched.data && specialtyFormErrors.data && (
-                                        <div className="text-danger d-flex align-items-center mt-1" style={{ fontSize: '0.875rem' }}>
-                                            <FaExclamationCircle className="me-1" /> {specialtyFormErrors.data}
-                                        </div>
-                                    )}
-                                </div>
-                                <Form.Text className="text-muted">
-                                    {specialtyFormData.data.length}/500 caracteres
-                                </Form.Text>
-                            </div>
-                        </Form.Group>
-                        
-                        <div className="d-flex gap-2 modal-form-actions">
-                            <Button variant="secondary" onClick={handleCloseSpecialtyModal}>
-                                Cancelar
-                            </Button>
-                            <Button 
-                                variant="primary" 
-                                type="submit"
-                                disabled={
-                                    Object.values(specialtyFormErrors).some(error => error !== '') && 
-                                    Object.values(specialtyFieldsTouched).some(touched => touched)
-                                }
-                            >
-                                Guardar
-                            </Button>
-                        </div>
-                    </Form>
-                </Modal.Body>
-            </Modal>
+                        </Card.Body>
+                    </Card>
+                </Tab>
+            </Tabs>
 
-            <Modal show={showAssignModal} onHide={() => setShowAssignModal(false)}>
-                <Modal.Header closeButton>
-                    <Modal.Title>Asignar especialidad</Modal.Title>
-                </Modal.Header>
-                <Modal.Body>
-                    <Form onSubmit={handleAssignSpecialty}>
-                        <Form.Group className="mb-3">
-                            <Form.Label>Especialidad</Form.Label>
-                            <Form.Select
-                                value={selectedSpecialty ? selectedSpecialty.id : ''}
-                                onChange={(e) => {
-                                    const found = specialties.find(s => s.id === e.target.value || s.id === Number(e.target.value));
-                                    setSelectedSpecialty(found || null);
-                                }}
-                                required
-                            >
-                                <option value="">Seleccionar especialidad</option>
-                                {specialties.map(specialty => (
-                                    <option key={specialty.id} value={specialty.id}>
-                                        {specialty.name}
-                                    </option>
-                                ))}
-                            </Form.Select>
-                        </Form.Group>
-                        <Button variant="primary" type="submit">
-                            Asignar especialidad
-                        </Button>
-                    </Form>
-                </Modal.Body>
-            </Modal>
-
-
-
+            <UserFormModal form={userForm} specialties={specialties} />
+            <SpecialtyFormModal form={specialtyForm} />
+            <AssignSpecialtyModal
+                show={showAssignModal}
+                specialties={specialties}
+                selected={selectedSpecialty}
+                onSelect={setSelectedSpecialty}
+                onHide={() => setShowAssignModal(false)}
+                onSubmit={handleAssignSpecialty}
+            />
         </Container>
     );
 };
