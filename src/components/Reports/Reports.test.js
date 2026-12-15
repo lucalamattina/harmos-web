@@ -521,4 +521,16 @@ describe('desktop behavior', () => {
         expect(api.get.mock.calls.filter(([u]) => u === '/api/reports/2/file').length).toBe(calls + 1);
         click.mockRestore();
     });
+
+    test('closing the file viewer hides it and the next file opens clean', async () => {
+        renderAs(false);
+        fireEvent.click(within(await rowOf('Informe 1')).getByTitle('Ver archivo'));
+        await screen.findByText('informe.pdf');
+        fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+        fireEvent.click(within(await rowOf('Informe 2')).getByTitle('Ver archivo'));
+        await waitFor(() => expect(api.get).toHaveBeenCalledWith('/api/reports/2/file'));
+        expect(await screen.findByText('informe.pdf')).toBeInTheDocument();
+    });
 });

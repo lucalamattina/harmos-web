@@ -45,7 +45,6 @@ export const usePatients = ({ isAdmin, currentUser, onReload }) => {
             }
 
             const response = await api.get(`/api/patients?${params.toString()}`);
-            console.log(response.data.content);
             const patientsData = response.data.content || [];
             setPatients(patientsData);
             setFilteredPatients(patientsData);
