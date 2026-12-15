@@ -452,6 +452,9 @@ describe('Patients – list and filters', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Eliminar paciente' }));
         const dialog = await screen.findByRole('dialog');
         expect(within(dialog).getByText('¿Seguro que querés eliminar a Ana García?')).toBeInTheDocument();
+        expect(within(dialog).getByRole('alert')).toHaveTextContent(
+            'También se eliminan sus horarios y sus informes. Esta acción no se puede deshacer.'
+        );
         fireEvent.click(within(dialog).getByRole('button', { name: 'Eliminar' }));
         await waitFor(() => expect(patientCalls().length).toBeGreaterThan(before));
     });
