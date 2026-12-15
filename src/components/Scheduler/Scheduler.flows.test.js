@@ -294,11 +294,14 @@ describe('Scheduler – details and delete', () => {
         expect(getSchedules).toHaveBeenCalledTimes(2);
     });
 
-    test('a failed delete keeps the card and explains why', async () => {
-        deleteSchedule.mockRejectedValue(new Error('boom'));
+    test.each([
+        ['without detail', new Error('boom'), 'No se pudo eliminar el horario.'],
+        ['with the reason of the API', { response: { status: 404, data: { error: 'El horario ya no existe.' } } }, 'El horario ya no existe.'],
+    ])('a failed delete %s keeps the card and explains why', async (_, error, message) => {
+        deleteSchedule.mockRejectedValue(error);
         await renderAs();
         await confirmDelete();
-        expect(await screen.findByText('No se pudo eliminar el horario.')).toBeInTheDocument();
+        expect(await screen.findByText(message)).toBeInTheDocument();
         expect(mockCalendarProps.events).toHaveLength(1);
     });
 });
@@ -365,13 +368,18 @@ describe('Scheduler – new schedule', () => {
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     });
 
-    test('an API error stays in the form', async () => {
-        createSchedule.mockRejectedValue({ response: { data: { message: 'El terapeuta ya tiene un turno' } } });
+    test.each([
+        ['the reason of the API', { response: { status: 404, data: { error: 'No se encontró el terapeuta.' } } }, 'No se encontró el terapeuta.'],
+        ['the rejected field', { response: { status: 400, data: { errors: { hourTo: 'La hora de fin no es válida.' } } } }, 'La hora de fin no es válida.'],
+        ['a generic message on a server error', { response: { status: 500, data: { error: 'boom' } } }, 'Error al crear el horario. Revisá los datos.'],
+        ['a generic message without connection', new Error('Network Error'), 'Error al crear el horario. Revisá los datos.'],
+    ])('a failed save shows %s', async (_, error, message) => {
+        createSchedule.mockRejectedValue(error);
         await renderAs();
         const dialog = await openForm();
         await fillForm();
         fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
-        expect(await within(dialog).findByText('El terapeuta ya tiene un turno')).toBeInTheDocument();
+        expect(await within(dialog).findByText(message)).toBeInTheDocument();
         expect(within(dialog).getByRole('button', { name: 'Guardar' })).toBeEnabled();
     });
 

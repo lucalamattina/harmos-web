@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import AdminPanel from './AdminPanel';
 import { AuthContext } from '../../context/AuthContext';
@@ -53,6 +53,10 @@ const openNewUser = async () => {
 };
 const type = (container, placeholder, value) =>
     fireEvent.change(within(container).getByPlaceholderText(placeholder), { target: { value } });
+const filterByName = async (value) => {
+    fireEvent.change(screen.getByLabelText('Buscar por nombre'), { target: { value } });
+    await waitFor(() => expect(lastUserRequest()).toBe(`/api/users?name=${value}&page=0&size=10`));
+};
 const save = (container) => fireEvent.click(within(container).getByRole('button', { name: 'Guardar' }));
 const acceptConfirm = async (message) => {
     await screen.findByText(message);
@@ -73,7 +77,7 @@ const fillNewUser = (form) => {
     type(form, 'Apellido del usuario', 'Ríos');
     type(form, 'correo@ejemplo.com', 'eva@harmos.example.com');
     type(form, 'Número de teléfono', '11-4455-3000');
-    type(form, 'Contraseña (mínimo 6 caracteres)', 'secreta');
+    type(form, 'Contraseña (mínimo 8 caracteres)', 'secreta1');
 };
 
 beforeEach(() => {
@@ -141,45 +145,87 @@ describe('AdminPanel – filters and pages', () => {
         expect(screen.getByLabelText('Especialidad')).toHaveValue('');
     });
 
-    // Known bug kept as is, see C11.
-    test('changing page asks for that page without the filters', async () => {
+    test('changing page keeps the filters', async () => {
         totalPages = 3;
         await renderPanel();
-        fireEvent.change(screen.getByLabelText('Buscar por nombre'), { target: { value: 'Ana' } });
-        await waitFor(() => expect(lastUserRequest()).toBe('/api/users?name=Ana&page=0&size=10'));
+        await filterByName('Ana');
+        fireEvent.click(await screen.findByRole('button', { name: 'Página 2' }));
+        await waitFor(() => expect(lastUserRequest()).toBe('/api/users?name=Ana&page=1&size=10'));
+        expect(await screen.findByRole('button', { name: 'Página 2', current: 'page' })).toBeInTheDocument();
+    });
+
+    test('changing a filter on another page asks only for the first page', async () => {
+        totalPages = 3;
+        await renderPanel();
         fireEvent.click(await screen.findByRole('button', { name: 'Página 2' }));
         await waitFor(() => expect(lastUserRequest()).toBe('/api/users?page=1&size=10'));
-        expect(await screen.findByRole('button', { name: 'Página 2', current: 'page' })).toBeInTheDocument();
+        await filterByName('Ana');
+        expect(userRequests()).toEqual([
+            '/api/users?page=0&size=10', '/api/users?page=1&size=10', '/api/users?name=Ana&page=0&size=10',
+        ]);
+    });
+
+    test('typing a name makes a single request and does not reload the specialties', async () => {
+        await renderPanel();
+        ['A', 'An', 'Ana'].forEach((value) =>
+            fireEvent.change(screen.getByLabelText('Buscar por nombre'), { target: { value } }));
+        await waitFor(() => expect(lastUserRequest()).toBe('/api/users?name=Ana&page=0&size=10'));
+        expect(userRequests()).toHaveLength(2);
+        expect(specialtyRequests()).toHaveLength(1);
+    });
+
+    test('a slow answer to an old filter does not replace the current one', async () => {
+        const ok = api.get.getMockImplementation();
+        let answerOld;
+        api.get.mockImplementation((url) => {
+            if (url.includes('name=Old')) return new Promise((resolve) => { answerOld = resolve; });
+            return ok(url);
+        });
+        await renderPanel();
+        await filterByName('Old');
+        await filterByName('Ana');
+        await act(async () => answerOld({ data: { content: [{ ...leo, name: 'Old Result' }], number: 0, totalPages: 1, size: 10 } }));
+        expect(screen.queryByRole('cell', { name: 'Old Result' })).not.toBeInTheDocument();
+        expect(screen.getByRole('cell', { name: 'Ana Paz' })).toBeInTheDocument();
+    });
+
+    test('a load error goes away when the next load works', async () => {
+        await renderPanel();
+        const ok = api.get.getMockImplementation();
+        api.get.mockRejectedValue(new Error('boom'));
+        await filterByName('Ana');
+        expect(await screen.findByText('Error al cargar usuarios')).toBeInTheDocument();
+        api.get.mockImplementation(ok);
+        await filterByName('Leo');
+        await waitFor(() => expect(screen.queryByText('Error al cargar usuarios')).not.toBeInTheDocument());
     });
 });
 
-// Known bug kept as is, see C11: the list reloads without the filters still shown.
 describe('AdminPanel – reload after a change', () => {
     const filtered = async () => {
         totalPages = 3;
         await renderPanel();
-        fireEvent.change(screen.getByLabelText('Buscar por nombre'), { target: { value: 'Ana' } });
-        await waitFor(() => expect(lastUserRequest()).toBe('/api/users?name=Ana&page=0&size=10'));
+        await filterByName('Ana');
         fireEvent.click(await screen.findByRole('button', { name: 'Página 2' }));
-        await waitFor(() => expect(lastUserRequest()).toBe('/api/users?page=1&size=10'));
+        await waitFor(() => expect(lastUserRequest()).toBe('/api/users?name=Ana&page=1&size=10'));
     };
-    const reloadsFirstPage = async () => {
+    const reloadsSamePage = async () => {
         await waitFor(() => expect(userRequests()).toHaveLength(4));
-        expect(lastUserRequest()).toBe('/api/users?page=0&size=10');
+        expect(lastUserRequest()).toBe('/api/users?name=Ana&page=1&size=10');
         expect(screen.getByLabelText('Buscar por nombre')).toHaveValue('Ana');
     };
 
     test('saving', async () => {
         await filtered();
         save(await openUserAction('Editar usuario', 0));
-        await reloadsFirstPage();
+        await reloadsSamePage();
     });
 
     test('deleting', async () => {
         await filtered();
         await openUserAction('Eliminar usuario', 1);
         await acceptConfirm('¿Seguro que querés eliminar a Leo Gil?');
-        await reloadsFirstPage();
+        await reloadsSamePage();
     });
 
     test('assigning', async () => {
@@ -187,7 +233,15 @@ describe('AdminPanel – reload after a change', () => {
         const form = await openUserAction('Asignar especialidad', 0);
         fireEvent.change(within(form).getByRole('combobox'), { target: { value: '10' } });
         fireEvent.click(within(form).getByRole('button', { name: 'Asignar especialidad' }));
-        await reloadsFirstPage();
+        await reloadsSamePage();
+    });
+
+    test('deleting the last user of the last page goes back to the previous one', async () => {
+        await filtered();
+        totalPages = 1;
+        await openUserAction('Eliminar usuario', 1);
+        await acceptConfirm('¿Seguro que querés eliminar a Leo Gil?');
+        await waitFor(() => expect(lastUserRequest()).toBe('/api/users?name=Ana&page=0&size=10'));
     });
 });
 
@@ -204,7 +258,7 @@ describe('AdminPanel – user form', () => {
 
         await waitFor(() => expect(api.post).toHaveBeenCalledWith('/api/users', {
             email: 'eva@harmos.example.com', firstName: 'Eva', lastName: 'Ríos', phone: '11-4455-3000',
-            specialty: 'Fonoaudiología', roles: ['ADMINISTRATOR'], password: 'secreta',
+            specialty: 'Fonoaudiología', roles: ['ADMINISTRATOR'], password: 'secreta1',
         }));
         await dialogClosed();
         expect(userRequests()).toHaveLength(2);
@@ -242,8 +296,8 @@ describe('AdminPanel – user form', () => {
         ['Número de teléfono', ' 123456 ', 'Ingresá un número de teléfono válido (7-20 dígitos).'],
         ['Número de teléfono', '1'.repeat(21), 'Ingresá un número de teléfono válido (7-20 dígitos).'],
         ['Número de teléfono', '11-4455-ABCD', 'Ingresá un número de teléfono válido (7-20 dígitos).'],
-        ['Contraseña (mínimo 6 caracteres)', '12345', 'La contraseña debe tener al menos 6 caracteres.'],
-        ['Contraseña (mínimo 6 caracteres)', '1'.repeat(51), 'La contraseña no puede exceder 50 caracteres.'],
+        ['Contraseña (mínimo 8 caracteres)', '1234567', 'La contraseña debe tener al menos 8 caracteres.'],
+        ['Contraseña (mínimo 8 caracteres)', '1'.repeat(51), 'La contraseña no puede exceder 50 caracteres.'],
     ])('%s: "%s" is rejected when leaving the field', async (placeholder, value, message) => {
         await renderPanel();
         const form = await openNewUser();
@@ -259,28 +313,17 @@ describe('AdminPanel – user form', () => {
         const form = await openUserAction('Editar usuario', index);
         expect(within(form).getByText('Editar usuario')).toBeInTheDocument();
         expect(within(form).getByPlaceholderText('Nombre del usuario')).toHaveValue(user.firstName);
+        expect(within(form).getByPlaceholderText('Apellido del usuario')).toHaveValue(user.lastName);
+        expect(within(form).getByPlaceholderText('correo@ejemplo.com')).toHaveValue(user.email);
+        expect(within(form).getByPlaceholderText('correo@ejemplo.com')).toBeDisabled();
         expect(within(form).queryByPlaceholderText(/Contraseña/)).not.toBeInTheDocument();
         type(form, 'Número de teléfono', '11-9999-0000');
         save(form);
         await waitFor(() => expect(api.put).toHaveBeenCalledWith(`/api/users/${user.id}`, {
-            email: user.email, firstName: user.firstName, lastName: user.lastName, phone: '11-9999-0000',
+            firstName: user.firstName, lastName: user.lastName, phone: '11-9999-0000',
             specialty: user.specialty || '', roles: user.roles,
         }));
         await dialogClosed();
-    });
-
-    // The API only sends the full name. Known bug kept as is, see C11.
-    test('editing a user without separate names asks for them again', async () => {
-        const { firstName, lastName, ...fromApi } = leo;
-        api.get.mockImplementation(async (url) => (url === '/api/specialties'
-            ? { data: [psychology] }
-            : { data: { content: [ana, fromApi], number: 0, totalPages: 1, totalElements: 2, size: 10 } }));
-        await renderPanel();
-        const form = await openUserAction('Editar usuario', 1);
-        expect(within(form).getByPlaceholderText('Nombre del usuario')).toHaveValue('');
-        save(form);
-        expect(await within(form).findByText('El nombre es obligatorio.')).toBeInTheDocument();
-        expect(api.put).not.toHaveBeenCalled();
     });
 
     describe('table buttons', () => {
@@ -319,8 +362,8 @@ describe('AdminPanel – user form', () => {
         ['Número de teléfono', '1234567'],
         ['Número de teléfono', '1'.repeat(20)],
         ['Número de teléfono', ' +54 (11) 4455-10 '],
-        ['Contraseña (mínimo 6 caracteres)', '123456'],
-        ['Contraseña (mínimo 6 caracteres)', '1'.repeat(50)],
+        ['Contraseña (mínimo 8 caracteres)', '12345678'],
+        ['Contraseña (mínimo 8 caracteres)', '1'.repeat(50)],
     ])('%s: "%s" is accepted', async (placeholder, value) => {
         await renderPanel();
         const form = await openNewUser();
@@ -375,6 +418,35 @@ describe('AdminPanel – user form', () => {
         expect(await within(form).findByText(message)).toBeInTheDocument();
         expect(within(form).getByPlaceholderText('Nombre del usuario')).toHaveValue('Eva');
         expect(userRequests()).toHaveLength(1);
+    });
+
+    test('shows next to each field what the API rejects', async () => {
+        api.post.mockRejectedValue({ response: { status: 400, data: { errors: { email: 'Ingresá un email válido.' } } } });
+        await renderPanel();
+        const form = await openNewUser();
+        fillNewUser(form);
+        save(form);
+        expect(await within(form).findByText('Ingresá un email válido.')).toBeInTheDocument();
+        expect(within(form).getByText('Corregí los errores antes de continuar.')).toBeInTheDocument();
+        expect(within(form).getByPlaceholderText('correo@ejemplo.com')).toHaveClass('error-input');
+    });
+
+    test('explains a rejected value that is not in the form', async () => {
+        api.post.mockRejectedValue({ response: { status: 400, data: { errors: { other: 'Valor inválido.' } } } });
+        await renderPanel();
+        const form = await openNewUser();
+        fillNewUser(form);
+        save(form);
+        expect(await within(form).findByText('Valor inválido.')).toBeInTheDocument();
+    });
+
+    test('a server error keeps the generic message', async () => {
+        api.post.mockRejectedValue({ response: { status: 500, data: { error: 'An unexpected error occurred' } } });
+        await renderPanel();
+        const form = await openNewUser();
+        fillNewUser(form);
+        save(form);
+        expect(await within(form).findByText('Error al guardar usuario')).toBeInTheDocument();
     });
 
     test('cancelling an edit leaves the next new user empty', async () => {
@@ -433,7 +505,7 @@ describe('AdminPanel – delete and assign', () => {
         expect(await within(screen.getByRole('dialog')).findByText('Error al eliminar usuario')).toBeInTheDocument();
     });
 
-    test('assigns a specialty and keeps it chosen for the next user', async () => {
+    test('assigns a specialty and starts empty for the next user', async () => {
         await renderPanel();
         const form = await openUserAction('Asignar especialidad', 0);
         expect(within(form).getByRole('combobox')).toHaveValue('');
@@ -442,29 +514,21 @@ describe('AdminPanel – delete and assign', () => {
         await waitFor(() => expect(api.post).toHaveBeenCalledWith('/api/users/1/specialties/11'));
         await dialogClosed();
         expect(userRequests()).toHaveLength(2);
-        expect(within(await openUserAction('Asignar especialidad', 1)).getByRole('combobox')).toHaveValue('11');
+        expect(within(await openUserAction('Asignar especialidad', 1)).getByRole('combobox')).toHaveValue('');
     });
 
-    test('opening the specialty form clears the one chosen to assign', async () => {
-        await renderPanel();
-        const assign = await openUserAction('Asignar especialidad', 0);
-        fireEvent.change(within(assign).getByRole('combobox'), { target: { value: '11' } });
-        fireEvent.click(within(assign).getByRole('button', { name: 'Close' }));
-        await dialogClosed();
-        const form = await openSpecialty('Psicología', 0);
-        fireEvent.click(within(form).getByRole('button', { name: 'Cancelar' }));
-        await dialogClosed();
-        expect(within(await openUserAction('Asignar especialidad', 0)).getByRole('combobox')).toHaveValue('');
-    });
-
-    test('a failed assignment shows an alert and keeps the form open', async () => {
+    test('a failed assignment is explained in the form and forgotten when it closes', async () => {
         api.post.mockRejectedValue(new Error('boom'));
         await renderPanel();
         const form = await openUserAction('Asignar especialidad', 0);
         fireEvent.change(within(form).getByRole('combobox'), { target: { value: '10' } });
         fireEvent.click(within(form).getByRole('button', { name: 'Asignar especialidad' }));
-        expect(await screen.findByText('Error al asignar especialidad')).toBeInTheDocument();
-        expect(screen.getByRole('dialog')).toBeInTheDocument();
+        expect(await within(form).findByText('Error al asignar especialidad')).toBeInTheDocument();
+        fireEvent.click(within(form).getByRole('button', { name: 'Close' }));
+        await dialogClosed();
+        expect(screen.queryByText('Error al asignar especialidad')).not.toBeInTheDocument();
+        const next = await openUserAction('Asignar especialidad', 1);
+        expect(within(next).queryByText('Error al asignar especialidad')).not.toBeInTheDocument();
     });
 });
 
