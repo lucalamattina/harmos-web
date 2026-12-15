@@ -1,5 +1,6 @@
 import React from 'react';
 import { act, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import AnnouncementBoard from './AnnouncementBoard';
 import { AuthContext } from '../../context/AuthContext';
 import { ConfirmProvider } from '../../context/ConfirmContext';
@@ -17,6 +18,7 @@ jest.mock('../../utils/reportFiles', () => ({
 
 const psychology = { id: 10, name: 'Psicología' };
 const speech = { id: 11, name: 'Fonoaudiología' };
+const kinesiology = { id: 12, name: 'Kinesiología' };
 const file = (n) => ({ url: `https://files/f${n}.pdf`, download_url: `https://files/f${n}.pdf?dl`, filename: `doc${n}.pdf` });
 const meeting = {
     id: 1, title: 'Reunión de equipo', content: 'Nos vemos el jueves en la sede.', date: '2026-12-10T18:00:00',
@@ -38,6 +40,7 @@ const detailed = {
 
 let list;
 let totalPages;
+let specialties;
 
 const token = (sub) => `x.${btoa(JSON.stringify({ sub }))}.x`;
 const listRequests = () => api.get.mock.calls.map(([url]) => url).filter((url) => url.startsWith('/api/announcements?'));
@@ -69,6 +72,9 @@ const openEdit = async (index = 0) => {
 const title = (form) => within(form).getByPlaceholderText('Título del anuncio');
 const content = (form) => within(form).getByPlaceholderText('Escribí el contenido del anuncio...');
 const type = (input, value) => fireEvent.change(input, { target: { value } });
+const chosenSpecialties = (form) => within(form).getByText(/.*/, { selector: '.selected-specialties' });
+const highlightedSpecialties = (form) =>
+    within(form).queryAllByText(/.*/, { selector: '.specialty-item.selected' }).map(({ textContent }) => textContent);
 const fill = (form) => {
     type(title(form), 'Anuncio nuevo');
     type(content(form), 'Contenido suficientemente largo');
@@ -92,11 +98,12 @@ beforeEach(() => {
     localStorage.setItem('token', token('1'));
     list = [meeting, notice];
     totalPages = 1;
+    specialties = [psychology, speech];
     jest.spyOn(console, 'error').mockImplementation(() => {});
     api.get.mockImplementation(async (url) => {
         if (url.startsWith('/api/announcements?')) return { data: { content: list, totalPages } };
         if (url === '/api/users/1') return { data: { name: 'Ana Paz' } };
-        if (url === '/api/specialties') return { data: [psychology, speech] };
+        if (url === '/api/specialties') return { data: specialties };
         if (url === '/api/announcements/1/files') return { data: detailed };
         throw new Error(`unexpected ${url}`);
     });
@@ -416,7 +423,7 @@ describe('AnnouncementBoard – form', () => {
     test('searches, adds and removes specialties', async () => {
         await renderBoard();
         const form = await openNew();
-        const chosen = () => within(form).getByText(/.*/, { selector: '.selected-specialties' });
+        const chosen = () => chosenSpecialties(form);
         expect(chosen()).toHaveTextContent('Todas las especialidades');
         await chooseSpecialty(form, 'Psicología');
         await chooseSpecialty(form, 'Fonoaudiología');
@@ -429,7 +436,78 @@ describe('AnnouncementBoard – form', () => {
         expect(within(form).queryByPlaceholderText('Buscar especialidad...')).not.toBeInTheDocument();
     });
 
-    test('edits an announcement, sending no specialties unless one is picked', async () => {
+    test('highlights the chosen specialties, or "Todas" when there are none', async () => {
+        await renderBoard();
+        const form = await openNew();
+        await chooseSpecialty(form, 'Psicología');
+        expect(highlightedSpecialties(form)).toEqual(['Psicología']);
+        await chooseSpecialty(form, 'Psicología');
+        expect(highlightedSpecialties(form)).toEqual(['Todas las especialidades']);
+    });
+
+    test('picking a specialty while editing adds it to the current ones', async () => {
+        list = [{ ...meeting, specialties: [psychology] }, notice];
+        specialties = [psychology, speech, kinesiology];
+        await renderBoard();
+        const form = await openEdit();
+        expect(chosenSpecialties(form)).toHaveTextContent(/^Psicología$/);
+        await chooseSpecialty(form, 'Fonoaudiología');
+        expect(highlightedSpecialties(form)).toEqual(['Psicología', 'Fonoaudiología']);
+        save(form);
+        await dialogClosed();
+        expect(api.put).toHaveBeenCalledWith('/api/announcements/1', expect.objectContaining({ specialties: ['Psicología', 'Fonoaudiología'] }));
+    });
+
+    test('an edited announcement can go back to every specialty', async () => {
+        list = [{ ...meeting, specialties: [psychology] }, notice];
+        await renderBoard();
+        const form = await openEdit();
+        await chooseSpecialty(form, 'Todas las especialidades');
+        expect(chosenSpecialties(form)).toHaveTextContent('Todas las especialidades');
+        save(form);
+        await dialogClosed();
+        expect(api.put).toHaveBeenCalledWith('/api/announcements/1', expect.objectContaining({ specialties: [] }));
+    });
+
+    test('an announcement for every specialty opens as "Todas"', async () => {
+        await renderBoard();
+        const form = await openEdit();
+        await waitFor(() => expect(chosenSpecialties(form)).toHaveTextContent('Todas las especialidades'));
+        await chooseSpecialty(form, 'Psicología');
+        expect(chosenSpecialties(form)).toHaveTextContent(/^Psicología$/);
+    });
+
+    test('keeps the specialties of an edited announcement when the list fails to load', async () => {
+        const previous = api.get.getMockImplementation();
+        api.get.mockImplementation((url) => (url === '/api/specialties' ? Promise.reject(new Error('boom')) : previous(url)));
+        await renderBoard();
+        const form = await openEdit();
+        save(form);
+        await dialogClosed();
+        expect(api.put).toHaveBeenCalledWith('/api/announcements/1', expect.objectContaining({ specialties: ['Psicología', 'Fonoaudiología'] }));
+    });
+
+    test('Enter in the title saves', async () => {
+        await renderBoard();
+        const form = await openNew();
+        fill(form);
+        userEvent.type(title(form), '{enter}');
+        await dialogClosed();
+        expect(api.post).toHaveBeenCalledWith('/api/announcements', expect.objectContaining({ title: 'Anuncio nuevo' }));
+    });
+
+    test('Enter in the specialty search does not save', async () => {
+        await renderBoard();
+        const form = await openNew();
+        fill(form);
+        await chooseSpecialty(form, 'Psicología');
+        userEvent.type(within(form).getByPlaceholderText('Buscar especialidad...'), 'fono{enter}');
+        expect(within(form).getByRole('button', { name: 'Guardar' })).toBeEnabled();
+        expect(api.post).not.toHaveBeenCalled();
+    });
+
+    test('edits an announcement, keeping its specialties', async () => {
+        list = [{ ...meeting, specialties: [psychology] }, notice];
         await renderBoard();
         const form = await openEdit();
         expect(within(form).getByText('Editar anuncio')).toBeInTheDocument();
@@ -437,7 +515,7 @@ describe('AnnouncementBoard – form', () => {
         type(title(form), 'Reunión cambiada');
         save(form);
         await waitFor(() => expect(api.put).toHaveBeenCalledWith('/api/announcements/1', {
-            title: 'Reunión cambiada', content: meeting.content, specialties: [],
+            title: 'Reunión cambiada', content: meeting.content, specialties: ['Psicología'],
         }));
         expect(api.post).not.toHaveBeenCalled();
         await dialogClosed();
@@ -535,6 +613,11 @@ describe('AnnouncementBoard – form', () => {
         save(form);
         expect(await within(form).findByRole('button', { name: 'Guardando...' })).toBeDisabled();
         expect(within(form).getByRole('button', { name: 'Cancelar' })).toBeDisabled();
+        fireEvent.click(within(form).getByRole('button', { name: 'Close' }));
+        fireEvent.keyDown(form, { key: 'Escape', code: 'Escape', keyCode: 27 });
+        fireEvent.click(form);
+        await act(() => new Promise((resolve) => { setTimeout(resolve, 400); }));
+        expect(within(form).getByRole('button', { name: 'Guardando...' })).toBeInTheDocument();
         await act(async () => finish({ data: { id: 30 } }));
         await dialogClosed();
     });
@@ -567,22 +650,6 @@ describe('AnnouncementBoard – form', () => {
         expect(within(form).getByText('date: inválida')).toBeInTheDocument();
     });
 
-    test('a field error that arrives after closing does not block the next attempt', async () => {
-        let fail;
-        api.post.mockReturnValue(new Promise((_, reject) => { fail = reject; }));
-        await renderBoard();
-        const form = await openNew();
-        fill(form);
-        save(form);
-        await within(form).findByRole('button', { name: 'Guardando...' });
-        fireEvent.click(within(form).getByRole('button', { name: 'Close' }));
-        await dialogClosed();
-        await act(async () => fail({ response: { status: 400, data: { errors: { title: 'Título inválido' } } } }));
-        const reopened = await openNew();
-        fireEvent.blur(content(reopened));
-        expect(within(reopened).getByRole('button', { name: 'Guardar' })).toBeEnabled();
-    });
-
     test('retrying a failed edit updates the same announcement', async () => {
         api.put.mockRejectedValueOnce({ response: { status: 500, data: { error: 'Error interno' } } });
         await renderBoard();
@@ -609,9 +676,34 @@ describe('AnnouncementBoard – form', () => {
         expect(formData.getAll('files')).toEqual([pdf]);
     });
 
-    test('a failed upload keeps the form open with the error', async () => {
+    test('after a failed upload, retrying updates the new announcement instead of creating another', async () => {
+        let uploads = 0;
         api.post.mockImplementation(async (url) => {
-            if (/files$/.test(url)) throw Object.assign(new Error('boom'), { response: { status: 500, data: { error: 'Sin espacio' } } });
+            if (!/files$/.test(url)) return { data: { id: 30 } };
+            uploads += 1;
+            if (uploads === 1) throw Object.assign(new Error('boom'), { response: { status: 500, data: { error: 'Sin espacio' } } });
+            return { data: { uploaded: 1 } };
+        });
+        await renderBoard();
+        const form = await openNew();
+        fill(form);
+        pick(fileInputs(form)[0], [png]);
+        save(form);
+        expect(await within(form).findByText(/El anuncio se guardó, pero no se pudieron subir los archivos: Sin espacio/)).toBeInTheDocument();
+        expect(title(form)).toHaveValue('Anuncio nuevo');
+        expect(within(form).getByRole('button', { name: 'Cerrar' })).toBeEnabled();
+        expect(listRequests()).toHaveLength(2);
+
+        save(form);
+        await dialogClosed();
+        expect(api.post.mock.calls.map(([url]) => url)).toEqual(['/api/announcements', '/api/announcements/30/files', '/api/announcements/30/files']);
+        expect(api.put).toHaveBeenCalledWith('/api/announcements/30', expect.objectContaining({ title: 'Anuncio nuevo' }));
+        expect(api.post.mock.calls[2][1].getAll('images')).toEqual([png]);
+    });
+
+    test('after closing a failed upload, "Nuevo anuncio" starts empty', async () => {
+        api.post.mockImplementation(async (url) => {
+            if (/files$/.test(url)) throw new Error('boom');
             return { data: { id: 30 } };
         });
         await renderBoard();
@@ -619,8 +711,12 @@ describe('AnnouncementBoard – form', () => {
         fill(form);
         pick(fileInputs(form)[0], [png]);
         save(form);
-        expect(await within(form).findByText('Error al guardar el anuncio: Sin espacio')).toBeInTheDocument();
-        expect(title(form)).toHaveValue('Anuncio nuevo');
+        fireEvent.click(await within(form).findByRole('button', { name: 'Cerrar' }));
+        await dialogClosed();
+        const next = await openNew();
+        expect(within(next).getByText('Nuevo anuncio')).toBeInTheDocument();
+        expect(title(next)).toHaveValue('');
+        expect(within(next).getByRole('button', { name: 'Cancelar' })).toBeInTheDocument();
     });
 
     test('a valid file can replace a rejected one', async () => {
@@ -642,16 +738,23 @@ describe('AnnouncementBoard – form', () => {
         expect(api.post).not.toHaveBeenCalled();
     });
 
-    // Known bug kept as is, see C11: the warning is cleared before anyone can read it.
-    test('a partial upload closes the form', async () => {
-        api.post.mockImplementation(async (url) => ({ data: /files$/.test(url) ? { uploaded: 0, errors: ['foto.png: muy grande'] } : { id: 30 } }));
+    test('a partial upload keeps the warning open and does not send the files again', async () => {
+        api.post.mockImplementation(async (url) => ({ data: /files$/.test(url) ? { uploaded: 1, errors: ['foto.png: muy grande'] } : { id: 30 } }));
         await renderBoard();
         const form = await openNew();
         fill(form);
         pick(fileInputs(form)[0], [png]);
+        pick(fileInputs(form)[1], [pdf]);
+        save(form);
+        expect(await within(form).findByText(/muy grande/)).toBeInTheDocument();
+        expect(within(form).getByRole('button', { name: 'Cerrar' })).toBeEnabled();
+        expect(within(form).queryByText(/seleccionad/)).not.toBeInTheDocument();
+        expect(listRequests()).toHaveLength(2);
+
         save(form);
         await dialogClosed();
-        expect(screen.queryByText(/muy grande/)).not.toBeInTheDocument();
+        expect(api.post).toHaveBeenCalledTimes(2);
+        expect(api.put).toHaveBeenCalledWith('/api/announcements/30', expect.anything());
     });
 });
 

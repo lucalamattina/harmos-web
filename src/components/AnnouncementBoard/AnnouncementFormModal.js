@@ -25,14 +25,18 @@ const AnnouncementFormModal = ({ form }) => {
     const [specialtySearch, setSpecialtySearch] = useState('');
     const imageCount = values.images.length;
     const fileCount = values.files.length;
+    const submit = (e) => {
+        e.preventDefault();
+        form.save();
+    };
 
     return (
-        <Modal show={form.show} onHide={form.close} size="lg">
+        <Modal show={form.show} onHide={saving ? undefined : form.close} size="lg">
             <Modal.Header closeButton>
                 <Modal.Title>{form.isEditing ? 'Editar anuncio' : 'Nuevo anuncio'}</Modal.Title>
             </Modal.Header>
-            <Modal.Body>
-                <Form>
+            <Form onSubmit={submit}>
+                <Modal.Body>
                     <ValidatedField
                         label="Título"
                         type="text"
@@ -52,8 +56,9 @@ const AnnouncementFormModal = ({ form }) => {
                         <Form.Label data-optional>Especialidades</Form.Label>
                         <SpecialtiesSelect
                             specialties={form.specialties}
-                            selectedIds={values.specialties}
+                            selected={values.specialties}
                             onToggle={form.toggleSpecialty}
+                            onChooseAll={form.chooseAllSpecialties}
                             open={showSpecialties}
                             onToggleOpen={() => setShowSpecialties(!showSpecialties)}
                             searchTerm={specialtySearch}
@@ -61,6 +66,7 @@ const AnnouncementFormModal = ({ form }) => {
                         />
                     </Form.Group>
                     <AttachmentsField
+                        key={`images-${form.fileInputsKey}`}
                         label="Imágenes"
                         accept={IMG_ACCEPT_ATTR}
                         help="Formatos permitidos: JPG, PNG, GIF. Tamaño máximo: 5MB por imagen. Podés elegir varias imágenes."
@@ -70,6 +76,7 @@ const AnnouncementFormModal = ({ form }) => {
                         )}
                     />
                     <AttachmentsField
+                        key={`files-${form.fileInputsKey}`}
                         label="Archivos adjuntos"
                         accept={DOC_ACCEPT_ATTR}
                         help="Podés adjuntar documentos, PDF, etc. Tamaño máximo: 10MB por archivo."
@@ -85,23 +92,23 @@ const AnnouncementFormModal = ({ form }) => {
                             <div style={{ whiteSpace: 'pre-line' }}>{formError}</div>
                         </Alert>
                     )}
-                </Form>
-            </Modal.Body>
-            <Modal.Footer>
-                <Button variant="secondary" onClick={form.close} disabled={saving}>
-                    Cancelar
-                </Button>
-                <Button variant="primary" onClick={form.save} disabled={saving || form.isBlocked}>
-                    {saving ? (
-                        <>
-                            <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                            Guardando...
-                        </>
-                    ) : (
-                        'Guardar'
-                    )}
-                </Button>
-            </Modal.Footer>
+                </Modal.Body>
+                <Modal.Footer>
+                    <Button variant="secondary" onClick={form.close} disabled={saving}>
+                        {form.savedWithIssues ? 'Cerrar' : 'Cancelar'}
+                    </Button>
+                    <Button variant="primary" type="submit" disabled={saving || form.isBlocked}>
+                        {saving ? (
+                            <>
+                                <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                Guardando...
+                            </>
+                        ) : (
+                            'Guardar'
+                        )}
+                    </Button>
+                </Modal.Footer>
+            </Form>
         </Modal>
     );
 };
