@@ -7,11 +7,11 @@ const EMPTY_SPECIALTY = { name: '', data: '' };
 
 export const useSpecialtyForm = ({ specialty, setSpecialty, onSaved }) => {
     const [show, setShow] = useState(false);
-    const form = useValidatedForm(EMPTY_SPECIALTY, specialtyValidators);
+    const { reset: resetForm, ...form } = useValidatedForm(EMPTY_SPECIALTY, specialtyValidators);
 
     const reset = () => {
         setSpecialty(null);
-        form.reset();
+        resetForm();
     };
 
     const openNew = () => {

@@ -16,11 +16,11 @@ const EMPTY_USER = {
 export const useUserForm = ({ onSaved }) => {
     const [show, setShow] = useState(false);
     const [user, setUser] = useState(null);
-    const form = useValidatedForm(EMPTY_USER, userValidators(Boolean(user)));
+    const { reset: resetForm, ...form } = useValidatedForm(EMPTY_USER, userValidators(Boolean(user)));
 
     const reset = () => {
         setUser(null);
-        form.reset();
+        resetForm();
     };
 
     const openNew = () => {

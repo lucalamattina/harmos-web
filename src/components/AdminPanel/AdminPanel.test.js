@@ -153,6 +153,44 @@ describe('AdminPanel – filters and pages', () => {
     });
 });
 
+// Known bug kept as is, see C11: the list reloads without the filters still shown.
+describe('AdminPanel – reload after a change', () => {
+    const filtered = async () => {
+        totalPages = 3;
+        await renderPanel();
+        fireEvent.change(screen.getByLabelText('Buscar por nombre'), { target: { value: 'Ana' } });
+        await waitFor(() => expect(lastUserRequest()).toBe('/api/users?name=Ana&page=0&size=10'));
+        fireEvent.click(await screen.findByRole('button', { name: 'Página 2' }));
+        await waitFor(() => expect(lastUserRequest()).toBe('/api/users?page=1&size=10'));
+    };
+    const reloadsFirstPage = async () => {
+        await waitFor(() => expect(userRequests()).toHaveLength(4));
+        expect(lastUserRequest()).toBe('/api/users?page=0&size=10');
+        expect(screen.getByLabelText('Buscar por nombre')).toHaveValue('Ana');
+    };
+
+    test('saving', async () => {
+        await filtered();
+        save(await openUserAction('Editar usuario', 0));
+        await reloadsFirstPage();
+    });
+
+    test('deleting', async () => {
+        await filtered();
+        await openUserAction('Eliminar usuario', 1);
+        await acceptConfirm('¿Seguro que querés eliminar a Leo Gil?');
+        await reloadsFirstPage();
+    });
+
+    test('assigning', async () => {
+        await filtered();
+        const form = await openUserAction('Asignar especialidad', 0);
+        fireEvent.change(within(form).getByRole('combobox'), { target: { value: '10' } });
+        fireEvent.click(within(form).getByRole('button', { name: 'Asignar especialidad' }));
+        await reloadsFirstPage();
+    });
+});
+
 describe('AdminPanel – user form', () => {
     test('creates a user and reloads the list', async () => {
         await renderPanel();
@@ -197,7 +235,12 @@ describe('AdminPanel – user form', () => {
         ['Apellido del usuario', 'b'.repeat(51), 'El apellido no puede exceder 50 caracteres.'],
         ['correo@ejemplo.com', 'sin-arroba', 'Ingresá un email válido.'],
         ['correo@ejemplo.com', `${'c'.repeat(100)}@a.com`, 'El email no puede exceder 100 caracteres.'],
-        ['Número de teléfono', '123', 'Ingresá un número de teléfono válido (7-20 dígitos).'],
+        ['Nombre del usuario', '   ', 'El nombre es obligatorio.'],
+        ['Nombre del usuario', ' A ', 'El nombre debe tener al menos 2 caracteres.'],
+        ['correo@ejemplo.com', `${'c'.repeat(95)}@a.com`, 'El email no puede exceder 100 caracteres.'],
+        ['Número de teléfono', '123456', 'Ingresá un número de teléfono válido (7-20 dígitos).'],
+        ['Número de teléfono', '1'.repeat(21), 'Ingresá un número de teléfono válido (7-20 dígitos).'],
+        ['Número de teléfono', '11-4455-ABCD', 'Ingresá un número de teléfono válido (7-20 dígitos).'],
         ['Contraseña (mínimo 6 caracteres)', '12345', 'La contraseña debe tener al menos 6 caracteres.'],
         ['Contraseña (mínimo 6 caracteres)', '1'.repeat(51), 'La contraseña no puede exceder 50 caracteres.'],
     ])('%s: "%s" is rejected when leaving the field', async (placeholder, value, message) => {
@@ -239,11 +282,80 @@ describe('AdminPanel – user form', () => {
         expect(api.put).not.toHaveBeenCalled();
     });
 
-    test('the table buttons open the same form', async () => {
+    describe('table buttons', () => {
+        const clickInRow = async (index) => {
+            await renderPanel();
+            fireEvent.click(within(screen.getByRole('row', { name: /Leo Gil/ })).getAllByRole('button')[index]);
+            return dialog();
+        };
+
+        test('edit', async () => {
+            const form = await clickInRow(0);
+            expect(within(form).getByPlaceholderText('correo@ejemplo.com')).toHaveValue(leo.email);
+        });
+
+        test('assign', async () => {
+            const form = await clickInRow(1);
+            fireEvent.change(within(form).getByRole('combobox'), { target: { value: '10' } });
+            fireEvent.click(within(form).getByRole('button', { name: 'Asignar especialidad' }));
+            await waitFor(() => expect(api.post).toHaveBeenCalledWith('/api/users/2/specialties/10'));
+            await dialogClosed();
+        });
+
+        test('delete', async () => {
+            await clickInRow(2);
+            await acceptConfirm('¿Seguro que querés eliminar a Leo Gil?');
+            await waitFor(() => expect(api.delete).toHaveBeenCalledWith('/api/users/2'));
+            await dialogClosed();
+        });
+    });
+
+    test.each([
+        ['Nombre del usuario', 'Al'],
+        ['Nombre del usuario', 'a'.repeat(50)],
+        ['Apellido del usuario', 'b'.repeat(50)],
+        ['correo@ejemplo.com', `${'c'.repeat(94)}@a.com`],
+        ['Número de teléfono', '1234567'],
+        ['Número de teléfono', '1'.repeat(20)],
+        ['Número de teléfono', ' +54 (11) 4455-10 '],
+        ['Contraseña (mínimo 6 caracteres)', '123456'],
+        ['Contraseña (mínimo 6 caracteres)', '1'.repeat(50)],
+    ])('%s: "%s" is accepted', async (placeholder, value) => {
         await renderPanel();
-        const row = screen.getByRole('row', { name: /Leo Gil/ });
-        fireEvent.click(within(row).getAllByRole('button')[0]);
-        expect(within(await dialog()).getByPlaceholderText('correo@ejemplo.com')).toHaveValue(leo.email);
+        const form = await openNewUser();
+        type(form, placeholder, value);
+        fireEvent.blur(within(form).getByPlaceholderText(placeholder));
+        expect(within(form).getByPlaceholderText(placeholder)).not.toHaveClass('error-input');
+        expect(within(form).getByRole('button', { name: 'Guardar' })).toBeEnabled();
+    });
+
+    test('shows the character count, the phone help and hides the password', async () => {
+        await renderPanel();
+        const form = await openNewUser();
+        type(form, 'Nombre del usuario', 'Eva');
+        type(form, 'correo@ejemplo.com', 'eva@a.com');
+        expect(within(form).getByText('3/50 caracteres')).toBeInTheDocument();
+        expect(within(form).getByText('9/100 caracteres')).toBeInTheDocument();
+        expect(within(form).getAllByText('0/50 caracteres')).toHaveLength(2);
+        expect(within(form).getByText('Con código de área, por ejemplo 11-4455-1023.')).toBeInTheDocument();
+        expect(within(form).queryByText(/\/20 caracteres/)).not.toBeInTheDocument();
+        expect(within(form).getByPlaceholderText(/Contraseña/)).toHaveAttribute('type', 'password');
+        expect(within(form).getByPlaceholderText('Número de teléfono')).toHaveAttribute('maxlength', '20');
+    });
+
+    test('cancelling clears the errors', async () => {
+        await renderPanel();
+        const form = await openNewUser();
+        save(form);
+        expect(await within(form).findByText('El nombre es obligatorio.')).toBeInTheDocument();
+        fireEvent.click(within(form).getByRole('button', { name: 'Cancelar' }));
+        await dialogClosed();
+        const clean = await openNewUser();
+        expect(within(clean).queryByText(/obligatori/)).not.toBeInTheDocument();
+        expect(within(clean).queryByText('Corregí los errores antes de continuar.')).not.toBeInTheDocument();
+        expect(within(clean).getByRole('button', { name: 'Guardar' })).toBeEnabled();
+        type(clean, 'Nombre del usuario', 'E');
+        expect(within(clean).queryByText(/al menos 2 caracteres/)).not.toBeInTheDocument();
     });
 
     test.each([
@@ -370,6 +482,18 @@ describe('AdminPanel – specialties', () => {
         type(form, /Descripción/, 'd'.repeat(501));
         expect(within(form).getByText('La descripción no puede exceder 500 caracteres.')).toBeInTheDocument();
         expect(api.post).not.toHaveBeenCalled();
+    });
+
+    test('accepts the longest name and description, and counts them', async () => {
+        await renderPanel();
+        const form = await openNew();
+        type(form, 'Nombre de la especialidad', 'n'.repeat(100));
+        type(form, /Descripción/, 'd'.repeat(500));
+        expect(within(form).getByText('100/100 caracteres')).toBeInTheDocument();
+        expect(within(form).getByText('500/500 caracteres')).toBeInTheDocument();
+        save(form);
+        await waitFor(() => expect(api.post).toHaveBeenCalledTimes(1));
+        await dialogClosed();
     });
 
     test('an API failure stays in the form', async () => {

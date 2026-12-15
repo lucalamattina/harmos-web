@@ -1,8 +1,8 @@
 const isBlank = (value) => !value || value.trim().length === 0;
 
-const validateLength = (value, { required, min, max, field }) => {
+const validateLength = (value, { required, minMessage, max, field }) => {
     if (isBlank(value)) return required;
-    if (value.trim().length < 2) return min;
+    if (value.trim().length < 2) return minMessage;
     if (value.length > max) return `${field} no puede exceder ${max} caracteres.`;
     return '';
 };
@@ -30,13 +30,13 @@ const validatePassword = (value) => {
 const editUserValidators = {
     firstName: (value) => validateLength(value, {
         required: 'El nombre es obligatorio.',
-        min: 'El nombre debe tener al menos 2 caracteres.',
+        minMessage: 'El nombre debe tener al menos 2 caracteres.',
         max: 50,
         field: 'El nombre',
     }),
     lastName: (value) => validateLength(value, {
         required: 'El apellido es obligatorio.',
-        min: 'El apellido debe tener al menos 2 caracteres.',
+        minMessage: 'El apellido debe tener al menos 2 caracteres.',
         max: 50,
         field: 'El apellido',
     }),
@@ -50,7 +50,7 @@ export const userValidators = (isEditing) =>
 export const specialtyValidators = {
     name: (value) => validateLength(value, {
         required: 'El nombre de la especialidad es obligatorio.',
-        min: 'El nombre debe tener al menos 2 caracteres.',
+        minMessage: 'El nombre debe tener al menos 2 caracteres.',
         max: 100,
         field: 'El nombre',
     }),
