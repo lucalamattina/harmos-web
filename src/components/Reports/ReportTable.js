@@ -2,6 +2,7 @@ import React from 'react';
 import { Badge, Button, Table } from 'react-bootstrap';
 import { FaDownload, FaEdit, FaEye, FaFile, FaTrash } from 'react-icons/fa';
 import { formatNumericDate } from '../../utils/dateUtils';
+import { patientName } from './patientName';
 
 const ReportTable = ({ reports, actions }) => (
     <Table responsive hover className="reports-table">
@@ -22,7 +23,7 @@ const ReportTable = ({ reports, actions }) => (
                         <td>
                             <strong className="report-title">{report.title}</strong>
                         </td>
-                        <td>{`${report.patient?.firstName} ${report.patient?.lastName}` || 'N/A'}</td>
+                        <td>{patientName(report)}</td>
                         <td>
                             <Badge bg="info" className="specialty-badge">
                                 {report.specialty?.name || 'N/A'}

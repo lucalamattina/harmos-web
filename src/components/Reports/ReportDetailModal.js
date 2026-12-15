@@ -2,6 +2,7 @@ import React from 'react';
 import { Button, Col, Modal, Row } from 'react-bootstrap';
 import { FaDownload, FaEye } from 'react-icons/fa';
 import { formatDate } from '../../utils/dateUtils';
+import { patientName } from './patientName';
 
 const ReportDetailModal = ({ show, report, onHide, onPreview, onDownload }) => (
     <Modal show={show} onHide={onHide} size="lg">
@@ -15,7 +16,7 @@ const ReportDetailModal = ({ show, report, onHide, onPreview, onDownload }) => (
                         <h4 className="text-primary">{report.title}</h4>
                     </Col>
                     <Col md={6}>
-                        <p><strong>Paciente:</strong> {`${report.patient?.firstName} ${report.patient?.lastName}` || 'N/A'}</p>
+                        <p><strong>Paciente:</strong> {patientName(report)}</p>
                         <p><strong>Especialidad:</strong> {report.specialty?.name || 'N/A'}</p>
                     </Col>
                     <Col md={6}>

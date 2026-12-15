@@ -1,9 +1,9 @@
 import React from 'react';
-import { Button, Modal } from 'react-bootstrap';
+import { Alert, Button, Modal } from 'react-bootstrap';
 import PatientReportList from './PatientReportList';
 import { statusLabel, statusVariant } from './patientStatus';
 
-const PatientDetailModal = ({ show, patient, isAdmin, reports, showCards, onHide, onAddDoctors, onPreviewReport, onDownloadReport }) => {
+const PatientDetailModal = ({ show, patient, isAdmin, reports, showCards, onHide, onAddDoctors, onPreviewReport, onDownloadReport, downloadError }) => {
     const doctorCount = patient?.doctors?.length || 0;
     return (
         <Modal
@@ -103,6 +103,7 @@ const PatientDetailModal = ({ show, patient, isAdmin, reports, showCards, onHide
                                     <span className="badge bg-secondary ms-2">{reports.reports.length}</span>
                                 )}
                             </h6>
+                            {downloadError && <Alert variant="danger">{downloadError}</Alert>}
                             <PatientReportList
                                 reports={reports.reports}
                                 loading={reports.loading}

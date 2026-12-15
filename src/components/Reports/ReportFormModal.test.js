@@ -105,3 +105,23 @@ test('edit report: a deleted report closes the form and tells the page', async (
     await waitFor(() => expect(onNotFound).toHaveBeenCalled());
     expect(onHide).toHaveBeenCalled();
 });
+
+test('new report: the specialties arriving again keep what was written', () => {
+    const form = () => (
+        <ReportFormModal
+            show
+            report={null}
+            isAdmin={false}
+            ownSpecialty={{ id: 5, name: 'Psicopedagogía' }}
+            patients={patients}
+            specialties={specialties}
+            onSaved={jest.fn()}
+            onNotFound={jest.fn()}
+            onHide={jest.fn()}
+        />
+    );
+    const { rerender } = render(form());
+    fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Evaluación de marzo' } });
+    rerender(form());
+    expect(screen.getByLabelText('Título')).toHaveValue('Evaluación de marzo');
+});

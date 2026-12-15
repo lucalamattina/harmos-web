@@ -3,6 +3,7 @@ import { Badge, Button } from 'react-bootstrap';
 import { FaDownload, FaFile } from 'react-icons/fa';
 import { formatShortDate } from '../../utils/dateUtils';
 import { MobileCard, MobileCardActions, MobileCardList, MoreActionsMenu } from '../MobileCards/MobileCards';
+import { patientName } from './patientName';
 
 const ReportCards = ({ reports, actions }) => (
     <MobileCardList emptyText="No se encontraron informes">
@@ -14,7 +15,7 @@ const ReportCards = ({ reports, actions }) => (
             >
                 <p className="mobile-card-title mb-1">{report.title}</p>
                 <div className="mobile-card-meta">
-                    <span>{report.patient ? `${report.patient.firstName} ${report.patient.lastName}` : 'N/A'}</span>
+                    <span>{patientName(report)}</span>
                     <span aria-hidden="true">·</span>
                     <Badge bg="info" className="specialty-badge">
                         {report.specialty?.name || 'N/A'}
