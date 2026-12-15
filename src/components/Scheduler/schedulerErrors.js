@@ -21,17 +21,6 @@ export const logError = (type, operation, error, additionalInfo = {}) => {
     };
 
     console.error(`🚨 [SCHEDULER ERROR] ${type} - ${operation}:`, errorInfo);
-
-    try {
-        const savedErrors = JSON.parse(localStorage.getItem('scheduler_errors') || '[]');
-        savedErrors.push(errorInfo);
-        if (savedErrors.length > 10) {
-            savedErrors.shift();
-        }
-        localStorage.setItem('scheduler_errors', JSON.stringify(savedErrors));
-    } catch (e) {
-        console.warn('No se pudo guardar error en localStorage:', e);
-    }
 };
 
 export const withTimeout = (promise, timeoutMs, operation) => Promise.race([

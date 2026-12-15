@@ -54,6 +54,7 @@ export const AuthProvider = ({ children }) => {
         };
 
         initializeAuth();
+        localStorage.removeItem('scheduler_errors');
 
         const handleLogout = () => {
             setIsAuthenticated(false);

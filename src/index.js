@@ -27,7 +27,7 @@ ReactDOM.render(
             }
         >
             <App />
-        </Suspense>,
+        </Suspense>
     </BrowserRouter>,
     document.getElementById("root")
 );

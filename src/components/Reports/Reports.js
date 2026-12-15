@@ -5,7 +5,6 @@ import api from '../../api/api';
 import { AuthContext } from '../../context/AuthContext';
 import { useConfirm } from '../../context/ConfirmContext';
 import { useMobileDetection, useCardLayout } from '../../hooks/useMobileDetection';
-import { usePeriodicSync } from '../../hooks/usePeriodicSync';
 import { useReportFile } from '../../hooks/useReportFile';
 import { parseApiError } from '../../utils/apiErrors';
 import FileViewer from '../FileViewer/FileViewer';
@@ -24,7 +23,6 @@ const Reports = () => {
     // Cards instead of a table on phones and portrait tablets (up to 991px).
     const showCards = useCardLayout();
 
-    const { syncNow } = usePeriodicSync(() => {});
     const confirm = useConfirm();
 
     const { patients, specialties, doctors, loadLookups } = useReportLookups(isAdmin);
@@ -88,7 +86,6 @@ const Reports = () => {
             fetchReports(0);
             setCurrentPage(0);
         }
-        syncNow();
         setError(null);
     };
 

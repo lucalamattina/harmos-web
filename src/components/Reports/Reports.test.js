@@ -308,6 +308,21 @@ describe('desktop behavior', () => {
         await waitFor(() => expect(lastReportsParams().get('page')).toBe('1'));
     });
 
+    test('typing in a filter does not ask for notifications or the current user', async () => {
+        render(
+            <AuthContext.Provider value={{ isAdmin: true, isAuthenticated: true, currentUser: { id: 42 } }}>
+                <ConfirmProvider><Reports /></ConfirmProvider>
+            </AuthContext.Provider>
+        );
+        await screen.findByText('Informe 1');
+        const search = screen.getByPlaceholderText('Buscar por título del informe...');
+        for (const value of ['i', 'in', 'inf']) fireEvent.change(search, { target: { value } });
+        await waitFor(() => expect(lastReportsParams().get('title')).toBe('inf'), { timeout: 2000 });
+
+        const urls = api.get.mock.calls.map(([url]) => url);
+        expect(urls.filter((url) => url.startsWith('/api/notifications') || url === '/api/users/me')).toEqual([]);
+    });
+
     test('each filter is sent to the API', async () => {
         renderAs(true);
         await screen.findByText('Informe 1');
