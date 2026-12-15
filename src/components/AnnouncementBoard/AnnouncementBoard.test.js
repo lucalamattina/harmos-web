@@ -1,0 +1,536 @@
+import React from 'react';
+import { act, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import AnnouncementBoard from './AnnouncementBoard';
+import { AuthContext } from '../../context/AuthContext';
+import { ConfirmProvider } from '../../context/ConfirmContext';
+import api from '../../api/api';
+import { triggerDownload } from '../../utils/reportFiles';
+
+jest.mock('../../api/api', () => ({
+    __esModule: true,
+    default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn() },
+}));
+jest.mock('../../utils/reportFiles', () => ({
+    ...jest.requireActual('../../utils/reportFiles'),
+    triggerDownload: jest.fn(),
+}));
+
+const psychology = { id: 10, name: 'Psicología' };
+const speech = { id: 11, name: 'Fonoaudiología' };
+const file = (n) => ({ url: `https://files/f${n}.pdf`, download_url: `https://files/f${n}.pdf?dl`, filename: `doc${n}.pdf` });
+const meeting = {
+    id: 1, title: 'Reunión de equipo', content: 'Nos vemos el jueves en la sede.', date: '2026-12-10T18:00:00',
+    createdByUserId: 1, specialties: [psychology, speech],
+    images: ['https://img/a.png', 'https://img/b.png'], files: [file(1), file(2)],
+};
+const notice = {
+    id: 2, title: 'T'.repeat(60), content: 'c'.repeat(200), date: '2026-12-09T18:00:00',
+    createdByUserId: 2, specialties: [], images: [], files: [],
+};
+const detailed = {
+    images: [{ url: 'https://img/a-full.png' }, { url: 'https://img/b-full.png' }],
+    files: [
+        { ...file(1), direct_url: 'https://files/f1-direct.pdf', document_type: 'pdf' },
+        { ...file(2), document_type: 'pdf' },
+    ],
+    total: 4,
+};
+
+let list;
+let totalPages;
+
+const token = (sub) => `x.${btoa(JSON.stringify({ sub }))}.x`;
+const listRequests = () => api.get.mock.calls.map(([url]) => url).filter((url) => url.startsWith('/api/announcements?'));
+const fileRequests = () => api.get.mock.calls.filter(([url]) => /\/files$/.test(url));
+
+const renderBoard = async ({ isAdmin = true, userId = 1 } = {}) => {
+    render(
+        <AuthContext.Provider value={{ isAdmin, isAuthenticated: true, currentUser: { id: userId } }}>
+            <ConfirmProvider>
+                <AnnouncementBoard />
+            </ConfirmProvider>
+        </AuthContext.Provider>
+    );
+    await screen.findAllByText('Autor: Ana Paz');
+};
+
+const dialog = () => screen.findByRole('dialog');
+const dialogClosed = () => waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+const openNew = async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Nuevo anuncio' }));
+    const form = await dialog();
+    await waitFor(() => expect(api.get).toHaveBeenCalledWith('/api/specialties'));
+    return form;
+};
+const openEdit = async (index = 0) => {
+    fireEvent.click(screen.getAllByTitle('Editar')[index]);
+    return dialog();
+};
+const title = (form) => within(form).getByPlaceholderText('Título del anuncio');
+const content = (form) => within(form).getByPlaceholderText('Escribí el contenido del anuncio...');
+const type = (input, value) => fireEvent.change(input, { target: { value } });
+const fill = (form) => {
+    type(title(form), 'Anuncio nuevo');
+    type(content(form), 'Contenido suficientemente largo');
+};
+const save = (form) => fireEvent.click(within(form).getByRole('button', { name: 'Guardar' }));
+// eslint-disable-next-line testing-library/no-node-access
+const fileInputs = (form) => form.querySelectorAll('input[type="file"]');
+const pick = (input, files) => fireEvent.change(input, { target: { files } });
+const png = new File(['x'], 'foto.png', { type: 'image/png' });
+const pdf = new File(['x'], 'nota.pdf', { type: 'application/pdf' });
+const exe = new File(['x'], 'virus.exe', { type: 'application/x-msdownload' });
+const chooseSpecialty = async (form, name) => {
+    if (!within(form).queryByPlaceholderText('Buscar especialidad...')) {
+        fireEvent.click(within(form).getByText('▼'));
+    }
+    fireEvent.click(await within(form).findByText(name, { selector: '.specialty-item' }));
+};
+
+beforeEach(() => {
+    jest.clearAllMocks();
+    localStorage.setItem('token', token('1'));
+    list = [meeting, notice];
+    totalPages = 1;
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    api.get.mockImplementation(async (url) => {
+        if (url.startsWith('/api/announcements?')) return { data: { content: list, totalPages } };
+        if (url === '/api/users/1') return { data: { name: 'Ana Paz' } };
+        if (url === '/api/specialties') return { data: [psychology, speech] };
+        if (url === '/api/announcements/1/files') return { data: detailed };
+        throw new Error(`unexpected ${url}`);
+    });
+    api.post.mockResolvedValue({ data: { id: 30 } });
+    api.put.mockResolvedValue({ data: {} });
+    api.delete.mockResolvedValue({});
+});
+
+afterEach(() => {
+    console.error.mockRestore();
+    localStorage.clear();
+});
+
+describe('AnnouncementBoard – list', () => {
+    test('shows each card with its author, specialties and cut texts', async () => {
+        await renderBoard();
+        expect(listRequests()).toEqual(['/api/announcements?page=0&size=10']);
+        expect(screen.getByText('Especialidades: Psicología, Fonoaudiología')).toBeInTheDocument();
+        expect(screen.getByText('Especialidades: Todas las especialidades')).toBeInTheDocument();
+        expect(await screen.findByText('Autor: Autor desconocido')).toBeInTheDocument();
+        expect(screen.getByText(`${'T'.repeat(50)}...`)).toBeInTheDocument();
+        expect(screen.getByText(`${'c'.repeat(150)}...`)).toBeInTheDocument();
+        expect(screen.getByText('2 imagenes')).toBeInTheDocument();
+        expect(screen.getByText('2 archivos adjuntos')).toBeInTheDocument();
+    });
+
+    test('a failed load shows the error instead of the board', async () => {
+        api.get.mockRejectedValue(new Error('boom'));
+        render(
+            <AuthContext.Provider value={{ isAdmin: true, currentUser: { id: 1 } }}>
+                <ConfirmProvider><AnnouncementBoard /></ConfirmProvider>
+            </AuthContext.Provider>
+        );
+        expect(await screen.findByText('Error al cargar los anuncios')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Nuevo anuncio' })).not.toBeInTheDocument();
+    });
+
+    test('changes page', async () => {
+        totalPages = 3;
+        await renderBoard();
+        fireEvent.click(screen.getByRole('button', { name: 'Página 2' }));
+        await waitFor(() => expect(listRequests()).toEqual(['/api/announcements?page=0&size=10', '/api/announcements?page=1&size=10']));
+        expect(await screen.findByRole('button', { name: 'Página 2', current: 'page' })).toBeInTheDocument();
+    });
+
+    test('a therapist can only change their own announcements', async () => {
+        await renderBoard({ isAdmin: false, userId: 1 });
+        expect(screen.queryByRole('button', { name: 'Nuevo anuncio' })).not.toBeInTheDocument();
+        expect(screen.getAllByTitle('Editar')).toHaveLength(1);
+        expect(screen.getAllByTitle('Eliminar')).toHaveLength(1);
+    });
+
+    test('an admin can change every announcement', async () => {
+        await renderBoard();
+        expect(screen.getAllByTitle('Editar')).toHaveLength(2);
+    });
+
+    test('shows at most 6 images and 3 files, skips empty ones and cuts long names', async () => {
+        list = [{
+            ...meeting,
+            images: ['', ' ', { url: '' }, ...Array.from({ length: 8 }, (_, i) => `https://img/${i}.png`)],
+            files: ['', 'https://files/viejo.pdf', { filename: 'un-nombre-larguisimo.pdf' }, file(3), file(4), file(5)],
+        }];
+        await renderBoard();
+        expect(screen.getByText('8 imagenes')).toBeInTheDocument();
+        expect(screen.getAllByTitle('Click para ver imagen completa')).toHaveLength(6);
+        expect(screen.getByText('+2')).toBeInTheDocument();
+        expect(screen.getByText('5 archivos adjuntos')).toBeInTheDocument();
+        expect(screen.getAllByTitle('Ver archivo')).toHaveLength(3);
+        expect(screen.getByText('viejo.pdf')).toBeInTheDocument();
+        expect(screen.getByText('un-nombre-largu...')).toBeInTheDocument();
+        expect(screen.getByText('+2 más')).toBeInTheDocument();
+    });
+
+    test('one image and one file use the singular', async () => {
+        list = [{ ...meeting, images: ['https://img/a.png'], files: [file(1)] }];
+        await renderBoard();
+        expect(screen.getByText('1 imagen')).toBeInTheDocument();
+        expect(screen.getByText('1 archivo adjunto')).toBeInTheDocument();
+    });
+});
+
+describe('AnnouncementBoard – images and files', () => {
+    const shownImage = (container, n) => within(container).getByAltText(`Imagen ${n}`);
+
+    test.each([
+        ['card', async () => ({ scope: document.body, view: 'Ver archivo' })],
+        ['detail', async () => {
+            fireEvent.click(screen.getByText('Reunión de equipo'));
+            return { scope: await dialog(), view: 'Ver documento' };
+        }],
+    ])('from the %s: opens an image, goes around with buttons and keys, and closes', async (_, openScope) => {
+        await renderBoard();
+        const { scope } = await openScope();
+        const dialogsBefore = screen.queryAllByRole('dialog').length;
+        fireEvent.click(within(scope).getAllByTitle('Click para ver imagen completa')[1]);
+        await waitFor(() => expect(screen.getAllByRole('dialog')).toHaveLength(dialogsBefore + 1));
+        const viewer = screen.getAllByRole('dialog').at(-1);
+        expect(api.get).toHaveBeenCalledWith('/api/announcements/1/files');
+        // The first image comes from the list; the detailed one is used from the next step on.
+        expect(shownImage(viewer, 2)).toHaveAttribute('src', 'https://img/b.png');
+        expect(within(viewer).getByText('2 de 2')).toBeInTheDocument();
+
+        const [close, previous, next] = within(viewer).getAllByRole('button');
+        fireEvent.click(next);
+        expect(shownImage(viewer, 1)).toHaveAttribute('src', 'https://img/a-full.png');
+        fireEvent.click(previous);
+        expect(shownImage(viewer, 2)).toHaveAttribute('src', 'https://img/b-full.png');
+        fireEvent.keyDown(document, { key: 'ArrowLeft' });
+        expect(within(viewer).getByText('1 de 2')).toBeInTheDocument();
+        fireEvent.keyDown(document, { key: 'ArrowRight' });
+        expect(within(viewer).getByText('2 de 2')).toBeInTheDocument();
+        fireEvent.click(close);
+        await waitFor(() => expect(screen.queryAllByRole('dialog')).toHaveLength(dialogsBefore));
+    });
+
+    test('a single image has no arrows or counter', async () => {
+        list = [{ ...meeting, images: ['https://img/a.png'] }];
+        api.get.mockImplementation(((previous) => async (url) => (
+            /files$/.test(url) ? Promise.reject(new Error('boom')) : previous(url)
+        ))(api.get.getMockImplementation()));
+        await renderBoard();
+        fireEvent.click(screen.getByTitle('Click para ver imagen completa'));
+        const viewer = await dialog();
+        expect(shownImage(viewer, 1)).toHaveAttribute('src', 'https://img/a.png');
+        expect(within(viewer).getAllByRole('button')).toHaveLength(1);
+        expect(within(viewer).queryByText(/ de /)).not.toBeInTheDocument();
+    });
+
+    test('clicking an image or a file does not open the detail', async () => {
+        await renderBoard();
+        fireEvent.click(screen.getAllByTitle('Descargar archivo')[0]);
+        await waitFor(() => expect(triggerDownload).toHaveBeenCalledTimes(1));
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    const scopes = [
+        ['card', 'Ver archivo', async () => document.body],
+        ['detail', 'Ver documento', async () => {
+            fireEvent.click(screen.getByText('Reunión de equipo'));
+            return dialog();
+        }],
+    ];
+
+    test.each(scopes)('from the %s: downloads with the signed link', async (_, __, openScope) => {
+        await renderBoard();
+        const scope = await openScope();
+        fireEvent.click(within(scope).getAllByTitle('Descargar archivo')[1]);
+        await waitFor(() => expect(triggerDownload).toHaveBeenCalledWith('https://files/f2.pdf?dl', 'doc2.pdf'));
+        expect(fileRequests()).toHaveLength(1);
+    });
+
+    test.each(scopes)('from the %s: previews a file', async (_, viewTitle, openScope) => {
+        await renderBoard();
+        const scope = await openScope();
+        fireEvent.click(within(scope).getAllByTitle(viewTitle)[1]);
+        await waitFor(() => expect(within(screen.getAllByRole('dialog').at(-1)).getAllByText(/doc2\.pdf/).length).toBeGreaterThan(0));
+        expect(fileRequests()).toHaveLength(1);
+    });
+
+    test.each([
+        ['the request fails', () => Promise.reject(new Error('boom')), 'Error al cargar el archivo'],
+        ['the file is gone', async () => ({ data: { images: [], files: [] } }), 'Archivo no encontrado'],
+    ])('the viewer explains when %s', async (_, respond, message) => {
+        const previous = api.get.getMockImplementation();
+        api.get.mockImplementation((url) => (/files$/.test(url) ? respond() : previous(url)));
+        await renderBoard();
+        fireEvent.click(screen.getAllByTitle('Ver archivo')[0]);
+        expect(await screen.findByText(message, { selector: 'p' })).toBeInTheDocument();
+    });
+
+    test('a failed download does nothing visible', async () => {
+        const previous = api.get.getMockImplementation();
+        api.get.mockImplementation((url) => (/files$/.test(url) ? Promise.reject(new Error('boom')) : previous(url)));
+        await renderBoard();
+        fireEvent.click(screen.getAllByTitle('Descargar archivo')[0]);
+        await waitFor(() => expect(console.error).toHaveBeenCalled());
+        expect(triggerDownload).not.toHaveBeenCalled();
+        expect(screen.getByText('Reunión de equipo')).toBeInTheDocument();
+    });
+});
+
+describe('AnnouncementBoard – detail', () => {
+    test('shows the full text, author and attachments', async () => {
+        await renderBoard();
+        fireEvent.click(screen.getByText('Reunión de equipo'));
+        const detail = await dialog();
+        expect(within(detail).getByText('Imágenes (2)')).toBeInTheDocument();
+        expect(within(detail).getByText('Archivos adjuntos')).toBeInTheDocument();
+        expect(within(detail).getByText('doc1.pdf')).toBeInTheDocument();
+        expect(within(detail).getByText('Ana Paz')).toBeInTheDocument();
+        expect(within(detail).getByText('Psicología, Fonoaudiología')).toBeInTheDocument();
+        expect(within(detail).getByText(/10 de diciembre de 2026/)).toBeInTheDocument();
+        fireEvent.click(within(detail).getByRole('button', { name: 'Cerrar' }));
+        await dialogClosed();
+    });
+
+    test('without attachments shows only the text, not cut', async () => {
+        await renderBoard();
+        fireEvent.click(screen.getByText(`${'T'.repeat(50)}...`));
+        const detail = await dialog();
+        expect(within(detail).getByText('T'.repeat(60))).toBeInTheDocument();
+        expect(within(detail).getByText('c'.repeat(200))).toBeInTheDocument();
+        expect(within(detail).queryByText(/Imágenes/)).not.toBeInTheDocument();
+        expect(within(detail).queryByText('Archivos adjuntos')).not.toBeInTheDocument();
+    });
+});
+
+describe('AnnouncementBoard – form', () => {
+    test('creates an announcement with specialties and attachments', async () => {
+        await renderBoard();
+        const form = await openNew();
+        expect(within(form).getByText('Nuevo anuncio')).toBeInTheDocument();
+        fill(form);
+        await chooseSpecialty(form, 'Fonoaudiología');
+        expect(within(form).getByText('Fonoaudiología', { selector: '.selected-specialties' })).toBeInTheDocument();
+        pick(fileInputs(form)[0], [png, png]);
+        pick(fileInputs(form)[1], [pdf]);
+        expect(within(form).getByText('2 imagenes seleccionadas')).toBeInTheDocument();
+        expect(within(form).getByText('1 archivo seleccionado')).toBeInTheDocument();
+        save(form);
+
+        await waitFor(() => expect(api.post).toHaveBeenCalledTimes(2));
+        expect(api.post).toHaveBeenNthCalledWith(1, '/api/announcements', {
+            title: 'Anuncio nuevo', content: 'Contenido suficientemente largo', specialties: ['Fonoaudiología'],
+        });
+        const [url, body, config] = api.post.mock.calls[1];
+        expect(url).toBe('/api/announcements/30/files');
+        expect(body.getAll('images')).toHaveLength(2);
+        expect(body.getAll('files').map(({ name }) => name)).toEqual(['nota.pdf']);
+        expect(config).toEqual({ headers: { 'Content-Type': undefined } });
+        await dialogClosed();
+        expect(listRequests()).toHaveLength(2);
+
+        const next = await openNew();
+        expect(title(next)).toHaveValue('');
+        expect(within(next).queryByText(/seleccionad/)).not.toBeInTheDocument();
+    });
+
+    test('without attachments it does not upload, and specialties are optional', async () => {
+        await renderBoard();
+        const form = await openNew();
+        fill(form);
+        save(form);
+        await waitFor(() => expect(api.post).toHaveBeenCalledWith('/api/announcements', expect.objectContaining({ specialties: [] })));
+        await dialogClosed();
+        expect(api.post).toHaveBeenCalledTimes(1);
+    });
+
+    test('searches, adds and removes specialties', async () => {
+        await renderBoard();
+        const form = await openNew();
+        const chosen = () => within(form).getByText(/.*/, { selector: '.selected-specialties' });
+        expect(chosen()).toHaveTextContent('Todas las especialidades');
+        await chooseSpecialty(form, 'Psicología');
+        await chooseSpecialty(form, 'Fonoaudiología');
+        expect(chosen()).toHaveTextContent('Psicología, Fonoaudiología');
+        await chooseSpecialty(form, 'Psicología');
+        expect(chosen()).toHaveTextContent(/^Fonoaudiología$/);
+        type(within(form).getByPlaceholderText('Buscar especialidad...'), 'PSICO');
+        expect(within(form).getAllByText(/.*/, { selector: '.specialty-item' })).toHaveLength(1);
+        fireEvent.click(within(form).getByText('▲'));
+        expect(within(form).queryByPlaceholderText('Buscar especialidad...')).not.toBeInTheDocument();
+    });
+
+    test('edits an announcement, sending no specialties unless one is picked', async () => {
+        await renderBoard();
+        const form = await openEdit();
+        expect(within(form).getByText('Editar anuncio')).toBeInTheDocument();
+        expect(title(form)).toHaveValue('Reunión de equipo');
+        type(title(form), 'Reunión cambiada');
+        save(form);
+        await waitFor(() => expect(api.put).toHaveBeenCalledWith('/api/announcements/1', {
+            title: 'Reunión cambiada', content: meeting.content, specialties: [],
+        }));
+        expect(api.post).not.toHaveBeenCalled();
+        await dialogClosed();
+        expect(within(await openNew()).getByText('Nuevo anuncio')).toBeInTheDocument();
+    });
+
+    // Known bug kept as is, see C11.
+    test('after cancelling an edit, "Nuevo anuncio" still edits that announcement', async () => {
+        await renderBoard();
+        fireEvent.click(within(await openEdit()).getByRole('button', { name: 'Cancelar' }));
+        await dialogClosed();
+        const form = await openNew();
+        expect(within(form).getByText('Editar anuncio')).toBeInTheDocument();
+        expect(title(form)).toHaveValue('Reunión de equipo');
+    });
+
+    test('cancelling keeps the draft and clears the errors', async () => {
+        await renderBoard();
+        const form = await openNew();
+        type(title(form), 'Borrador');
+        save(form);
+        expect(await within(form).findByText('El contenido es obligatorio.')).toBeInTheDocument();
+        fireEvent.click(within(form).getByRole('button', { name: 'Cancelar' }));
+        await dialogClosed();
+        const again = await openNew();
+        expect(title(again)).toHaveValue('Borrador');
+        expect(within(again).queryByText('El contenido es obligatorio.')).not.toBeInTheDocument();
+        expect(within(again).queryByText('Corregí los errores antes de continuar.')).not.toBeInTheDocument();
+    });
+
+    test('an empty form shows every error until it is fixed', async () => {
+        await renderBoard();
+        const form = await openNew();
+        save(form);
+        for (const message of ['El título es obligatorio.', 'El contenido es obligatorio.', 'Corregí los errores antes de continuar.']) {
+            expect(await within(form).findByText(message)).toBeInTheDocument();
+        }
+        expect(title(form)).toHaveClass('error-input');
+        expect(within(form).getByRole('button', { name: 'Guardar' })).toBeDisabled();
+        expect(api.post).not.toHaveBeenCalled();
+        fill(form);
+        expect(within(form).queryByText('Corregí los errores antes de continuar.')).not.toBeInTheDocument();
+        expect(within(form).getByRole('button', { name: 'Guardar' })).toBeEnabled();
+        expect(within(form).getByText('13/230 caracteres')).toBeInTheDocument();
+        expect(within(form).getByText('31/5000 caracteres')).toBeInTheDocument();
+    });
+
+    test.each([
+        ['title', ' ab ', 'El título debe tener al menos 3 caracteres.'],
+        ['title', 't'.repeat(231), 'El título no puede exceder 230 caracteres.'],
+        ['content', ' 123456789 ', 'El contenido debe tener al menos 10 caracteres.'],
+        ['content', 'c'.repeat(5001), 'El contenido no puede exceder 5000 caracteres.'],
+    ])('%s out of limits is rejected when leaving the field (%#)', async (field, value, message) => {
+        await renderBoard();
+        const form = await openNew();
+        const input = field === 'title' ? title(form) : content(form);
+        type(input, value);
+        fireEvent.blur(input);
+        expect(within(form).getByText(message)).toBeInTheDocument();
+    });
+
+    test.each([
+        ['abc', '1234567890'],
+        ['t'.repeat(230), 'c'.repeat(5000)],
+    ])('the exact limits are accepted (%#)', async (titleValue, contentValue) => {
+        await renderBoard();
+        const form = await openNew();
+        type(title(form), titleValue);
+        type(content(form), contentValue);
+        save(form);
+        await waitFor(() => expect(api.post).toHaveBeenCalledTimes(1));
+        await dialogClosed();
+    });
+
+    test('rejects files that are not documents and keeps the valid ones', async () => {
+        await renderBoard();
+        const form = await openNew();
+        pick(fileInputs(form)[1], [pdf, exe]);
+        expect(within(form).getByText(/no fueron adjuntados:\s*virus\.exe: Extensión no permitida: \.exe/)).toBeInTheDocument();
+        expect(within(form).getByText('1 archivo seleccionado')).toBeInTheDocument();
+    });
+
+    test('is blocked while saving', async () => {
+        let finish;
+        api.post.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+        await renderBoard();
+        const form = await openNew();
+        fill(form);
+        save(form);
+        expect(await within(form).findByRole('button', { name: 'Guardando...' })).toBeDisabled();
+        expect(within(form).getByRole('button', { name: 'Cancelar' })).toBeDisabled();
+        await act(async () => finish({ data: { id: 30 } }));
+        await dialogClosed();
+    });
+
+    test.each([
+        ['403', { status: 403 }, 'No tenés permiso para realizar esta acción', 1],
+        ['404', { status: 404 }, 'El anuncio ya no existe.', 2],
+        ['500', { status: 500, data: { error: 'Error interno' } }, 'Error al guardar el anuncio: Error interno', 1],
+        ['400 on a field', { status: 400, data: { errors: { title: 'Título inválido' } } }, 'Título inválido', 1],
+        ['400 on another field', { status: 400, data: { errors: { date: 'inválida' } } }, 'date: inválida', 1],
+    ])('a %s error stays in the form', async (_, response, message, requests) => {
+        api.post.mockRejectedValue({ response });
+        await renderBoard();
+        const form = await openNew();
+        fill(form);
+        save(form);
+        expect(await within(form).findByText(message)).toBeInTheDocument();
+        expect(title(form)).toHaveValue('Anuncio nuevo');
+        await waitFor(() => expect(listRequests()).toHaveLength(requests));
+    });
+
+    test('without a session it does not save', async () => {
+        localStorage.clear();
+        await renderBoard();
+        const form = await openNew();
+        fill(form);
+        save(form);
+        expect(await within(form).findByText('Error al guardar el anuncio: Error al guardar el anuncio')).toBeInTheDocument();
+        expect(api.post).not.toHaveBeenCalled();
+    });
+
+    // Known bug kept as is, see C11: the warning is cleared before anyone can read it.
+    test('a partial upload closes the form', async () => {
+        api.post.mockImplementation(async (url) => ({ data: /files$/.test(url) ? { uploaded: 0, errors: ['foto.png: muy grande'] } : { id: 30 } }));
+        await renderBoard();
+        const form = await openNew();
+        fill(form);
+        pick(fileInputs(form)[0], [png]);
+        save(form);
+        await dialogClosed();
+        expect(screen.queryByText(/muy grande/)).not.toBeInTheDocument();
+    });
+});
+
+describe('AnnouncementBoard – delete', () => {
+    const remove = async () => {
+        fireEvent.click(screen.getAllByTitle('Eliminar')[0]);
+        await screen.findByText('¿Seguro que querés eliminar el anuncio "Reunión de equipo"?');
+        fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Eliminar' }));
+        await waitFor(() => expect(api.delete).toHaveBeenCalledWith('/api/announcements/1'));
+    };
+
+    test('reloads the list', async () => {
+        await renderBoard();
+        await remove();
+        await waitFor(() => expect(listRequests()).toHaveLength(2));
+        await dialogClosed();
+    });
+
+    test.each([
+        ['403', { status: 403 }, 'No tenés permiso para realizar esta acción', 1],
+        ['404', { status: 404 }, 'El anuncio ya no existe.', 2],
+        ['500', { status: 500, data: { error: 'Falló' } }, 'Falló', 1],
+        ['unknown', undefined, 'Error al eliminar el anuncio', 1],
+    ])('a %s error replaces the board', async (_, response, message, requests) => {
+        api.delete.mockRejectedValue({ response });
+        await renderBoard();
+        await remove();
+        expect(await screen.findByText(message)).toBeInTheDocument();
+        await waitFor(() => expect(listRequests()).toHaveLength(requests));
+    });
+});
