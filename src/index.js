@@ -1,6 +1,6 @@
 import React, { Suspense } from "react";
 import { Spinner } from "react-bootstrap";
-import ReactDOM from "react-dom";
+import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import "./index.css";
 import "./styles/shared.css";
@@ -9,7 +9,7 @@ import reportWebVitals from "./reportWebVitals";
 import "bootstrap/dist/css/bootstrap.min.css";
 import 'bootstrap-icons/font/bootstrap-icons.css';
 
-ReactDOM.render(
+createRoot(document.getElementById("root")).render(
     <BrowserRouter>
         <Suspense
             fallback={
@@ -28,8 +28,7 @@ ReactDOM.render(
         >
             <App />
         </Suspense>
-    </BrowserRouter>,
-    document.getElementById("root")
+    </BrowserRouter>
 );
 
 reportWebVitals();
