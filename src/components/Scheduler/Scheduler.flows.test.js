@@ -1,0 +1,389 @@
+import React from 'react';
+import { act, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import Scheduler from './Scheduler';
+import { AuthContext } from '../../context/AuthContext';
+import { ConfirmProvider } from '../../context/ConfirmContext';
+import { createSchedule, deleteSchedule, getPatients, getSchedules, getUsers } from '../../api/api';
+
+jest.mock('../../api/api', () => ({
+    __esModule: true,
+    default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn() },
+    getSchedules: jest.fn(),
+    getUserById: jest.fn(),
+    getUsers: jest.fn(),
+    getPatients: jest.fn(),
+    createSchedule: jest.fn(),
+    deleteSchedule: jest.fn(),
+    getPatientById: jest.fn(),
+}));
+
+// jsdom has no layout, so a slot cannot be dragged on the real calendar.
+let mockCalendarProps;
+jest.mock('react-big-calendar', () => ({
+    ...jest.requireActual('react-big-calendar'),
+    Calendar: (props) => {
+        mockCalendarProps = props;
+        return (
+            <ul aria-label="agenda">
+                {props.events.map((event) => (
+                    <li key={event.id}>
+                        <button type="button" onClick={() => props.onSelectEvent(event)}>
+                            {props.titleAccessor(event)}
+                        </button>
+                    </li>
+                ))}
+            </ul>
+        );
+    },
+}));
+
+const doctor = { id: 7, name: 'Diego Sosa', email: 'diego@harmos.example.com', roles: ['DOCTOR'] };
+const admin = { id: 8, name: 'Diego Admin', email: 'admin@harmos.example.com', roles: ['ADMINISTRATOR'] };
+const roleless = { id: 9, name: 'Diego Sin Rol', email: 'none@harmos.example.com' };
+const patient = { id: 5, firstName: 'Juan', lastName: 'Gómez' };
+const schedule = {
+    id: 1,
+    dayOfWeek: 'TUESDAY',
+    hourFrom: 10, minuteFrom: 0, hourTo: 10, minuteTo: 45,
+    doctor: { id: 99, firstName: 'Sofía', lastName: 'Bianchi' },
+    patient,
+};
+const slot = { start: new Date(2026, 11, 16, 11, 0), end: new Date(2026, 11, 16, 11, 45) };
+
+const renderAs = async ({ isAdmin = true } = {}) => {
+    render(
+        <AuthContext.Provider value={{ isAdmin, isAuthenticated: true, currentUser: { id: 99, name: 'Sofía Bianchi' } }}>
+            <ConfirmProvider>
+                <Scheduler />
+            </ConfirmProvider>
+        </AuthContext.Provider>
+    );
+    await screen.findByRole('list', { name: 'agenda' });
+    await waitFor(() => expect(getSchedules).toHaveBeenCalledTimes(2));
+};
+
+const agenda = () => within(screen.getByRole('list', { name: 'agenda' }));
+const lastParams = () => getSchedules.mock.calls.at(-1)[0];
+const pickResult = async (placeholder, text, option) => {
+    fireEvent.change(screen.getByPlaceholderText(placeholder), { target: { value: text } });
+    fireEvent.click(await screen.findByRole('button', { name: option }, { timeout: 2000 }));
+};
+
+beforeEach(() => {
+    jest.clearAllMocks();
+    localStorage.clear();
+    jest.spyOn(console, 'log').mockImplementation(() => {});
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    getSchedules.mockResolvedValue([schedule]);
+    getUsers.mockResolvedValue([doctor, admin, roleless]);
+    getPatients.mockResolvedValue([patient]);
+});
+
+afterEach(() => {
+    console.log.mockRestore();
+    console.warn.mockRestore();
+    console.error.mockRestore();
+});
+
+describe('Scheduler – loading', () => {
+    test('places each schedule on its weekday of the current week', async () => {
+        getSchedules.mockResolvedValue([
+            schedule,
+            { ...schedule, id: 2, dayOfWeek: 'SUNDAY', hourFrom: 9, minuteFrom: 15, hourTo: 10, minuteTo: 0 },
+        ]);
+        await renderAs();
+        await waitFor(() => expect(mockCalendarProps.events).toHaveLength(2));
+
+        const [tuesday, sunday] = mockCalendarProps.events;
+        expect(tuesday.start.getDay()).toBe(2);
+        expect([tuesday.start.getHours(), tuesday.end.getMinutes()]).toEqual([10, 45]);
+        expect(sunday.start.getDay()).toBe(0);
+        expect(sunday.start > tuesday.start).toBe(true);
+        expect(mockCalendarProps.date.getDay()).toBe(1);
+    });
+
+    test('skips schedules with an unknown day or invalid hours', async () => {
+        getSchedules.mockResolvedValue([
+            { ...schedule, id: 2, dayOfWeek: 'NOPE' },
+            { ...schedule, id: 3, hourFrom: undefined },
+            schedule,
+        ]);
+        await renderAs();
+        await waitFor(() => expect(mockCalendarProps.events.map(({ id }) => id)).toEqual([1]));
+    });
+
+    test.each([
+        ['a failed request', () => getSchedules.mockRejectedValue(new Error('boom')), 'API', 'Error al cargar los horarios.'],
+        ['a response that is not a list', () => getSchedules.mockResolvedValue({}), 'API', 'Error al cargar los horarios.'],
+        ['a timeout', () => getSchedules.mockRejectedValue(new Error('Timeout: x')), 'TIMEOUT', 'La carga de horarios está tardando demasiado. Revisá tu conexión.'],
+    ])('%s shows the error screen and is saved for debugging', async (_, arrange, type, message) => {
+        arrange();
+        render(
+            <AuthContext.Provider value={{ isAdmin: true, currentUser: { id: 99 } }}>
+                <ConfirmProvider><Scheduler /></ConfirmProvider>
+            </AuthContext.Provider>
+        );
+        expect(await screen.findByText(message)).toBeInTheDocument();
+        expect(screen.getByText(type)).toBeInTheDocument();
+        expect(screen.getByText('fetchSchedules')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /Reintentar/ })).toBeInTheDocument();
+        expect(JSON.parse(localStorage.getItem('scheduler_errors'))[0].operation).toBe('fetchSchedules');
+    });
+
+    test('overlapping loads that fail count as one attempt', async () => {
+        const rejects = [];
+        getSchedules.mockImplementation(() => new Promise((_, reject) => rejects.push(reject)));
+        render(
+            <AuthContext.Provider value={{ isAdmin: true, currentUser: { id: 99 } }}>
+                <ConfirmProvider><Scheduler /></ConfirmProvider>
+            </AuthContext.Provider>
+        );
+        await waitFor(() => expect(rejects).toHaveLength(2));
+        await act(async () => rejects[0](new Error('boom')));
+        await act(async () => rejects[1](new Error('boom')));
+        expect(screen.getByText('1/3')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /2 intentos restantes/ })).toBeInTheDocument();
+    });
+
+    describe('error screen buttons', () => {
+        const { location } = window;
+        beforeEach(() => {
+            delete window.location;
+            window.location = { href: location.href, reload: jest.fn() };
+        });
+        afterEach(() => { window.location = location; });
+
+        const renderFailed = async () => {
+            getSchedules.mockRejectedValue(new Error('boom'));
+            render(
+                <AuthContext.Provider value={{ isAdmin: true, currentUser: { id: 99 } }}>
+                    <ConfirmProvider><Scheduler /></ConfirmProvider>
+                </AuthContext.Provider>
+            );
+            await waitFor(() => expect(getSchedules).toHaveBeenCalledTimes(2));
+            await screen.findByText('fetchSchedules');
+        };
+
+        test('"Reintentar" reloads the page', async () => {
+            await renderFailed();
+            fireEvent.click(screen.getByRole('button', { name: /Reintentar/ }));
+            expect(window.location.reload).toHaveBeenCalledTimes(1);
+        });
+
+        test('"Cerrar error" closes the details without reloading', async () => {
+            await renderFailed();
+            fireEvent.click(screen.getByRole('button', { name: 'Cerrar error' }));
+            expect(screen.queryByText('fetchSchedules')).not.toBeInTheDocument();
+            expect(screen.getByText('Error al cargar los horarios.')).toBeInTheDocument();
+            expect(window.location.reload).not.toHaveBeenCalled();
+        });
+    });
+
+    test('offline does not call the API', async () => {
+        const onLine = jest.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+        render(
+            <AuthContext.Provider value={{ isAdmin: true, currentUser: { id: 99 } }}>
+                <ConfirmProvider><Scheduler /></ConfirmProvider>
+            </AuthContext.Provider>
+        );
+        expect(await screen.findByText('Error al cargar los horarios.')).toBeInTheDocument();
+        expect(getSchedules).not.toHaveBeenCalled();
+        onLine.mockRestore();
+    });
+
+    test('going offline after loading fails the next filter change', async () => {
+        await renderAs();
+        act(() => { window.dispatchEvent(new Event('offline')); });
+        fireEvent.click(screen.getByRole('button', { name: 'Solo los míos' }));
+        expect(await screen.findByText('Error al cargar los horarios.')).toBeInTheDocument();
+        expect(getSchedules).toHaveBeenCalledTimes(2);
+    });
+});
+
+describe('Scheduler – filters', () => {
+    test('picking a patient filters by id and typing again drops it', async () => {
+        await renderAs();
+        await pickResult('Buscar por nombre de paciente...', 'Juan', 'Juan Gómez');
+        await waitFor(() => expect(lastParams()).toEqual({ patientId: 5 }));
+        expect(getPatients).toHaveBeenCalledWith({ name: 'Juan' });
+        expect(screen.getByText('Seleccionado: Juan Gómez')).toBeInTheDocument();
+
+        fireEvent.change(screen.getByPlaceholderText('Buscar por nombre de paciente...'), { target: { value: 'J' } });
+        await waitFor(() => expect(lastParams()).toEqual({}));
+    });
+
+    test('picking a therapist filters by id and hides users without a role', async () => {
+        await renderAs();
+        await pickResult('Buscar por nombre de terapeuta...', 'Diego', 'Diego Sosa (diego@harmos.example.com)');
+        await waitFor(() => expect(lastParams()).toEqual({ doctorId: 7 }));
+        expect(screen.getByText('Seleccionado: Diego Sosa')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /Diego Sin Rol/ })).not.toBeInTheDocument();
+    });
+
+    test('"Solo los míos" replaces the chosen therapist', async () => {
+        await renderAs();
+        await pickResult('Buscar por nombre de terapeuta...', 'Diego', 'Diego Sosa (diego@harmos.example.com)');
+        await waitFor(() => expect(lastParams()).toEqual({ doctorId: 7 }));
+        fireEvent.click(screen.getByRole('button', { name: 'Solo los míos' }));
+        await waitFor(() => expect(lastParams()).toEqual({ doctorId: 99 }));
+        expect(screen.queryByText('Seleccionado: Diego Sosa')).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getAllByRole('button', { name: 'Quitar filtro de mis horarios' })[0]);
+        await waitFor(() => expect(lastParams()).toEqual({}));
+        expect(screen.getByPlaceholderText('Buscar por nombre de terapeuta...')).toHaveValue('');
+    });
+
+    test('one letter does not search', async () => {
+        await renderAs();
+        fireEvent.change(screen.getByPlaceholderText('Buscar por nombre de paciente...'), { target: { value: 'J' } });
+        await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+        expect(getPatients).not.toHaveBeenCalled();
+    });
+
+    test('"Limpiar filtros" clears both pickers', async () => {
+        await renderAs();
+        await pickResult('Buscar por nombre de paciente...', 'Juan', 'Juan Gómez');
+        await waitFor(() => expect(lastParams()).toEqual({ patientId: 5 }));
+        fireEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
+        await waitFor(() => expect(lastParams()).toEqual({}));
+        expect(screen.getByPlaceholderText('Buscar por nombre de paciente...')).toHaveValue('');
+    });
+});
+
+describe('Scheduler – details and delete', () => {
+    const openDetails = async () => {
+        fireEvent.click(await agenda().findByRole('button', { name: 'Sofía Bianchi' }));
+        return screen.findByRole('dialog');
+    };
+
+    test('a therapist sees the details without the delete button', async () => {
+        await renderAs({ isAdmin: false });
+        fireEvent.click(await agenda().findByRole('button', { name: 'Juan Gómez' }));
+        const dialog = await screen.findByRole('dialog');
+        expect(dialog).toHaveTextContent('Terapeuta: Sofía Bianchi');
+        expect(dialog).toHaveTextContent('Paciente: Juan Gómez');
+        expect(dialog).toHaveTextContent('Hora: 10:00 - 10:45');
+        expect(within(dialog).queryByRole('button', { name: 'Eliminar' })).not.toBeInTheDocument();
+    });
+
+    const confirmDelete = async () => {
+        fireEvent.click(within(await openDetails()).getByRole('button', { name: 'Eliminar' }));
+        await screen.findByText('¿Seguro que querés eliminar este horario?');
+        const dialog = screen.getAllByRole('dialog').find((d) => within(d).queryByText(/¿Seguro/));
+        expect(within(dialog).getByText('Sofía Bianchi con Juan Gómez')).toBeInTheDocument();
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Eliminar' }));
+        await waitFor(() => expect(deleteSchedule).toHaveBeenCalledWith(1));
+    };
+
+    test('deleting removes the card without reloading', async () => {
+        deleteSchedule.mockResolvedValue();
+        await renderAs();
+        await confirmDelete();
+        await waitFor(() => expect(mockCalendarProps.events).toEqual([]));
+        expect(getSchedules).toHaveBeenCalledTimes(2);
+    });
+
+    test('a failed delete keeps the card and explains why', async () => {
+        deleteSchedule.mockRejectedValue(new Error('boom'));
+        await renderAs();
+        await confirmDelete();
+        expect(await screen.findByText('No se pudo eliminar el horario.')).toBeInTheDocument();
+        expect(mockCalendarProps.events).toHaveLength(1);
+    });
+});
+
+describe('Scheduler – new schedule', () => {
+    const openForm = async () => {
+        act(() => mockCalendarProps.onSelectSlot(slot));
+        return screen.findByRole('dialog');
+    };
+    const fillForm = async () => {
+        await pickResult('Buscar terapeuta por nombre...', 'Diego', 'Diego Sosa (diego@harmos.example.com)');
+        await pickResult('Buscar paciente por nombre...', 'Juan', 'Juan Gómez');
+    };
+
+    test('a therapist cannot open the form from the calendar', async () => {
+        await renderAs({ isAdmin: false });
+        expect(mockCalendarProps.selectable).toBe(false);
+        act(() => mockCalendarProps.onSelectSlot(slot));
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    test('opens with the chosen day and time and requires every field', async () => {
+        await renderAs();
+        const dialog = await openForm();
+        expect(within(dialog).getByText('Día: Miércoles')).toBeInTheDocument();
+        expect(within(dialog).getByDisplayValue('11:00')).toBeInTheDocument();
+        expect(within(dialog).getByDisplayValue('11:45')).toBeInTheDocument();
+
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+        expect(await within(dialog).findByText('Completá todos los campos: terapeuta, paciente y horario.')).toBeInTheDocument();
+        expect(createSchedule).not.toHaveBeenCalled();
+    });
+
+    test('saving sends the edited time and adds the card without reloading', async () => {
+        createSchedule.mockResolvedValue({ id: 50 });
+        await renderAs();
+        const dialog = await openForm();
+        await fillForm();
+        fireEvent.change(within(dialog).getByDisplayValue('11:00'), { target: { value: '12:15' } });
+        fireEvent.change(within(dialog).getByDisplayValue('11:45'), { target: { value: '13:00' } });
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+
+        await waitFor(() => expect(createSchedule).toHaveBeenCalledWith({
+            dayOfWeek: 'WEDNESDAY',
+            hourFrom: 12, minuteFrom: 15, hourTo: 13, minuteTo: 0,
+            doctorUserId: 7, patientId: 5,
+        }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        expect(mockCalendarProps.events.at(-1)).toMatchObject({
+            id: 50, doctorName: 'Diego Sosa', patientName: 'Juan Gómez', scheduleTime: '12:15 - 13:00',
+        });
+        expect(getSchedules).toHaveBeenCalledTimes(2);
+    });
+
+    test('"Guardar" is disabled while saving', async () => {
+        let finish;
+        createSchedule.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+        await renderAs();
+        const dialog = await openForm();
+        await fillForm();
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+        expect(await within(dialog).findByRole('button', { name: 'Guardando...' })).toBeDisabled();
+        await act(async () => finish({ id: 50 }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    });
+
+    test('an API error stays in the form', async () => {
+        createSchedule.mockRejectedValue({ response: { data: { message: 'El terapeuta ya tiene un turno' } } });
+        await renderAs();
+        const dialog = await openForm();
+        await fillForm();
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+        expect(await within(dialog).findByText('El terapeuta ya tiene un turno')).toBeInTheDocument();
+        expect(within(dialog).getByRole('button', { name: 'Guardar' })).toBeEnabled();
+    });
+
+    test('typing again after picking clears the choice', async () => {
+        await renderAs();
+        const dialog = await openForm();
+        await fillForm();
+        fireEvent.change(within(dialog).getByPlaceholderText('Buscar terapeuta por nombre...'), { target: { value: 'D' } });
+        expect(within(dialog).queryByText('Seleccionado: Diego Sosa')).not.toBeInTheDocument();
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+        expect(createSchedule).not.toHaveBeenCalled();
+    });
+
+    test('closing and opening again starts empty', async () => {
+        await renderAs();
+        await openForm();
+        await fillForm();
+        fireEvent.click(within(screen.getByRole('dialog')).getAllByRole('button', { name: 'Cerrar' }).at(-1));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        const dialog = await openForm();
+        expect(within(dialog).getByPlaceholderText('Buscar terapeuta por nombre...')).toHaveValue('');
+        expect(within(dialog).getByPlaceholderText('Buscar paciente por nombre...')).toHaveValue('');
+        expect(within(dialog).queryByText(/Seleccionado/)).not.toBeInTheDocument();
+    });
+});

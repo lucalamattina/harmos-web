@@ -1,5 +1,10 @@
 import { format } from 'date-fns';
 
+const DAY_OFFSETS = {
+    MONDAY: 0, TUESDAY: 1, WEDNESDAY: 2, THURSDAY: 3,
+    FRIDAY: 4, SATURDAY: 5, SUNDAY: 6,
+};
+
 /**
  * Builds a calendar event with the same shape for schedules loaded from the API
  * and schedules just created, so the detail modal always has patient and time.
@@ -14,6 +19,32 @@ export function buildCalendarEvent({ id, doctorName, patientName, start, end }) 
         patientName,
         scheduleTime: `${format(start, 'HH:mm')} - ${format(end, 'HH:mm')}`,
     };
+}
+
+/** Places a weekly schedule on the week starting on `weekStart` (a Monday). Null if its day or hours are invalid. */
+export function scheduleToEvent(schedule, weekStart) {
+    const doctorName = `${schedule.doctor.firstName} ${schedule.doctor.lastName}`;
+    const patientName = `${schedule.patient.firstName} ${schedule.patient.lastName}`;
+
+    const dayOffset = DAY_OFFSETS[schedule.dayOfWeek];
+    if (dayOffset === undefined) {
+        console.warn(`⚠️ dayOfWeek inválido: ${schedule.dayOfWeek}`);
+        return null;
+    }
+
+    const start = new Date(weekStart);
+    start.setDate(weekStart.getDate() + dayOffset);
+    const end = new Date(start);
+    start.setHours(schedule.hourFrom, schedule.minuteFrom, 0, 0);
+    end.setHours(schedule.hourTo, schedule.minuteTo, 0, 0);
+
+    if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+        const { hourFrom, minuteFrom, hourTo, minuteTo } = schedule;
+        console.warn(`⚠️ Fechas inválidas para horario ${schedule.id}:`, { hourFrom, minuteFrom, hourTo, minuteTo });
+        return null;
+    }
+
+    return buildCalendarEvent({ id: schedule.id, doctorName, patientName, start, end });
 }
 
 export function cardTitle(event, cardLabel) {

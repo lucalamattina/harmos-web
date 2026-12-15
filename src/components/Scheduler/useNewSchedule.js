@@ -1,0 +1,70 @@
+import { useState } from 'react';
+import { createSchedule } from '../../api/api';
+import { buildCalendarEvent } from './scheduleEvents';
+import { searchDoctors, searchPatients, useNameSearch } from './useNameSearch';
+
+const DAYS_OF_WEEK = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
+const EMPTY = { start: null, end: null, doctor: null, patient: null };
+
+export const useNewSchedule = ({ onCreated }) => {
+    const [show, setShow] = useState(false);
+    const [values, setValues] = useState(EMPTY);
+    const [error, setError] = useState('');
+    const [isSaving, setIsSaving] = useState(false);
+    const doctorSearch = useNameSearch(searchDoctors);
+    const patientSearch = useNameSearch(searchPatients);
+
+    const setValue = (name, value) => setValues((prev) => ({ ...prev, [name]: value }));
+
+    const open = ({ start, end }) => {
+        setShow(true);
+        setValues({ ...EMPTY, start, end });
+        setError('');
+    };
+
+    const close = () => {
+        setValues(EMPTY);
+        doctorSearch.setTerm('');
+        patientSearch.setTerm('');
+        doctorSearch.clearResults();
+        patientSearch.clearResults();
+        setError('');
+        setShow(false);
+    };
+
+    const save = async () => {
+        const { start, end, doctor, patient } = values;
+        setError('');
+        if (!doctor || !patient || !start || !end) {
+            setError("Completá todos los campos: terapeuta, paciente y horario.");
+            return;
+        }
+
+        setIsSaving(true);
+        try {
+            const created = await createSchedule({
+                dayOfWeek: DAYS_OF_WEEK[start.getDay()],
+                hourFrom: start.getHours(),
+                minuteFrom: start.getMinutes(),
+                hourTo: end.getHours(),
+                minuteTo: end.getMinutes(),
+                doctorUserId: doctor.id,
+                patientId: patient.id,
+            });
+            onCreated(buildCalendarEvent({
+                id: created.id,
+                doctorName: doctor.name || `${doctor.firstName} ${doctor.lastName}`,
+                patientName: `${patient.firstName} ${patient.lastName}`,
+                start,
+                end,
+            }));
+            close();
+        } catch (err) {
+            setError(err.response?.data?.message || err.message || "Error al crear el horario. Revisá los datos.");
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    return { show, values, setValue, error, isSaving, doctorSearch, patientSearch, open, close, save };
+};
