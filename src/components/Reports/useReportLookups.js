@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import api from '../../api/api';
 import { PATIENT_SORT } from '../../api/patients';
 import { getTokenUserId } from '../../utils/auth';
@@ -15,51 +15,51 @@ export const useReportLookups = (isAdmin) => {
     const [specialties, setSpecialties] = useState([]);
     const [doctors, setDoctors] = useState([]);
 
-    const fetchPatients = async () => {
-        try {
-            // Admins see every patient; therapists only their own, so doctorId is sent explicitly.
-            const params = new URLSearchParams([['page', '0'], ['size', '1000'], ...PATIENT_SORT]);
-            if (!isAdmin) {
-                const userId = getTokenUserId();
-                if (!userId) {
-                    setPatients([]);
-                    return;
+    useEffect(() => {
+        const fetchPatients = async () => {
+            try {
+                // Admins see every patient; therapists only their own, so doctorId is sent explicitly.
+                const params = new URLSearchParams([['page', '0'], ['size', '1000'], ...PATIENT_SORT]);
+                if (!isAdmin) {
+                    const userId = getTokenUserId();
+                    if (!userId) {
+                        setPatients([]);
+                        return;
+                    }
+                    params.append('doctorId', userId);
                 }
-                params.append('doctorId', userId);
+                const response = await api.get(`/api/patients?${params.toString()}`);
+                setPatients(toList(response.data));
+            } catch (err) {
+                console.error('Error al cargar pacientes:', err);
+                setPatients([]);
             }
-            const response = await api.get(`/api/patients?${params.toString()}`);
-            setPatients(toList(response.data));
-        } catch (err) {
-            console.error('Error al cargar pacientes:', err);
-            setPatients([]);
-        }
-    };
+        };
 
-    const fetchSpecialties = async () => {
-        try {
-            const response = await api.get('/api/specialties');
-            setSpecialties(toList(response.data));
-        } catch (err) {
-            console.error('Error al cargar especialidades:', err);
-            setSpecialties([]);
-        }
-    };
+        const fetchSpecialties = async () => {
+            try {
+                const response = await api.get('/api/specialties');
+                setSpecialties(toList(response.data));
+            } catch (err) {
+                console.error('Error al cargar especialidades:', err);
+                setSpecialties([]);
+            }
+        };
 
-    const fetchDoctors = async () => {
-        try {
-            const response = await api.get('/api/users?page=0&size=1000');
-            setDoctors(toList(response.data));
-        } catch (err) {
-            console.error('Error al cargar doctores:', err);
-            setDoctors([]);
-        }
-    };
+        const fetchDoctors = async () => {
+            try {
+                const response = await api.get('/api/users?page=0&size=1000');
+                setDoctors(toList(response.data));
+            } catch (err) {
+                console.error('Error al cargar doctores:', err);
+                setDoctors([]);
+            }
+        };
 
-    const loadLookups = () => {
         fetchPatients();
         fetchSpecialties();
         fetchDoctors();
-    };
+    }, [isAdmin]);
 
-    return { patients, specialties, doctors, loadLookups };
+    return { patients, specialties, doctors };
 };

@@ -53,6 +53,8 @@ const ReportFormModal = ({ show, report, isAdmin, ownSpecialty, patients, specia
     const [formError, setFormError] = useState('');
     const [saving, setSaving] = useState(false);
 
+    const ownSpecialtyId = ownSpecialty?.id || '';
+
     useEffect(() => {
         if (!show) return;
         setValues(report ? {
@@ -63,13 +65,13 @@ const ReportFormModal = ({ show, report, isAdmin, ownSpecialty, patients, specia
         } : {
             title: '',
             patientId: '',
-            specialtyId: isAdmin ? '' : (ownSpecialty?.id || ''),
+            specialtyId: isAdmin ? '' : ownSpecialtyId,
             file: null,
         });
         setTouched({});
         setServerErrors({});
         setFormError('');
-    }, [show, report, isAdmin, ownSpecialty]);
+    }, [show, report, isAdmin, ownSpecialtyId]);
 
     const errors = validate(values, isEdit);
     const fieldError = (field) => serverErrors[field] || (touched[field] ? errors[field] : '');

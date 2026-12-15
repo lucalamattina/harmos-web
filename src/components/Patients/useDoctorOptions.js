@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import api from '../../api/api';
 
-export const useDoctorOptions = ({ open, refreshSpecialties }) => {
+export const useDoctorOptions = ({ open }) => {
     const [doctors, setDoctors] = useState([]);
     const [doctorSearchTerm, setDoctorSearchTerm] = useState('');
     const [doctorSpecialty, setDoctorSpecialty] = useState('');
@@ -29,13 +29,6 @@ export const useDoctorOptions = ({ open, refreshSpecialties }) => {
 
     useEffect(() => {
         if (open) {
-            refreshSpecialties();
-            fetchDoctors();
-        }
-    }, [open, fetchDoctors, refreshSpecialties]);
-
-    useEffect(() => {
-        if (open) {
             fetchDoctors();
         }
     }, [fetchDoctors, open]);
@@ -51,7 +44,6 @@ export const useDoctorOptions = ({ open, refreshSpecialties }) => {
         setDoctorSearchTerm,
         doctorSpecialty,
         setDoctorSpecialty,
-        fetchDoctors,
         resetSearch,
     };
 };

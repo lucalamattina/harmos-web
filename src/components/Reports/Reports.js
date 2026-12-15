@@ -25,7 +25,7 @@ const Reports = () => {
 
     const confirm = useConfirm();
 
-    const { patients, specialties, doctors, loadLookups } = useReportLookups(isAdmin);
+    const { patients, specialties, doctors } = useReportLookups(isAdmin);
     const {
         reports,
         loading,
@@ -41,11 +41,11 @@ const Reports = () => {
         setSortBy,
         setSortDirection,
         currentPage,
-        setCurrentPage,
+        changePage,
         totalPages,
         totalElements,
-        fetchReports,
-    } = useReports(loadLookups);
+        reload,
+    } = useReports();
     const reportFile = useReportFile({
         onError: setError,
         missingUrlMessage: 'URL de descarga no disponible',
@@ -81,17 +81,16 @@ const Reports = () => {
 
     const handleFormSaved = () => {
         if (formReport) {
-            fetchReports(currentPage);
+            reload();
         } else {
-            fetchReports(0);
-            setCurrentPage(0);
+            changePage(0);
         }
         setError(null);
     };
 
     const handleFormReportGone = () => {
         setError('El informe ya no existe.');
-        fetchReports(currentPage);
+        reload();
     };
 
     const openViewModal = async (reportId) => {
@@ -113,7 +112,7 @@ const Reports = () => {
             onConfirm: async () => {
                 try {
                     await api.delete(`/api/reports/${report.id}`);
-                    fetchReports(currentPage);
+                    reload();
                     setError(null);
                 } catch (error) {
                     console.error('Error al eliminar reporte:', error);
@@ -122,7 +121,7 @@ const Reports = () => {
                         setError('No tenés permiso para realizar esta acción');
                     } else if (status === 404) {
                         setError('El informe ya no existe.');
-                        fetchReports(currentPage);
+                        reload();
                     } else {
                         setError(message);
                     }
@@ -207,7 +206,7 @@ const Reports = () => {
                     page: currentPage,
                     totalPages,
                     totalElements,
-                    onChange: setCurrentPage,
+                    onChange: changePage,
                 }}
                 actions={actions}
             />

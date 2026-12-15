@@ -1,120 +1,81 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import api from '../../api/api';
 import { PATIENT_SORT } from '../../api/patients';
+import { fallbackPage, usePagedRequest } from '../../hooks/usePagedRequest';
 
 const PAGE_SIZE = 10;
+const NO_FILTERS = { name: '', doctor: '', status: '', specialty: '', onlyMine: false };
 
-export const usePatients = ({ isAdmin, currentUser, onReload }) => {
+const buildQuery = ({ page, filters: { name, doctor, status, specialty, onlyMine } }, currentUserId) => {
+    const params = new URLSearchParams([['page', page], ['size', PAGE_SIZE], ...PATIENT_SORT]);
+    if (name) params.append('name', name);
+    if (onlyMine && currentUserId) {
+        params.append('doctorId', currentUserId);
+    } else if (doctor) {
+        params.append('doctor', doctor);
+    }
+    if (status) params.append('status', status);
+    if (specialty) params.append('specialty', specialty);
+    return params.toString();
+};
+
+export const usePatients = ({ isAdmin, currentUser }) => {
     const [patients, setPatients] = useState([]);
+    const [totalPages, setTotalPages] = useState(0);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-
-    const [searchTerm, setSearchTerm] = useState('');
-    const [doctorFilterTerm, setDoctorFilterTerm] = useState('');
-    const [selectedStatus, setSelectedStatus] = useState('');
-    const [selectedSpecialty, setSelectedSpecialty] = useState('');
     // Admins have no patients or schedules of their own, so they start seeing everyone.
-    const [onlyMine, setOnlyMine] = useState(!isAdmin);
-
-    const [currentPage, setCurrentPage] = useState(0);
-    const [totalPages, setTotalPages] = useState(0);
-
-    const myId = onlyMine ? currentUser?.id : null;
-
-    const latestRequest = useRef(0);
-
-    const fetchPatients = useCallback(async () => {
-        latestRequest.current += 1;
-        const request = latestRequest.current;
-        try {
-            const params = new URLSearchParams();
-            params.append('page', currentPage);
-            params.append('size', PAGE_SIZE);
-            PATIENT_SORT.forEach(([key, value]) => params.append(key, value));
-
-            if (searchTerm) {
-                params.append('name', searchTerm);
-            }
-            if (myId) {
-                params.append('doctorId', myId);
-            } else if (doctorFilterTerm) {
-                params.append('doctor', doctorFilterTerm);
-            }
-            if (selectedStatus) {
-                params.append('status', selectedStatus);
-            }
-            if (selectedSpecialty) {
-                params.append('specialty', selectedSpecialty);
-            }
-
-            const response = await api.get(`/api/patients?${params.toString()}`);
-            if (request !== latestRequest.current) return;
-            setPatients(response.data.content || []);
-            setTotalPages(response.data.totalPages);
-            setLoading(false);
-        } catch (err) {
-            if (request !== latestRequest.current) return;
-            setError('Error al cargar los pacientes');
-            setLoading(false);
-        }
-    }, [currentPage, searchTerm, doctorFilterTerm, selectedStatus, selectedSpecialty, myId]);
+    const { filters, setFilters, request, changePage, reload } = usePagedRequest({ ...NO_FILTERS, onlyMine: !isAdmin });
+    const currentUserId = currentUser?.id;
 
     useEffect(() => {
+        let isCurrent = true;
+
+        const fetchPatients = async () => {
+            try {
+                const { data } = await api.get(`/api/patients?${buildQuery(request, currentUserId)}`);
+                if (!isCurrent) return;
+                const items = data.content || [];
+                const fallback = fallbackPage({ page: request.page, items, totalPages: data.totalPages });
+                if (fallback !== null) {
+                    changePage(fallback);
+                    return;
+                }
+                setPatients(items);
+                setTotalPages(data.totalPages);
+                setLoading(false);
+            } catch (err) {
+                if (!isCurrent) return;
+                setError('Error al cargar los pacientes');
+                setLoading(false);
+            }
+        };
+
         fetchPatients();
-        onReload();
-    }, [fetchPatients, onReload]);
+        return () => { isCurrent = false; };
+    }, [request, currentUserId, changePage]);
 
-    const filters = {
-        name: searchTerm,
-        doctor: doctorFilterTerm,
-        status: selectedStatus,
-        specialty: selectedSpecialty,
-    };
-    const filterSetters = {
-        name: setSearchTerm,
-        doctor: setDoctorFilterTerm,
-        status: setSelectedStatus,
-        specialty: setSelectedSpecialty,
-    };
-    const setFilter = (name, value) => {
-        filterSetters[name](value);
-        setCurrentPage(0);
-    };
+    const setFilter = (name, value) => setFilters((prev) => ({ ...prev, [name]: value }));
+    const changeOnlyMine = (value) => setFilters((prev) => ({ ...prev, onlyMine: value, doctor: '' }));
+    const clearFilters = () => setFilters({ ...NO_FILTERS });
 
-    const changeOnlyMine = (value) => {
-        setOnlyMine(value);
-        setDoctorFilterTerm('');
-        setCurrentPage(0);
-    };
-
-    const showMineChip = onlyMine && currentUser?.id != null;
-
-    const activeFilterCount = [showMineChip || doctorFilterTerm, searchTerm, selectedSpecialty, selectedStatus]
+    const showMineChip = filters.onlyMine && currentUserId != null;
+    const activeFilterCount = [showMineChip || filters.doctor, filters.name, filters.specialty, filters.status]
         .filter(Boolean).length;
-
-    const clearFilters = () => {
-        setSearchTerm('');
-        setDoctorFilterTerm('');
-        setOnlyMine(false);
-        setSelectedSpecialty('');
-        setSelectedStatus('');
-        setCurrentPage(0);
-    };
 
     return {
         patients,
         loading,
         error,
-        setError,
         filters,
         setFilter,
         showMineChip,
         changeOnlyMine,
         activeFilterCount,
         clearFilters,
-        currentPage,
-        setCurrentPage,
+        currentPage: request.page,
+        changePage,
         totalPages,
-        fetchPatients,
+        reload,
     };
 };

@@ -402,11 +402,52 @@ describe('Patients – list and filters', () => {
         });
         const search = screen.getByPlaceholderText('Buscar paciente por nombre...');
         fireEvent.change(search, { target: { value: 'B' } });
+        await waitFor(() => expect(answerEarlier).toBeDefined());
         fireEvent.change(search, { target: { value: 'Br' } });
         expect(await screen.findByText('Bruno García')).toBeInTheDocument();
         await act(async () => answerEarlier({ data: { content: [{ ...patient, firstName: 'Beatriz' }], totalPages: 1 } }));
         expect(screen.getByText('Bruno García')).toBeInTheDocument();
         expect(screen.queryByText('Beatriz García')).not.toBeInTheDocument();
+    });
+
+    test('typing a name asks for the list once, when the typing stops', async () => {
+        await renderAs({ isAdmin: true });
+        fireEvent.click(screen.getByRole('button', { name: 'Página 2' }));
+        await waitFor(() => expect(lastParams().get('page')).toBe('1'));
+        api.get.mockClear();
+        const search = screen.getByPlaceholderText('Buscar paciente por nombre...');
+        for (const value of ['A', 'An', 'Ana']) fireEvent.change(search, { target: { value } });
+        await waitFor(() => expect(lastParams().get('name')).toBe('Ana'));
+        await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
+
+        expect(api.get).toHaveBeenCalledTimes(1);
+        expect(lastParams().get('page')).toBe('0');
+    });
+
+    test('opening the screen asks for the list, the statuses and the specialties once each', async () => {
+        await renderAs({ isAdmin: true });
+        await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
+        const urls = api.get.mock.calls.map(([url]) => url.split('?')[0]).sort();
+        expect(urls).toEqual(['/api/patients', '/api/patients/statuses', '/api/specialties']);
+    });
+
+    test('deleting the only patient of the last page goes to the previous one', async () => {
+        let deleted = false;
+        api.delete.mockImplementation(() => { deleted = true; return Promise.resolve({}); });
+        api.get.mockImplementation((url) => {
+            if (!url.startsWith('/api/patients?')) return mockGet(url);
+            const page = Number(new URLSearchParams(url.split('?')[1]).get('page'));
+            const lastPage = { content: deleted ? [] : [{ ...patient, id: 11, firstName: 'Zoe' }], totalPages: deleted ? 1 : 2 };
+            return Promise.resolve({ data: page === 0 ? { content: [patient], totalPages: lastPage.totalPages } : lastPage });
+        });
+        await renderAs({ isAdmin: true });
+        fireEvent.click(screen.getByRole('button', { name: 'Página 2' }));
+        await screen.findByText('Zoe García');
+        fireEvent.click(screen.getByRole('button', { name: 'Eliminar paciente' }));
+        fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Eliminar' }));
+
+        expect(await screen.findByText('Ana García')).toBeInTheDocument();
+        expect(screen.queryByText('No se encontraron pacientes con ese nombre')).not.toBeInTheDocument();
     });
 
     test('"Limpiar filtros" goes back to the first page', async () => {
@@ -459,12 +500,13 @@ describe('Patients – list and filters', () => {
         await waitFor(() => expect(patientCalls().length).toBeGreaterThan(before));
     });
 
-    test('a failed delete replaces the page with an error', async () => {
+    test('a failed delete shows the error and keeps the list', async () => {
         api.delete.mockRejectedValue({ response: { status: 500, data: {} } });
         await renderAs({ isAdmin: true });
         fireEvent.click(screen.getByRole('button', { name: 'Eliminar paciente' }));
         fireEvent.click(await screen.findByRole('button', { name: 'Eliminar' }));
         expect(await screen.findByText('Error al eliminar el paciente')).toBeInTheDocument();
+        expect(screen.getByText('Ana García')).toBeInTheDocument();
     });
 });
 
@@ -478,11 +520,12 @@ describe('Patients – edit and create', () => {
         expect(within(dialog).getByText('Dra. Pérez')).toBeInTheDocument();
     });
 
-    test('edit that cannot load the patient replaces the page with an error', async () => {
+    test('edit that cannot load the patient shows the error and keeps the list', async () => {
         api.get.mockImplementation((url) => (url === '/api/patients/1' ? Promise.reject(new Error('boom')) : mockGet(url)));
         await renderAs({ isAdmin: true });
         fireEvent.click(screen.getByRole('button', { name: 'Editar paciente' }));
         expect(await screen.findByText('Error al cargar los datos del paciente para editar')).toBeInTheDocument();
+        expect(screen.getByText('Ana García')).toBeInTheDocument();
     });
 
     test('creating a patient reloads the list', async () => {
@@ -595,7 +638,7 @@ describe('Patients – details', () => {
         click.mockRestore();
     });
 
-    test('a download without a url replaces the page with an error', async () => {
+    test('a download without a url shows the error inside the details', async () => {
         api.get.mockImplementation((url) => {
             if (url.startsWith('/api/reports/all')) return Promise.resolve({ data: { reports: [reportWithFile] } });
             if (url === '/api/reports/7/file') return Promise.resolve({ data: { filename: 'eval.pdf' } });
@@ -605,14 +648,16 @@ describe('Patients – details', () => {
         const dialog = await openDetails();
         const row = await within(dialog).findByRole('row', { name: /Evaluación inicial/ });
         fireEvent.click(within(row).getByTitle('Descargar archivo'));
-        expect(await screen.findByText('No se encontró archivo para descargar')).toBeInTheDocument();
+        expect(await within(dialog).findByText('No se encontró archivo para descargar')).toBeInTheDocument();
+        expect(within(dialog).getByText('Evaluación inicial')).toBeInTheDocument();
     });
 
-    test('a failed details load replaces the page with an error', async () => {
+    test('a failed details load shows the error and keeps the list', async () => {
         api.get.mockImplementation((url) => (url === '/api/patients/1' ? Promise.reject(new Error('boom')) : mockGet(url)));
         await renderAs({ isAdmin: false });
         fireEvent.click(screen.getByRole('button', { name: 'Ver paciente' }));
         expect(await screen.findByText('Error al cargar los detalles del paciente')).toBeInTheDocument();
+        expect(screen.getByText('Ana García')).toBeInTheDocument();
     });
 
     test('closing the details with Cerrar hides them', async () => {
@@ -643,6 +688,31 @@ describe('Patients – details', () => {
         await waitFor(() => expect(api.get.mock.calls.filter(([u]) => u === '/api/patients/1').length).toBe(detailCalls + 1));
         expect(listCalls()).toBe(listCallsBefore + 1);
         await waitFor(() => expect(screen.queryByText('Agregar terapeutas', { selector: '.modal-title' })).not.toBeInTheDocument());
+    });
+
+    test('failing to assign therapists shows the error in the assign dialog', async () => {
+        api.post.mockRejectedValue({ response: { status: 500, data: {} } });
+        await renderAs({ isAdmin: true });
+        fireEvent.click(await within(await openDetails()).findByRole('button', { name: /agregar terapeutas$/i }));
+        await screen.findByText('Agregar terapeutas', { selector: '.modal-title' });
+        const assignDialog = screen
+            .getAllByRole('dialog')
+            .find(d => within(d).queryByText('Agregar terapeutas', { selector: '.modal-title' }));
+        fireEvent.click(await within(assignDialog).findByText('Dr. López'));
+        fireEvent.click(within(assignDialog).getByRole('button', { name: 'Agregar (1)' }));
+
+        expect(await within(assignDialog).findByText('Error al agregar terapeutas al paciente')).toBeInTheDocument();
+        expect(screen.getAllByText('Ana García').length).toBeGreaterThan(0);
+    });
+
+    test('therapists are only requested when assigning them, and once', async () => {
+        const userCalls = () => api.get.mock.calls.filter(([u]) => u.startsWith('/api/users')).length;
+        await renderAs({ isAdmin: true });
+        const dialog = await openDetails();
+        expect(userCalls()).toBe(0);
+        fireEvent.click(await within(dialog).findByRole('button', { name: /agregar terapeutas$/i }));
+        await screen.findByText('Dr. López');
+        expect(userCalls()).toBe(1);
     });
 
     test('closing the file viewer keeps the details open and the file can be reopened', async () => {

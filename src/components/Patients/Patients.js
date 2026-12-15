@@ -30,12 +30,11 @@ const Patients = () => {
     const showCards = useCardLayout();
     const confirm = useConfirm();
 
-    const { statuses, specialties, loadLookups, refreshSpecialties } = usePatientLookups();
+    const { statuses, specialties } = usePatientLookups();
     const {
         patients,
         loading,
         error,
-        setError,
         filters,
         setFilter,
         showMineChip,
@@ -43,14 +42,15 @@ const Patients = () => {
         activeFilterCount,
         clearFilters,
         currentPage,
-        setCurrentPage,
+        changePage,
         totalPages,
-        fetchPatients,
-    } = usePatients({ isAdmin, currentUser, onReload: loadLookups });
+        reload,
+    } = usePatients({ isAdmin, currentUser });
 
     // Error from a single action (e.g. 403 on delete), shown as a dismissible
     // banner without replacing the list.
     const [actionError, setActionError] = useState(null);
+    const [downloadError, setDownloadError] = useState(null);
     const [addDoctorError, setAddDoctorError] = useState('');
     const [showForm, setShowForm] = useState(false);
     const [formPatient, setFormPatient] = useState(null);
@@ -60,13 +60,18 @@ const Patients = () => {
     const [selectedDoctors, setSelectedDoctors] = useState([]);
     const [filtersExpanded, setFiltersExpanded] = useState(!isMobile);
 
-    const doctorOptions = useDoctorOptions({ open: showForm || showDetails, refreshSpecialties });
+    const doctorOptions = useDoctorOptions({ open: showForm || showAddDoctor });
     const patientReports = usePatientReports();
     const reportFile = useReportFile({
-        onError: setError,
+        onError: setDownloadError,
         missingUrlMessage: 'No se encontró archivo para descargar',
         fallbackFilename: 'informe',
     });
+
+    const downloadReport = (report) => {
+        setDownloadError(null);
+        return reportFile.download(report);
+    };
 
     useEffect(() => {
         setFiltersExpanded(!isMobile);
@@ -82,10 +87,11 @@ const Patients = () => {
         try {
             const response = await api.get(`/api/patients/${patientId}`);
             setSelectedPatient(response.data);
+            setDownloadError(null);
             setShowDetails(true);
             patientReports.load(patientId);
         } catch (err) {
-            setError('Error al cargar los detalles del paciente');
+            setActionError('Error al cargar los detalles del paciente');
         }
     };
 
@@ -98,7 +104,6 @@ const Patients = () => {
     const handleOpenAddDoctor = () => {
         setAddDoctorError('');
         setShowAddDoctor(true);
-        doctorOptions.fetchDoctors();
     };
 
     const handleAddDoctors = async () => {
@@ -115,7 +120,7 @@ const Patients = () => {
                 );
 
                 await Promise.all(promises);
-                await fetchPatients();
+                reload();
 
                 const updatedPatientResponse = await api.get(`/api/patients/${selectedPatient.id}`);
                 setSelectedPatient(updatedPatientResponse.data);
@@ -127,7 +132,7 @@ const Patients = () => {
                     setAddDoctorError(PERMISSION_DENIED_MESSAGE);
                     return;
                 }
-                setError('Error al agregar terapeutas al paciente');
+                setAddDoctorError('Error al agregar terapeutas al paciente');
             }
         }
     };
@@ -152,13 +157,14 @@ const Patients = () => {
             onConfirm: async () => {
                 try {
                     await api.delete(`/api/patients/${patient.id}`);
-                    await fetchPatients();
+                    setActionError(null);
+                    reload();
                 } catch (err) {
                     if (isForbiddenError(err)) {
                         setActionError(PERMISSION_DENIED_MESSAGE);
                         return;
                     }
-                    setError('Error al eliminar el paciente');
+                    setActionError('Error al eliminar el paciente');
                 }
             },
         });
@@ -179,7 +185,7 @@ const Patients = () => {
             setFormPatient(response.data);
             setShowForm(true);
         } catch (err) {
-            setError('Error al cargar los datos del paciente para editar');
+            setActionError('Error al cargar los datos del paciente para editar');
         }
     };
 
@@ -265,7 +271,7 @@ const Patients = () => {
                 </Card.Body>
             </Card>
 
-            <Pagination page={currentPage} totalPages={totalPages} onChange={setCurrentPage} />
+            <Pagination page={currentPage} totalPages={totalPages} onChange={changePage} />
 
             <PatientDetailModal
                 show={showDetails}
@@ -276,7 +282,8 @@ const Patients = () => {
                 onHide={handleCloseDetails}
                 onAddDoctors={handleOpenAddDoctor}
                 onPreviewReport={reportFile.preview}
-                onDownloadReport={reportFile.download}
+                onDownloadReport={downloadReport}
+                downloadError={downloadError}
             />
 
             <FileViewer {...reportFile.viewerProps} />
@@ -305,7 +312,7 @@ const Patients = () => {
                 onDoctorSearchChange={doctorOptions.setDoctorSearchTerm}
                 doctorSpecialty={doctorOptions.doctorSpecialty}
                 onDoctorSpecialtyChange={doctorOptions.setDoctorSpecialty}
-                onSaved={fetchPatients}
+                onSaved={reload}
                 onHide={handleCloseForm}
             />
         </Container>

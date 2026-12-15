@@ -433,10 +433,8 @@ describe('desktop behavior', () => {
         fireEvent.click(within(dialog).getByRole('button', { name: 'Eliminar' }));
         expect(await screen.findByText(message)).toBeInTheDocument();
     });
-    // Lets the zero-delay page-0 refetch from the first load run, as it does in a browser before anyone clicks.
     const goToPage2 = async () => {
         await screen.findByText('Informe 1');
-        await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
         fireEvent.click(await screen.findByRole('button', { name: 'Página 2' }));
         await waitFor(() => expect(lastReportsParams().get('page')).toBe('1'));
         await screen.findByText('Informe 1');
@@ -495,6 +493,110 @@ describe('desktop behavior', () => {
         await waitFor(() => expect(api.post).toHaveBeenCalledWith('/api/reports', expect.any(FormData), expect.anything()));
         await waitFor(() => expect(reportsCalls().length).toBeGreaterThan(before));
         expect(lastReportsParams().get('page')).toBe('0');
+    });
+
+    const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 700)));
+
+    test('opening the screen asks for the list and each set of options once', async () => {
+        renderAs(true);
+        await screen.findByText('Informe 1');
+        await settle();
+        const urls = api.get.mock.calls.map(([url]) => url.split('?')[0]).sort();
+        expect(urls).toEqual(['/api/patients', '/api/reports/all', '/api/specialties', '/api/users']);
+    });
+
+    test('changing a filter on page 2 makes a single request, for page 1', async () => {
+        renderAs(true);
+        await screen.findByRole('option', { name: 'Valentina Ortiz' });
+        await goToPage2();
+        await settle();
+        api.get.mockClear();
+        fireEvent.change(screen.getByDisplayValue('Todos los pacientes'), { target: { value: '5' } });
+        await settle();
+        expect(api.get).toHaveBeenCalledTimes(1);
+        expect(lastReportsParams().get('patientId')).toBe('5');
+        expect(lastReportsParams().get('page')).toBe('0');
+    });
+
+    test('typing in the title asks for the list once, when the typing stops', async () => {
+        renderAs(true);
+        await screen.findByText('Informe 1');
+        await settle();
+        api.get.mockClear();
+        const search = screen.getByPlaceholderText('Buscar por título del informe...');
+        for (const value of ['e', 'ev', 'eva']) fireEvent.change(search, { target: { value } });
+        await settle();
+        expect(api.get).toHaveBeenCalledTimes(1);
+        expect(lastReportsParams().get('title')).toBe('eva');
+    });
+
+    test('changing the order on page 2 makes a single request, for page 1', async () => {
+        renderAs(false);
+        await goToPage2();
+        await settle();
+        api.get.mockClear();
+        fireEvent.change(screen.getByDisplayValue('Fecha'), { target: { value: 'title' } });
+        await settle();
+        expect(api.get).toHaveBeenCalledTimes(1);
+        expect(lastReportsParams().get('sortBy')).toBe('title');
+        expect(lastReportsParams().get('page')).toBe('0');
+    });
+
+    test('a late response of an earlier filter does not replace the latest one', async () => {
+        renderAs(true);
+        await screen.findByRole('option', { name: 'Valentina Ortiz' });
+        await settle();
+        const base = api.get.getMockImplementation();
+        let answerEarlier;
+        api.get.mockImplementation((url) => {
+            if (!url.startsWith('/api/reports/all')) return base(url);
+            if (!url.includes('patientId')) return Promise.resolve({ data: { reports: [report(3)], totalPages: 1, currentPage: 0 } });
+            return new Promise((resolve) => { answerEarlier = resolve; });
+        });
+        const patientFilter = screen.getByDisplayValue('Todos los pacientes');
+        fireEvent.change(patientFilter, { target: { value: '5' } });
+        await waitFor(() => expect(answerEarlier).toBeDefined());
+        fireEvent.change(patientFilter, { target: { value: '' } });
+        await screen.findByText('Informe 3');
+        await settle();
+        await act(async () => answerEarlier({ data: { reports: [report(4)], totalPages: 1, currentPage: 0 } }));
+        expect(screen.getByText('Informe 3')).toBeInTheDocument();
+        expect(screen.queryByText('Informe 4')).not.toBeInTheDocument();
+    });
+
+    test('deleting the only report of the last page goes to the previous one', async () => {
+        const base = api.get.getMockImplementation();
+        let deleted = false;
+        api.delete.mockImplementation(() => { deleted = true; return Promise.resolve({}); });
+        api.get.mockImplementation((url) => {
+            if (!url.startsWith('/api/reports/all')) return base(url);
+            const page = Number(new URLSearchParams(url.split('?')[1]).get('page'));
+            if (page === 2 && deleted) return Promise.resolve({ data: { reports: [], totalPages: 0, totalElements: 0, currentPage: 2 } });
+            return Promise.resolve({ data: { reports: [report(page + 10)], totalPages: deleted ? 2 : 3, totalElements: deleted ? 20 : 21, currentPage: page } });
+        });
+        renderAs(false);
+        await screen.findByText('Informe 10');
+        await settle();
+        fireEvent.click(screen.getByRole('button', { name: 'Página 3' }));
+        fireEvent.click(within(await rowOf('Informe 12')).getByTitle('Eliminar'));
+        fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Eliminar' }));
+
+        expect(await screen.findByText('Informe 11')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Página 2' })).toHaveAttribute('aria-current', 'page');
+        expect(screen.queryByText('No se encontraron informes')).not.toBeInTheDocument();
+    });
+
+    test('a report without a patient shows N/A in the table and in the details', async () => {
+        const orphan = report(1, { patient: null });
+        reportsPage = { ...reportsPage, reports: [orphan] };
+        const base = api.get.getMockImplementation();
+        api.get.mockImplementation((url) => (url === '/api/reports/1' ? Promise.resolve({ data: orphan }) : base(url)));
+        renderAs(false);
+        const row = await rowOf('Informe 1');
+        expect(within(row).getByText('N/A')).toBeInTheDocument();
+        fireEvent.click(within(row).getByTitle('Ver detalles'));
+        expect(within(await screen.findByRole('dialog')).getByText('N/A')).toBeInTheDocument();
+        expect(screen.queryByText(/undefined/)).not.toBeInTheDocument();
     });
 
     const withFileResponse = (response) => {
