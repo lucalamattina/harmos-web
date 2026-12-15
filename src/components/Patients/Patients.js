@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useContext } from 'react';
-import { Button, Form, Modal, Container, Table, InputGroup, Row, Col, Spinner, Card, Badge, Alert, OverlayTrigger, Tooltip } from "react-bootstrap";
-import { FaExclamationCircle, FaPlus, FaTrash, FaEye, FaDownload, FaFile, FaFileAlt, FaEdit, FaTimes } from 'react-icons/fa';
+import { Button, Form, Modal, Container, Table, InputGroup, Spinner, Card, Badge, Alert, OverlayTrigger, Tooltip } from "react-bootstrap";
+import { FaExclamationCircle, FaPlus, FaTrash, FaEye, FaDownload, FaFile, FaFileAlt, FaEdit } from 'react-icons/fa';
 import api from '../../api/api';
 import { PATIENT_SORT } from '../../api/patients';
 import { parseApiError, isForbiddenError, PERMISSION_DENIED_MESSAGE } from '../../utils/apiErrors';
@@ -15,18 +15,10 @@ import { fetchReportFile, toViewerData, triggerDownload } from '../../utils/repo
 import './Patients.css';
 import Pagination from '../Pagination/Pagination';
 import DoctorPicker from '../DoctorPicker/DoctorPicker';
+import PatientFormModal from './PatientFormModal';
+import { statusLabel, statusVariant } from './patientStatus';
 import { MobileCard, MobileCardActions, MobileCardList, MoreActionsMenu } from '../MobileCards/MobileCards';
 
-const PATIENT_STATUS = {
-    ACTIVE: { label: 'Activo', variant: 'success' },
-    INACTIVE: { label: 'Inactivo', variant: 'danger' },
-    DISCHARGED: { label: 'Dado de alta', variant: 'info' },
-    PENDING: { label: 'Pendiente', variant: 'warning' },
-    REFERRED: { label: 'Derivado', variant: 'primary' },
-};
-
-const statusVariant = (status) => PATIENT_STATUS[status]?.variant || 'secondary';
-const statusLabel = (status) => PATIENT_STATUS[status]?.label || status;
 const telHref = (phone) => `tel:${String(phone || '').replace(/[^\d+]/g, '')}`;
 
 const Patients = () => {
@@ -44,7 +36,8 @@ const Patients = () => {
     // banner without replacing the list.
     const [actionError, setActionError] = useState(null);
     const [addDoctorError, setAddDoctorError] = useState('');
-    const [showNew, setShowNew] = useState(false);
+    const [showForm, setShowForm] = useState(false);
+    const [formPatient, setFormPatient] = useState(null);
     const [showDetails, setShowDetails] = useState(false);
     const [selectedPatient, setSelectedPatient] = useState(null);
     const [doctors, setDoctors] = useState([]);
@@ -60,14 +53,6 @@ const Patients = () => {
     // Admins have no patients or schedules of their own, so they start seeing everyone.
     const [onlyMine, setOnlyMine] = useState(!isAdmin);
     const [statuses, setStatuses] = useState([]);
-    const [newPatient, setNewPatient] = useState({
-        firstName: "",
-        lastName: "",
-        phone: "",
-        status: "ACTIVE",
-        doctorIds: [],
-        doctorSpecialties: []
-    });
     const [showAddDoctor, setShowAddDoctor] = useState(false);
     const [selectedDoctors, setSelectedDoctors] = useState([]);
     
@@ -76,41 +61,6 @@ const Patients = () => {
     const [totalPages, setTotalPages] = useState(0);
 
     const confirm = useConfirm();
-
-    const [firstNameError, setFirstNameError] = useState('');
-    const [lastNameError, setLastNameError] = useState('');
-    const [phoneError, setPhoneError] = useState('');
-    const [firstNameTouched, setFirstNameTouched] = useState(false);
-    const [lastNameTouched, setLastNameTouched] = useState(false);
-    const [phoneTouched, setPhoneTouched] = useState(false);
-    const [formError, setFormError] = useState('');
-    // Field errors returned by the backend (400 with { errors: { field: msg } }).
-    const [serverFieldErrors, setServerFieldErrors] = useState({});
-    const [saving, setSaving] = useState(false);
-
-    const [showEdit, setShowEdit] = useState(false);
-    const [editPatient, setEditPatient] = useState({
-        id: null,
-        firstName: "",
-        lastName: "",
-        phone: "",
-        status: "ACTIVE"
-    });
-    const [editAssignedDoctors, setEditAssignedDoctors] = useState([]);
-    const [editOriginalDoctorIds, setEditOriginalDoctorIds] = useState([]);
-    const [editDoctorsToAdd, setEditDoctorsToAdd] = useState([]);
-    const [editDoctorSearchTerm, setEditDoctorSearchTerm] = useState('');
-    const [editDoctorSpecialty, setEditDoctorSpecialty] = useState('');
-    const [editSaving, setEditSaving] = useState(false);
-    const [editFormError, setEditFormError] = useState('');
-    const [editFirstNameError, setEditFirstNameError] = useState('');
-    const [editLastNameError, setEditLastNameError] = useState('');
-    const [editPhoneError, setEditPhoneError] = useState('');
-    const [editFirstNameTouched, setEditFirstNameTouched] = useState(false);
-    const [editLastNameTouched, setEditLastNameTouched] = useState(false);
-    const [editPhoneTouched, setEditPhoneTouched] = useState(false);
-    // Field errors returned by the backend for the edit form.
-    const [editServerFieldErrors, setEditServerFieldErrors] = useState({});
 
     const [patientReports, setPatientReports] = useState([]);
     const [reportsLoading, setReportsLoading] = useState(false);
@@ -245,20 +195,20 @@ const Patients = () => {
     }, [doctorSearchTerm, doctorSpecialty]);
 
     useEffect(() => {
-        if (showNew || showDetails || showEdit) {
+        if (showForm || showDetails) {
             api.get('/api/specialties')
                 .then(res => setSpecialties(res.data))
                 .catch(() => setSpecialties([]));
 
             fetchDoctors();
         }
-    }, [showNew, showDetails, showEdit, fetchDoctors]);
+    }, [showForm, showDetails, fetchDoctors]);
 
     useEffect(() => {
-        if (showNew || showDetails || showEdit) {
+        if (showForm || showDetails) {
             fetchDoctors();
         }
-    }, [fetchDoctors, showNew, showDetails, showEdit]);
+    }, [fetchDoctors, showForm, showDetails]);
 
     const debouncedSearch = useCallback(
         (term) => {
@@ -284,82 +234,6 @@ const Patients = () => {
     useEffect(() => {
         setFiltersExpanded(!isMobile);
     }, [isMobile]);
-
-    const handleCloseNew = () => {
-        setShowNew(false);
-        setNewPatient({
-            firstName: "",
-            lastName: "",
-            phone: "",
-            status: "ACTIVE",
-            doctorIds: [],
-            doctorSpecialties: []
-        });
-        setDoctorSearchTerm('');
-        setDoctorSpecialty('');
-        clearFormErrors();
-    };
-
-    const handleSave = async () => {
-        // The button is already hidden for non-admins; this guards direct calls.
-        if (!isAdmin) {
-            setFormError('Solo los administradores pueden crear pacientes');
-            return;
-        }
-
-        setFormError('');
-        setServerFieldErrors({});
-
-        setFirstNameTouched(true);
-        setLastNameTouched(true);
-        setPhoneTouched(true);
-
-        const firstNameErr = validateFirstName(newPatient.firstName);
-        const lastNameErr = validateLastName(newPatient.lastName);
-        const phoneErr = validatePhone(newPatient.phone);
-
-        setFirstNameError(firstNameErr);
-        setLastNameError(lastNameErr);
-        setPhoneError(phoneErr);
-
-        if (firstNameErr || lastNameErr || phoneErr) {
-            setFormError('Corregí los errores antes de continuar.');
-            return;
-        }
-
-        setSaving(true);
-        try {
-            await api.post('/api/patients', newPatient);
-            await fetchPatients();
-            setShowNew(false);
-            setNewPatient({
-                firstName: "",
-                lastName: "",
-                phone: "",
-                status: "ACTIVE",
-                doctorIds: [],
-                doctorSpecialties: []
-            });
-            clearFormErrors();
-        } catch (err) {
-            console.error('Error al guardar el paciente:', err);
-            const { fieldErrors, message, status } = parseApiError(err, 'Error al guardar el paciente');
-            if (isForbiddenError(err)) {
-                setServerFieldErrors({});
-                setFormError(PERMISSION_DENIED_MESSAGE);
-                return;
-            }
-            if (status === 400 && fieldErrors && Object.keys(fieldErrors).length > 0) {
-                setServerFieldErrors(fieldErrors);
-                setFormError('Corregí los errores indicados.');
-                return;
-            }
-            setServerFieldErrors({});
-            setFormError(message);
-        } finally {
-            setSaving(false);
-        }
-    };
 
     const handleSearchChange = (e) => {
         setSearchTerm(e.target.value);
@@ -513,307 +387,29 @@ const Patients = () => {
         });
     };
 
+    const handleOpenNew = () => {
+        setFormPatient(null);
+        setShowForm(true);
+    };
+
     const handleOpenEdit = async (patient) => {
         if (!isAdmin) {
             setActionError(PERMISSION_DENIED_MESSAGE);
             return;
         }
-
         try {
             const response = await api.get(`/api/patients/${patient.id}`);
-            const patientData = response.data;
-
-            setEditPatient({
-                id: patientData.id,
-                firstName: patientData.firstName || "",
-                lastName: patientData.lastName || "",
-                phone: patientData.phone || "",
-                status: patientData.status || "ACTIVE"
-            });
-
-            const assigned = Array.isArray(patientData.doctors) ? patientData.doctors : [];
-            setEditAssignedDoctors(assigned);
-            setEditOriginalDoctorIds(assigned.map(d => d.id));
-            setEditDoctorsToAdd([]);
-            setEditDoctorSearchTerm('');
-            setEditDoctorSpecialty('');
-            clearEditFormErrors();
-            setShowEdit(true);
+            setFormPatient(response.data);
+            setShowForm(true);
         } catch (err) {
             setError('Error al cargar los datos del paciente para editar');
         }
     };
 
-    const handleCloseEdit = () => {
-        setShowEdit(false);
-        setEditPatient({
-            id: null,
-            firstName: "",
-            lastName: "",
-            phone: "",
-            status: "ACTIVE"
-        });
-        setEditAssignedDoctors([]);
-        setEditOriginalDoctorIds([]);
-        setEditDoctorsToAdd([]);
-        setEditDoctorSearchTerm('');
-        setEditDoctorSpecialty('');
-        clearEditFormErrors();
-    };
-
-    // Removes a therapist locally; the change is applied on save.
-    const handleRemoveAssignedDoctor = (doctorId) => {
-        setEditAssignedDoctors(prev => prev.filter(d => d.id !== doctorId));
-    };
-
-    const toggleDoctorToAdd = (doctorId) => {
-        setEditDoctorsToAdd(prev =>
-            prev.includes(doctorId)
-                ? prev.filter(id => id !== doctorId)
-                : [...prev, doctorId]
-        );
-    };
-
-    const handleEditSave = async () => {
-        if (!isAdmin) {
-            setEditFormError(PERMISSION_DENIED_MESSAGE);
-            return;
-        }
-
-        setEditFormError('');
-        setEditServerFieldErrors({});
-
-        setEditFirstNameTouched(true);
-        setEditLastNameTouched(true);
-        setEditPhoneTouched(true);
-
-        const firstNameErr = validateFirstName(editPatient.firstName);
-        const lastNameErr = validateLastName(editPatient.lastName);
-        const phoneErr = validatePhone(editPatient.phone);
-
-        setEditFirstNameError(firstNameErr);
-        setEditLastNameError(lastNameErr);
-        setEditPhoneError(phoneErr);
-
-        if (firstNameErr || lastNameErr || phoneErr) {
-            setEditFormError('Corregí los errores antes de continuar.');
-            return;
-        }
-
-        setEditSaving(true);
-        try {
-            await api.put(`/api/patients/${editPatient.id}`, {
-                firstName: editPatient.firstName,
-                lastName: editPatient.lastName,
-                phone: editPatient.phone,
-                status: editPatient.status
-            });
-
-            const currentAssignedIds = editAssignedDoctors.map(d => d.id);
-            const doctorsToRemove = editOriginalDoctorIds.filter(
-                id => !currentAssignedIds.includes(id)
-            );
-
-            await Promise.all(
-                doctorsToRemove.map(doctorId =>
-                    api.delete(`/api/patients/${editPatient.id}/doctors/${doctorId}`)
-                )
-            );
-
-            await Promise.all(
-                editDoctorsToAdd.map(doctorId =>
-                    api.post(`/api/patients/${editPatient.id}/doctors/${doctorId}`)
-                )
-            );
-
-            await fetchPatients();
-            handleCloseEdit();
-        } catch (err) {
-            console.error('Error al actualizar el paciente:', err);
-            const { fieldErrors, message, status } = parseApiError(err, 'Error al actualizar el paciente');
-            if (status === 404) {
-                setEditServerFieldErrors({});
-                setEditFormError('El paciente ya no existe. Actualizando lista...');
-                await fetchPatients();
-                handleCloseEdit();
-                return;
-            }
-            if (isForbiddenError(err)) {
-                setEditServerFieldErrors({});
-                setEditFormError(PERMISSION_DENIED_MESSAGE);
-                return;
-            }
-            if (status === 400 && fieldErrors && Object.keys(fieldErrors).length > 0) {
-                setEditServerFieldErrors(fieldErrors);
-                setEditFormError('Corregí los errores indicados.');
-                return;
-            }
-            setEditServerFieldErrors({});
-            setEditFormError(message);
-        } finally {
-            setEditSaving(false);
-        }
-    };
-
-    const handleEditFirstNameChange = (e) => {
-        const value = e.target.value;
-        setEditPatient(prev => ({ ...prev, firstName: value }));
-        if (editFirstNameTouched) {
-            setEditFirstNameError(validateFirstName(value));
-        }
-        if (editFormError) setEditFormError('');
-        if (editServerFieldErrors.firstName) {
-            setEditServerFieldErrors(prev => { const { firstName, ...rest } = prev; return rest; });
-        }
-    };
-
-    const handleEditLastNameChange = (e) => {
-        const value = e.target.value;
-        setEditPatient(prev => ({ ...prev, lastName: value }));
-        if (editLastNameTouched) {
-            setEditLastNameError(validateLastName(value));
-        }
-        if (editFormError) setEditFormError('');
-        if (editServerFieldErrors.lastName) {
-            setEditServerFieldErrors(prev => { const { lastName, ...rest } = prev; return rest; });
-        }
-    };
-
-    const handleEditPhoneChange = (e) => {
-        const value = e.target.value;
-        setEditPatient(prev => ({ ...prev, phone: value }));
-        if (editPhoneTouched) {
-            setEditPhoneError(validatePhone(value));
-        }
-        if (editFormError) setEditFormError('');
-        if (editServerFieldErrors.phone) {
-            setEditServerFieldErrors(prev => { const { phone, ...rest } = prev; return rest; });
-        }
-    };
-
-    const handleEditFirstNameBlur = () => {
-        setEditFirstNameTouched(true);
-        setEditFirstNameError(validateFirstName(editPatient.firstName));
-    };
-
-    const handleEditLastNameBlur = () => {
-        setEditLastNameTouched(true);
-        setEditLastNameError(validateLastName(editPatient.lastName));
-    };
-
-    const handleEditPhoneBlur = () => {
-        setEditPhoneTouched(true);
-        setEditPhoneError(validatePhone(editPatient.phone));
-    };
-
-    const clearEditFormErrors = () => {
-        setEditFirstNameError('');
-        setEditLastNameError('');
-        setEditPhoneError('');
-        setEditFormError('');
-        setEditServerFieldErrors({});
-        setEditFirstNameTouched(false);
-        setEditLastNameTouched(false);
-        setEditPhoneTouched(false);
-    };
-
-    const validateFirstName = (value) => {
-        if (!value || value.trim().length === 0) {
-            return 'El nombre es obligatorio.';
-        }
-        if (value.trim().length < 2) {
-            return 'El nombre debe tener al menos 2 caracteres.';
-        }
-        if (value.length > 50) {
-            return 'El nombre no puede exceder 50 caracteres.';
-        }
-        return '';
-    };
-
-    const validateLastName = (value) => {
-        if (!value || value.trim().length === 0) {
-            return 'El apellido es obligatorio.';
-        }
-        if (value.trim().length < 2) {
-            return 'El apellido debe tener al menos 2 caracteres.';
-        }
-        if (value.length > 50) {
-            return 'El apellido no puede exceder 50 caracteres.';
-        }
-        return '';
-    };
-
-    const validatePhone = (value) => {
-        if (!value || value.trim().length === 0) {
-            return 'El teléfono es obligatorio.';
-        }
-        const phoneRegex = /^[\d\s\-()+ ]{7,20}$/;
-        if (!phoneRegex.test(value.trim())) {
-            return 'Ingresá un número de teléfono válido (7-20 dígitos).';
-        }
-        return '';
-    };
-
-    const handleFirstNameChange = (e) => {
-        const value = e.target.value;
-        setNewPatient(prev => ({ ...prev, firstName: value }));
-        if (firstNameTouched) {
-            setFirstNameError(validateFirstName(value));
-        }
-        if (formError) setFormError('');
-        if (serverFieldErrors.firstName) {
-            setServerFieldErrors(prev => { const { firstName, ...rest } = prev; return rest; });
-        }
-    };
-
-    const handleLastNameChange = (e) => {
-        const value = e.target.value;
-        setNewPatient(prev => ({ ...prev, lastName: value }));
-        if (lastNameTouched) {
-            setLastNameError(validateLastName(value));
-        }
-        if (formError) setFormError('');
-        if (serverFieldErrors.lastName) {
-            setServerFieldErrors(prev => { const { lastName, ...rest } = prev; return rest; });
-        }
-    };
-
-    const handlePhoneChange = (e) => {
-        const value = e.target.value;
-        setNewPatient(prev => ({ ...prev, phone: value }));
-        if (phoneTouched) {
-            setPhoneError(validatePhone(value));
-        }
-        if (formError) setFormError('');
-        if (serverFieldErrors.phone) {
-            setServerFieldErrors(prev => { const { phone, ...rest } = prev; return rest; });
-        }
-    };
-
-    const handleFirstNameBlur = () => {
-        setFirstNameTouched(true);
-        setFirstNameError(validateFirstName(newPatient.firstName));
-    };
-
-    const handleLastNameBlur = () => {
-        setLastNameTouched(true);
-        setLastNameError(validateLastName(newPatient.lastName));
-    };
-
-    const handlePhoneBlur = () => {
-        setPhoneTouched(true);
-        setPhoneError(validatePhone(newPatient.phone));
-    };
-
-    const clearFormErrors = () => {
-        setFirstNameError('');
-        setLastNameError('');
-        setPhoneError('');
-        setFormError('');
-        setServerFieldErrors({});
-        setFirstNameTouched(false);
-        setLastNameTouched(false);
-        setPhoneTouched(false);
+    const handleCloseForm = () => {
+        setShowForm(false);
+        setDoctorSearchTerm('');
+        setDoctorSpecialty('');
     };
 
     if (loading) return (
@@ -863,7 +459,7 @@ const Patients = () => {
                 action={isAdmin && (
                     <Button
                 className="create-button"
-                onClick={() => setShowNew(true)}
+                onClick={handleOpenNew}
                     >
                 <FaPlus className="me-2" />
                 Nuevo paciente
@@ -1383,408 +979,19 @@ const Patients = () => {
                 </Modal.Footer>
             </Modal>
 
-            <Modal show={isAdmin && showNew} onHide={handleCloseNew} size="lg">
-                <Modal.Header closeButton>
-                    <Modal.Title>Nuevo paciente</Modal.Title>
-                </Modal.Header>
-                <Modal.Body>
-                    <Form>
-                        <Row className="mb-4">
-                            <Col md={6}>
-                                <Form.Group>
-                                    <Form.Label>Nombre</Form.Label>
-                                    <Form.Control
-                                        type="text"
-                                        placeholder="Nombre del paciente"
-                                        value={newPatient.firstName}
-                                        maxLength={50}
-                                        onChange={handleFirstNameChange}
-                                        onBlur={handleFirstNameBlur}
-                                        style={firstNameTouched && firstNameError ? { 
-                                            border: '2px solid #d00', 
-                                            background: '#fff6f6' 
-                                        } : {}}
-                                        className={firstNameTouched && firstNameError ? 'error-input' : ''}
-                                    />
-                                    <div className="d-flex justify-content-between">
-                                        <div>
-                                            {firstNameTouched && firstNameError && (
-                                                <div className="text-danger d-flex align-items-center mt-1" style={{ fontSize: '0.875rem' }}>
-                                                    <FaExclamationCircle className="me-1" /> {firstNameError}
-                                                </div>
-                                            )}
-                                            {serverFieldErrors.firstName && (
-                                                <div className="text-danger d-flex align-items-center mt-1" style={{ fontSize: '0.875rem' }}>
-                                                    <FaExclamationCircle className="me-1" /> {serverFieldErrors.firstName}
-                                                </div>
-                                            )}
-                                        </div>
-                                        <Form.Text className="text-muted">
-                                            {newPatient.firstName.length}/50 caracteres
-                                        </Form.Text>
-                                    </div>
-                                </Form.Group>
-                            </Col>
-                            <Col md={6}>
-                                <Form.Group>
-                                    <Form.Label>Apellido</Form.Label>
-                                    <Form.Control
-                                        type="text"
-                                        placeholder="Apellido del paciente"
-                                        value={newPatient.lastName}
-                                        maxLength={50}
-                                        onChange={handleLastNameChange}
-                                        onBlur={handleLastNameBlur}
-                                        style={lastNameTouched && lastNameError ? { 
-                                            border: '2px solid #d00', 
-                                            background: '#fff6f6' 
-                                        } : {}}
-                                        className={lastNameTouched && lastNameError ? 'error-input' : ''}
-                                    />
-                                    <div className="d-flex justify-content-between">
-                                        <div>
-                                            {lastNameTouched && lastNameError && (
-                                                <div className="text-danger d-flex align-items-center mt-1" style={{ fontSize: '0.875rem' }}>
-                                                    <FaExclamationCircle className="me-1" /> {lastNameError}
-                                                </div>
-                                            )}
-                                            {serverFieldErrors.lastName && (
-                                                <div className="text-danger d-flex align-items-center mt-1" style={{ fontSize: '0.875rem' }}>
-                                                    <FaExclamationCircle className="me-1" /> {serverFieldErrors.lastName}
-                                                </div>
-                                            )}
-                                        </div>
-                                        <Form.Text className="text-muted">
-                                            {newPatient.lastName.length}/50 caracteres
-                                        </Form.Text>
-                                    </div>
-                                </Form.Group>
-                            </Col>
-                            <Col md={6}>
-                                <Form.Group>
-                                    <Form.Label>Teléfono</Form.Label>
-                                    <Form.Control
-                                        type="tel"
-                                        placeholder="Número de teléfono"
-                                        value={newPatient.phone}
-                                        maxLength={20}
-                                        onChange={handlePhoneChange}
-                                        onBlur={handlePhoneBlur}
-                                        style={phoneTouched && phoneError ? { 
-                                            border: '2px solid #d00', 
-                                            background: '#fff6f6' 
-                                        } : {}}
-                                        className={phoneTouched && phoneError ? 'error-input' : ''}
-                                    />
-                                    {phoneTouched && phoneError && (
-                                        <div className="text-danger d-flex align-items-center mt-1" style={{ fontSize: '0.875rem' }}>
-                                            <FaExclamationCircle className="me-1" /> {phoneError}
-                                        </div>
-                                    )}
-                                    {serverFieldErrors.phone && (
-                                        <div className="text-danger d-flex align-items-center mt-1" style={{ fontSize: '0.875rem' }}>
-                                            <FaExclamationCircle className="me-1" /> {serverFieldErrors.phone}
-                                        </div>
-                                    )}
-                                    <Form.Text className="text-muted">
-                                        Con código de área, por ejemplo 11-4455-1023.
-                                    </Form.Text>
-                                </Form.Group>
-                            </Col>
-                        </Row>
-
-                        {serverFieldErrors.status && (
-                            <Alert variant="danger" className="d-flex align-items-center">
-                                <FaExclamationCircle className="me-2" />
-                                <div>{serverFieldErrors.status}</div>
-                            </Alert>
-                        )}
-
-                        <Form.Group>
-                            <Form.Label data-optional>Seleccionar terapeuta</Form.Label>
-                            <DoctorPicker
-                                doctors={doctors}
-                                selectedIds={newPatient.doctorIds}
-                                onToggle={id => setNewPatient(prev => ({
-                                    ...prev,
-                                    doctorIds: prev.doctorIds.includes(id)
-                                        ? prev.doctorIds.filter(d => d !== id)
-                                        : [...prev.doctorIds, id]
-                                }))}
-                                searchTerm={doctorSearchTerm}
-                                onSearchChange={setDoctorSearchTerm}
-                                specialty={doctorSpecialty}
-                                onSpecialtyChange={setDoctorSpecialty}
-                                specialties={specialties}
-                            />
-                        </Form.Group>
-                        
-                        {formError && (
-                            <Alert variant="danger" className="d-flex align-items-center">
-                                <FaExclamationCircle className="me-2" />
-                                <div style={{ whiteSpace: 'pre-line' }}>{formError}</div>
-                            </Alert>
-                        )}
-                    </Form>
-                </Modal.Body>
-                <Modal.Footer>
-                    <Button variant="secondary" onClick={handleCloseNew} disabled={saving}>
-                        Cancelar
-                    </Button>
-                    <Button
-                        variant="primary"
-                        onClick={handleSave}
-                        disabled={saving || (firstNameTouched && firstNameError) || (lastNameTouched && lastNameError) || (phoneTouched && phoneError)}
-                    >
-                        {saving ? <><span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Guardando...</> : 'Guardar'}
-                    </Button>
-                </Modal.Footer>
-            </Modal>
-
-            <Modal show={isAdmin && showEdit} onHide={handleCloseEdit} size="lg">
-                <Modal.Header closeButton>
-                    <Modal.Title>Editar paciente</Modal.Title>
-                </Modal.Header>
-                <Modal.Body>
-                    <Form>
-                        <h6 className="mb-3">
-                            <i className="bi bi-person-badge me-2"></i>
-                            Datos del paciente
-                        </h6>
-                        <Row className="mb-4">
-                            <Col md={6}>
-                                <Form.Group>
-                                    <Form.Label>Nombre</Form.Label>
-                                    <Form.Control
-                                        type="text"
-                                        placeholder="Nombre del paciente"
-                                        value={editPatient.firstName}
-                                        maxLength={50}
-                                        onChange={handleEditFirstNameChange}
-                                        onBlur={handleEditFirstNameBlur}
-                                        style={editFirstNameTouched && editFirstNameError ? {
-                                            border: '2px solid #d00',
-                                            background: '#fff6f6'
-                                        } : {}}
-                                        className={editFirstNameTouched && editFirstNameError ? 'error-input' : ''}
-                                    />
-                                    <div className="d-flex justify-content-between">
-                                        <div>
-                                            {editFirstNameTouched && editFirstNameError && (
-                                                <div className="text-danger d-flex align-items-center mt-1" style={{ fontSize: '0.875rem' }}>
-                                                    <FaExclamationCircle className="me-1" /> {editFirstNameError}
-                                                </div>
-                                            )}
-                                            {editServerFieldErrors.firstName && (
-                                                <div className="text-danger d-flex align-items-center mt-1" style={{ fontSize: '0.875rem' }}>
-                                                    <FaExclamationCircle className="me-1" /> {editServerFieldErrors.firstName}
-                                                </div>
-                                            )}
-                                        </div>
-                                        <Form.Text className="text-muted">
-                                            {editPatient.firstName.length}/50 caracteres
-                                        </Form.Text>
-                                    </div>
-                                </Form.Group>
-                            </Col>
-                            <Col md={6}>
-                                <Form.Group>
-                                    <Form.Label>Apellido</Form.Label>
-                                    <Form.Control
-                                        type="text"
-                                        placeholder="Apellido del paciente"
-                                        value={editPatient.lastName}
-                                        maxLength={50}
-                                        onChange={handleEditLastNameChange}
-                                        onBlur={handleEditLastNameBlur}
-                                        style={editLastNameTouched && editLastNameError ? {
-                                            border: '2px solid #d00',
-                                            background: '#fff6f6'
-                                        } : {}}
-                                        className={editLastNameTouched && editLastNameError ? 'error-input' : ''}
-                                    />
-                                    <div className="d-flex justify-content-between">
-                                        <div>
-                                            {editLastNameTouched && editLastNameError && (
-                                                <div className="text-danger d-flex align-items-center mt-1" style={{ fontSize: '0.875rem' }}>
-                                                    <FaExclamationCircle className="me-1" /> {editLastNameError}
-                                                </div>
-                                            )}
-                                            {editServerFieldErrors.lastName && (
-                                                <div className="text-danger d-flex align-items-center mt-1" style={{ fontSize: '0.875rem' }}>
-                                                    <FaExclamationCircle className="me-1" /> {editServerFieldErrors.lastName}
-                                                </div>
-                                            )}
-                                        </div>
-                                        <Form.Text className="text-muted">
-                                            {editPatient.lastName.length}/50 caracteres
-                                        </Form.Text>
-                                    </div>
-                                </Form.Group>
-                            </Col>
-                            <Col md={6} className="mt-3">
-                                <Form.Group>
-                                    <Form.Label>Teléfono</Form.Label>
-                                    <Form.Control
-                                        type="tel"
-                                        placeholder="Número de teléfono"
-                                        value={editPatient.phone}
-                                        maxLength={20}
-                                        onChange={handleEditPhoneChange}
-                                        onBlur={handleEditPhoneBlur}
-                                        style={editPhoneTouched && editPhoneError ? {
-                                            border: '2px solid #d00',
-                                            background: '#fff6f6'
-                                        } : {}}
-                                        className={editPhoneTouched && editPhoneError ? 'error-input' : ''}
-                                    />
-                                    {editPhoneTouched && editPhoneError && (
-                                        <div className="text-danger d-flex align-items-center mt-1" style={{ fontSize: '0.875rem' }}>
-                                            <FaExclamationCircle className="me-1" /> {editPhoneError}
-                                        </div>
-                                    )}
-                                    {editServerFieldErrors.phone && (
-                                        <div className="text-danger d-flex align-items-center mt-1" style={{ fontSize: '0.875rem' }}>
-                                            <FaExclamationCircle className="me-1" /> {editServerFieldErrors.phone}
-                                        </div>
-                                    )}
-                                    <Form.Text className="text-muted">
-                                        Con código de área, por ejemplo 11-4455-1023.
-                                    </Form.Text>
-                                </Form.Group>
-                            </Col>
-                            <Col md={6} className="mt-3">
-                                <Form.Group>
-                                    <Form.Label>Estado</Form.Label>
-                                    <Form.Select
-                                        value={editPatient.status}
-                                        onChange={(e) => setEditPatient(prev => ({ ...prev, status: e.target.value }))}
-                                    >
-                                        {statuses.length > 0 ? (
-                                            statuses.map(status => (
-                                                <option key={status} value={status}>
-                                                    {status === 'ACTIVE' ? 'Activo' :
-                                                     status === 'INACTIVE' ? 'Inactivo' :
-                                                     status === 'DISCHARGED' ? 'Dado de alta' :
-                                                     status === 'PENDING' ? 'Pendiente' :
-                                                     status === 'REFERRED' ? 'Derivado' : status}
-                                                </option>
-                                            ))
-                                        ) : (
-                                            <>
-                                                <option value="ACTIVE">Activo</option>
-                                                <option value="INACTIVE">Inactivo</option>
-                                                <option value="DISCHARGED">Dado de alta</option>
-                                                <option value="PENDING">Pendiente</option>
-                                                <option value="REFERRED">Derivado</option>
-                                            </>
-                                        )}
-                                    </Form.Select>
-                                    {editServerFieldErrors.status && (
-                                        <div className="text-danger d-flex align-items-center mt-1" style={{ fontSize: '0.875rem' }}>
-                                            <FaExclamationCircle className="me-1" /> {editServerFieldErrors.status}
-                                        </div>
-                                    )}
-                                </Form.Group>
-                            </Col>
-                        </Row>
-
-                        <hr />
-
-                        <h6 className="mb-3">
-                            <i className="bi bi-people me-2"></i>
-                            Terapeutas asignados ({editAssignedDoctors.length})
-                        </h6>
-                        {editAssignedDoctors.length > 0 ? (
-                            <div className="doctors-list mb-4">
-                                {editAssignedDoctors.map(doctor => (
-                                    <div key={doctor.id} className="doctor-item p-2 mb-2 border rounded">
-                                        <div className="d-flex justify-content-between align-items-center">
-                                            <div>
-                                                <span className="fw-medium">{doctor.name}</span>
-                                                {doctor.specialty && (
-                                                    <div className="mt-1">
-                                                        <span className="badge bg-info me-1">{doctor.specialty}</span>
-                                                    </div>
-                                                )}
-                                            </div>
-                                            <Button
-                                                variant="outline-secondary"
-                                                size="sm"
-                                                onClick={() => handleRemoveAssignedDoctor(doctor.id)}
-                                                title="Quitar terapeuta"
-                                                aria-label={`Quitar a ${doctor.name}`}
-                                            >
-                                                <FaTimes aria-hidden="true" />
-                                            </Button>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        ) : (
-                            <div className="text-muted mb-4">
-                                No hay terapeutas asignados actualmente.
-                            </div>
-                        )}
-
-                        <hr />
-
-                        <h6 className="mb-3">
-                            <i className="bi bi-plus-circle me-2"></i>
-                            Agregar nuevos terapeutas
-                        </h6>
-                        <DoctorPicker
-                            doctors={doctors}
-                            selectedIds={editDoctorsToAdd}
-                            onToggle={toggleDoctorToAdd}
-                            excludeIds={editAssignedDoctors.map(d => d.id)}
-                            searchTerm={editDoctorSearchTerm}
-                            onSearchChange={value => {
-                                setEditDoctorSearchTerm(value);
-                                setDoctorSearchTerm(value);
-                            }}
-                            specialty={editDoctorSpecialty}
-                            onSpecialtyChange={value => {
-                                setEditDoctorSpecialty(value);
-                                setDoctorSpecialty(value);
-                            }}
-                            specialties={specialties}
-                            emptyText="No hay terapeutas disponibles para agregar"
-                        />
-
-                        {editFormError && (
-                            <Alert variant="danger" className="d-flex align-items-center mt-3">
-                                <FaExclamationCircle className="me-2" />
-                                <div style={{ whiteSpace: 'pre-line' }}>{editFormError}</div>
-                            </Alert>
-                        )}
-                    </Form>
-                </Modal.Body>
-                <Modal.Footer>
-                    <Button
-                        variant="secondary"
-                        onClick={handleCloseEdit}
-                        disabled={editSaving}
-                    >
-                        Cancelar
-                    </Button>
-                    <Button
-                        variant="primary"
-                        onClick={handleEditSave}
-                        disabled={editSaving || (editFirstNameTouched && editFirstNameError) || (editLastNameTouched && editLastNameError) || (editPhoneTouched && editPhoneError)}
-                    >
-                        {editSaving ? (
-                            <>
-                                <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                                Guardando...
-                            </>
-                        ) : (
-                            'Guardar'
-                        )}
-                    </Button>
-                </Modal.Footer>
-            </Modal>
-
+            <PatientFormModal
+                show={isAdmin && showForm}
+                patient={formPatient}
+                statuses={statuses}
+                doctors={doctors}
+                specialties={specialties}
+                doctorSearchTerm={doctorSearchTerm}
+                onDoctorSearchChange={setDoctorSearchTerm}
+                doctorSpecialty={doctorSpecialty}
+                onDoctorSpecialtyChange={setDoctorSpecialty}
+                onSaved={fetchPatients}
+                onHide={handleCloseForm}
+            />
         </Container>
     );
 };
