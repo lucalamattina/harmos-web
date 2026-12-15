@@ -23,14 +23,13 @@ const App = () => {
     return (
         <ErrorBoundary>
             <AuthProvider>
-            <ConfirmProvider>
                 <div className="app-container">
                 <Routes>
                     <Route path="/login" element={<LogIn/>}/>
                     <Route path="/forgot-password" element={<ForgotPassword/>}/>
                     <Route path="/reset-password" element={<ResetPassword/>}/>
                     
-                    <Route element={<PrivateRoute />}>
+                    <Route element={<ConfirmProvider><PrivateRoute /></ConfirmProvider>}>
                         <Route path="/" element={
                             <>
                                 <TopNavbar/>
@@ -117,7 +116,6 @@ const App = () => {
                     </Route>
                 </Routes>
             </div>
-            </ConfirmProvider>
         </AuthProvider>
         </ErrorBoundary>
     );

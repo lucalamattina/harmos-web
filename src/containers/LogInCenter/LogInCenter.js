@@ -2,14 +2,16 @@ import './LogInCenter.css'
 import React, { useState } from 'react';
 import logo from "../../resources/images/harmos-logo-icon.png"
 import wordmarkLogo from "../../resources/images/harmos-logo-wordmark.jpg"
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useContext } from "react";
 import { AuthContext } from "../../context/AuthContext";
 import { loginUser } from "../../api/api";
+import { apiErrorMessage } from "../../utils/apiErrors";
 import { FaEnvelope, FaLock, FaSpinner, FaEye, FaEyeSlash, FaExclamationCircle } from 'react-icons/fa';
 
 const Center = () => {
     const { login } = useContext(AuthContext);
+    const location = useLocation();
     
     const [formData, setFormData] = useState({
         email: "",
@@ -54,20 +56,14 @@ const Center = () => {
         try {
             const data = await loginUser(formData.email, formData.password);
             if (data && data.token) {
-                await login(data.token);
+                await login(data.token, location.state?.from);
             } else {
                 setError("Usuario o contraseña incorrecta");
             }
         } catch (err) {
-            let message = "Error de autenticación. Intentá de nuevo.";
-            if (err.response && err.response.status === 401) {
-                message = "Usuario o contraseña incorrecta";
-            } else if (err.response && err.response.data && err.response.data.message) {
-                message = err.response.data.message;
-            } else if (err.message) {
-                message = err.message;
-            }
-            setError(message);
+            setError(err.response?.status === 401
+                ? "Usuario o contraseña incorrecta"
+                : apiErrorMessage(err, "No se pudo iniciar sesión. Probá de nuevo en unos minutos."));
         } finally {
             setIsLoading(false);
         }

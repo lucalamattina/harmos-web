@@ -13,14 +13,13 @@ export const useScheduleFilters = ({ isAdmin, currentUser }) => {
 
     const changeOnlyMine = (value) => {
         setOnlyMine(value);
-        doctorSearch.setTerm('');
+        doctorSearch.choose('');
         setSelectedDoctor(null);
-        doctorSearch.clearResults();
     };
 
     const clear = () => {
-        doctorSearch.setTerm('');
-        patientSearch.setTerm('');
+        doctorSearch.choose('');
+        patientSearch.choose('');
         setSelectedDoctor(null);
         setSelectedPatient(null);
         setOnlyMine(false);

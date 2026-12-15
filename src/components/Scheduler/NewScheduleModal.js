@@ -20,7 +20,7 @@ const PersonField = ({ label, placeholder, search, selectedName, getLabel, onTyp
                 placeholder={placeholder}
                 value={search.term}
                 onChange={e => {
-                    search.setTerm(e.target.value);
+                    search.type(e.target.value);
                     onType();
                 }}
             />
@@ -50,14 +50,12 @@ const NewScheduleModal = ({ form }) => {
 
     const selectDoctor = (doctor) => {
         setValue('doctor', doctor);
-        doctorSearch.setTerm(doctor.name);
-        doctorSearch.clearResults();
+        doctorSearch.choose(doctor.name);
     };
 
     const selectPatient = (patient) => {
         setValue('patient', patient);
-        patientSearch.setTerm(patientName(patient));
-        patientSearch.clearResults();
+        patientSearch.choose(patientName(patient));
     };
 
     return (

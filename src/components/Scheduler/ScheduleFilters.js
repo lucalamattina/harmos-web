@@ -9,14 +9,12 @@ const ScheduleFilters = ({ filters, canFilterMine, mineChipProps }) => {
 
     const selectPatient = (patient) => {
         filters.setSelectedPatient(patient);
-        patientSearch.setTerm(patientName(patient));
-        patientSearch.clearResults();
+        patientSearch.choose(patientName(patient));
     };
 
     const selectDoctor = (doctor) => {
         filters.setSelectedDoctor(doctor);
-        doctorSearch.setTerm(doctor.name);
-        doctorSearch.clearResults();
+        doctorSearch.choose(doctor.name);
     };
 
     return (
@@ -33,7 +31,7 @@ const ScheduleFilters = ({ filters, canFilterMine, mineChipProps }) => {
                             placeholder="Buscar por nombre de paciente..."
                             value={patientSearch.term}
                             onChange={e => {
-                                patientSearch.setTerm(e.target.value);
+                                patientSearch.type(e.target.value);
                                 filters.setSelectedPatient(null);
                             }}
                         />
@@ -62,7 +60,7 @@ const ScheduleFilters = ({ filters, canFilterMine, mineChipProps }) => {
                                 placeholder="Buscar por nombre de terapeuta..."
                                 value={doctorSearch.term}
                                 onChange={e => {
-                                    doctorSearch.setTerm(e.target.value);
+                                    doctorSearch.type(e.target.value);
                                     filters.setSelectedDoctor(null);
                                 }}
                             />

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { getPatients, getUsers } from '../../api/api';
-import { useDebounce } from '../../hooks/useDebounce';
 
 export const searchDoctors = async (params) => {
     const users = await getUsers(params);
@@ -9,32 +8,47 @@ export const searchDoctors = async (params) => {
 
 export const searchPatients = (params) => getPatients(params);
 
+const SEARCH_DELAY_MS = 500;
+
 /** Suggestions for a name typed by the user. `searchFn` must be stable between renders. */
 export const useNameSearch = (searchFn) => {
     const [term, setTerm] = useState('');
+    const [query, setQuery] = useState('');
     const [results, setResults] = useState([]);
     const [isSearching, setIsSearching] = useState(false);
-    const debouncedTerm = useDebounce(term, 500);
 
     useEffect(() => {
-        const search = async () => {
-            if (debouncedTerm.length < 2) {
-                setResults([]);
-                return;
-            }
-            setIsSearching(true);
-            try {
-                setResults(await searchFn({ name: debouncedTerm }));
-            } catch (error) {
-                setResults([]);
-            }
+        if (query.length < 2) {
+            setResults([]);
             setIsSearching(false);
+            return undefined;
+        }
+
+        let isCurrent = true;
+        const timer = setTimeout(async () => {
+            setIsSearching(true);
+            const found = await searchFn({ name: query }).catch(() => []);
+            if (!isCurrent) return;
+            setResults(found);
+            setIsSearching(false);
+        }, SEARCH_DELAY_MS);
+
+        return () => {
+            isCurrent = false;
+            clearTimeout(timer);
         };
+    }, [query, searchFn]);
 
-        search();
-    }, [debouncedTerm, searchFn]);
+    const type = (value) => {
+        setTerm(value);
+        setQuery(value);
+    };
 
-    const clearResults = () => setResults([]);
+    /** Shows the chosen name, or nothing, without searching for it. */
+    const choose = (name) => {
+        setTerm(name);
+        setQuery('');
+    };
 
-    return { term, setTerm, results, clearResults, isSearching };
+    return { term, type, choose, results, isSearching };
 };

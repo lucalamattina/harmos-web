@@ -7,6 +7,8 @@ export const AuthContext = createContext(null);
 export const AuthProvider = ({ children }) => {
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
+    const [sessionCheckFailed, setSessionCheckFailed] = useState(false);
+    const [loggedOut, setLoggedOut] = useState(false);
     const [isAdmin, setIsAdmin] = useState(false);
     const [currentUser, setCurrentUser] = useState(null);
     const navigate = useNavigate();
@@ -32,66 +34,55 @@ export const AuthProvider = ({ children }) => {
         }
     }, []);
 
-    useEffect(() => {
-        const initializeAuth = async () => {
-            const token = localStorage.getItem('token');
-            if (token) {
-                try {
-                    await fetchCurrentUser();
-                    setIsAuthenticated(true);
-                } catch (error) {
-                    localStorage.removeItem('token');
-                    setIsAuthenticated(false);
-                    setIsAdmin(false);
-                    setCurrentUser(null);
-                }
-            } else {
-                setIsAuthenticated(false);
-                setIsAdmin(false);
-                setCurrentUser(null);
-            }
-            setIsLoading(false);
-        };
-
-        initializeAuth();
-        localStorage.removeItem('scheduler_errors');
-
-        const handleLogout = () => {
-            setIsAuthenticated(false);
-            setIsAdmin(false);
-            setCurrentUser(null);
-            navigate('/login', { replace: true });
-        };
-
-        window.addEventListener('auth-logout', handleLogout);
-
-        return () => {
-            window.removeEventListener('auth-logout', handleLogout);
-        };
-    }, [navigate, fetchCurrentUser]);
-
-    const login = async (token) => {
-        try {
-            localStorage.setItem('token', token);
-            await fetchCurrentUser();
-            setIsAuthenticated(true);
-            navigate('/', { replace: true });
-        } catch (error) {
-            localStorage.removeItem('token');
-            setIsAuthenticated(false);
-            setIsAdmin(false);
-            setCurrentUser(null);
-            throw error;
-        }
-    };
-
-    const logout = () => {
+    const clearSession = useCallback(() => {
         localStorage.removeItem('token');
         localStorage.removeItem('refreshToken');
         setIsAuthenticated(false);
         setIsAdmin(false);
         setCurrentUser(null);
-        navigate('/login', { replace: true });
+        setSessionCheckFailed(false);
+    }, []);
+
+    const checkSession = useCallback(async () => {
+        if (!localStorage.getItem('token')) {
+            clearSession();
+            return;
+        }
+        try {
+            await fetchCurrentUser();
+            setIsAuthenticated(true);
+            setSessionCheckFailed(false);
+        } catch (error) {
+            if (error.response?.status === 401) clearSession();
+            else setSessionCheckFailed(true);
+        }
+    }, [clearSession, fetchCurrentUser]);
+
+    useEffect(() => {
+        window.addEventListener('auth-logout', clearSession);
+        checkSession().then(() => setIsLoading(false));
+        localStorage.removeItem('scheduler_errors');
+
+        return () => window.removeEventListener('auth-logout', clearSession);
+    }, [checkSession, clearSession]);
+
+    const login = async (token, destination = '/') => {
+        try {
+            localStorage.setItem('token', token);
+            await fetchCurrentUser();
+            setIsAuthenticated(true);
+            setSessionCheckFailed(false);
+            setLoggedOut(false);
+            navigate(destination, { replace: true });
+        } catch (error) {
+            clearSession();
+            throw error;
+        }
+    };
+
+    const logout = () => {
+        setLoggedOut(true);
+        clearSession();
     };
 
     if (isLoading) {
@@ -101,6 +92,9 @@ export const AuthProvider = ({ children }) => {
     return (
         <AuthContext.Provider value={{ 
             isAuthenticated, 
+            sessionCheckFailed,
+            checkSession,
+            loggedOut,
             isAdmin, 
             currentUser,
             setCurrentUser,
