@@ -408,6 +408,31 @@ describe('AdminPanel – delete and assign', () => {
         expect(userRequests()).toHaveLength(1);
     });
 
+    test('warns that schedules and announcements are deleted with the user', async () => {
+        await renderPanel();
+        const confirmDialog = await openUserAction('Eliminar usuario', 1);
+        expect(within(confirmDialog).getByRole('alert')).toHaveTextContent(
+            'También se eliminan sus horarios y sus anuncios. Esta acción no se puede deshacer.'
+        );
+    });
+
+    test('explains in the dialog why a user with reports cannot be deleted', async () => {
+        const error = 'No se puede eliminar este usuario porque tiene informes.';
+        api.delete.mockRejectedValue({ response: { status: 409, data: { error } } });
+        await renderPanel();
+        await openUserAction('Eliminar usuario', 1);
+        await acceptConfirm('¿Seguro que querés eliminar a Leo Gil?');
+        expect(await within(screen.getByRole('dialog')).findByText(error)).toBeInTheDocument();
+    });
+
+    test('a server error on delete keeps the generic message', async () => {
+        api.delete.mockRejectedValue({ response: { status: 500, data: { error: 'An unexpected error occurred' } } });
+        await renderPanel();
+        await openUserAction('Eliminar usuario', 1);
+        await acceptConfirm('¿Seguro que querés eliminar a Leo Gil?');
+        expect(await within(screen.getByRole('dialog')).findByText('Error al eliminar usuario')).toBeInTheDocument();
+    });
+
     test('assigns a specialty and keeps it chosen for the next user', async () => {
         await renderPanel();
         const form = await openUserAction('Asignar especialidad', 0);
@@ -524,5 +549,14 @@ describe('AdminPanel – specialties', () => {
         await openSpecialty('Fonoaudiología', 1);
         await acceptConfirm('¿Seguro que querés eliminar la especialidad Fonoaudiología?');
         expect(await screen.findByText('Error al eliminar especialidad')).toBeInTheDocument();
+    });
+
+    test('explains in the dialog why a specialty with reports cannot be deleted', async () => {
+        const error = 'No se puede eliminar esta especialidad porque tiene informes.';
+        api.delete.mockRejectedValue({ response: { status: 409, data: { error } } });
+        await renderPanel();
+        await openSpecialty('Fonoaudiología', 1);
+        await acceptConfirm('¿Seguro que querés eliminar la especialidad Fonoaudiología?');
+        expect(await within(screen.getByRole('dialog')).findByText(error)).toBeInTheDocument();
     });
 });

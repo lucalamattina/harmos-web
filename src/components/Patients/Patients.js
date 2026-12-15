@@ -148,6 +148,7 @@ const Patients = () => {
         confirm({
             title: 'Eliminar paciente',
             message: `¿Seguro que querés eliminar a ${patient.firstName} ${patient.lastName}?`,
+            warning: 'También se eliminan sus horarios y sus informes. Esta acción no se puede deshacer.',
             onConfirm: async () => {
                 try {
                     await api.delete(`/api/patients/${patient.id}`);

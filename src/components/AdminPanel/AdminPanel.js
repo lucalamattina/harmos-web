@@ -4,6 +4,7 @@ import { FaPlus } from 'react-icons/fa';
 import api from '../../api/api';
 import { AuthContext } from '../../context/AuthContext';
 import { useConfirm } from '../../context/ConfirmContext';
+import { parseApiError } from '../../utils/apiErrors';
 import { useMobileDetection } from '../../hooks/useMobileDetection';
 import { Forbidden } from '../ErrorPages';
 import FilterCard from '../FilterCard/FilterCard';
@@ -20,6 +21,11 @@ import { useSpecialties } from './useSpecialties';
 import { useSpecialtyForm } from './useSpecialtyForm';
 import { useUserForm } from './useUserForm';
 import './AdminPanel.css';
+
+const deleteError = (err, fallback) => {
+    const { message, status } = parseApiError(err, fallback);
+    return new Error(status === 409 ? message : fallback);
+};
 
 const AdminPanel = () => {
     const { isAdmin } = useContext(AuthContext);
@@ -55,13 +61,14 @@ const AdminPanel = () => {
         confirm({
             title: 'Eliminar usuario',
             message: `¿Seguro que querés eliminar a ${user.name}?`,
+            warning: 'También se eliminan sus horarios y sus anuncios. Esta acción no se puede deshacer.',
             onConfirm: async () => {
                 try {
                     await api.delete(`/api/users/${user.id}`);
-                    fetchUsers(0);
                 } catch (err) {
-                    setError('Error al eliminar usuario');
+                    throw deleteError(err, 'Error al eliminar usuario');
                 }
+                fetchUsers(0);
             },
         });
     };
@@ -73,10 +80,10 @@ const AdminPanel = () => {
             onConfirm: async () => {
                 try {
                     await api.delete(`/api/specialties/${specialty.id}`);
-                    fetchSpecialties();
                 } catch (err) {
-                    setError('Error al eliminar especialidad');
+                    throw deleteError(err, 'Error al eliminar especialidad');
                 }
+                fetchSpecialties();
             },
         });
     };
