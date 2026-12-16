@@ -1,13 +1,16 @@
+import { act } from '@testing-library/react';
+
 jest.mock('./App', () => () => <p>App content</p>);
 
-test('renders nothing on the page besides the app', () => {
-    jest.spyOn(console, 'error').mockImplementation(() => {});
+test('renders nothing on the page besides the app, without React warnings', () => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
     const root = document.createElement('div');
     root.id = 'root';
     document.body.appendChild(root);
 
-    require('./index');
+    act(() => { require('./index'); });
 
     expect(root).toHaveTextContent(/^App content$/);
-    console.error.mockRestore();
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
 });
