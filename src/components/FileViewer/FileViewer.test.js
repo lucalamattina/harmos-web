@@ -1,9 +1,11 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { TextDecoder, TextEncoder } from 'util';
 import FileViewer from './FileViewer';
+import { openPdf } from './openPdf';
 
 jest.mock('../../api/api', () => ({ __esModule: true, default: { get: jest.fn() } }));
+jest.mock('./openPdf', () => ({ openPdf: jest.fn() }));
 
 const URL = 'https://files.example.com/view';
 const DOWNLOAD_URL = 'https://files.example.com/download';
@@ -25,11 +27,42 @@ const respondWith = (bytes, ok = true) => {
     });
 };
 
+const pdfPage = (pageNumber, draw = () => Promise.resolve()) => ({
+    pageNumber,
+    getViewport: ({ scale }) => ({ width: 600 * scale, height: 800 * scale }),
+    render: jest.fn(() => ({ promise: draw(), cancel: jest.fn() })),
+});
+
+const openPdfWith = (loadPages) => {
+    const close = jest.fn();
+    openPdf.mockResolvedValue({ loadPages, close });
+    return close;
+};
+
+// jsdom has no layout: every element is 300px wide, and near the screen unless told otherwise.
+let nearScreen;
+class FakeResizeObserver {
+    constructor(callback) { this.callback = callback; }
+    observe() { this.callback([{ contentRect: { width: 300 } }]); }
+    disconnect() {}
+}
+class FakeIntersectionObserver {
+    constructor(callback) { this.callback = callback; }
+    observe() { this.callback([{ isIntersecting: nearScreen }]); }
+    disconnect() {}
+}
+
 const originals = { matchMedia: window.matchMedia, fetch: global.fetch, TextDecoder: global.TextDecoder };
+const { ResizeObserver, IntersectionObserver } = window;
 
 beforeEach(() => {
     setTouchDevice(false);
     global.TextDecoder = TextDecoder;
+    nearScreen = true;
+    window.ResizeObserver = FakeResizeObserver;
+    window.IntersectionObserver = FakeIntersectionObserver;
+    jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({});
+    openPdfWith(() => Promise.resolve([pdfPage(1)]));
     respondWith(new TextEncoder().encode('Evolución del paciente'));
     jest.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -38,6 +71,7 @@ afterEach(() => {
     window.matchMedia = originals.matchMedia;
     global.fetch = originals.fetch;
     global.TextDecoder = originals.TextDecoder;
+    Object.assign(window, { ResizeObserver, IntersectionObserver });
     jest.restoreAllMocks();
 });
 
@@ -52,6 +86,7 @@ describe('a single download button', () => {
             setTouchDevice(isTouch);
             renderViewer({ fileData: fileNamed(filename) });
             if (filename === 'a.txt') await screen.findByText('Evolución del paciente');
+            if (filename === 'a.pdf' && isTouch) await screen.findByRole('img', { name: 'Página 1 de 1' });
 
             expect(downloadButtons()).toHaveLength(1);
         }
@@ -83,16 +118,6 @@ describe('preview by file type', () => {
         renderViewer({ fileData: fileNamed('Informe.PDF') });
 
         expect(screen.getByTitle('Visualizador de Informe.PDF')).toHaveAttribute('src', `${URL}#toolbar=0&navpanes=0`);
-    });
-
-    test('a PDF opens in another tab on touch devices', () => {
-        setTouchDevice(true);
-        renderViewer({ fileData: fileNamed('a.pdf') });
-
-        const link = screen.getByRole('link', { name: 'Abrir PDF' });
-        expect(link).toHaveAttribute('href', URL);
-        expect(link).toHaveAttribute('target', '_blank');
-        expect(screen.queryByTitle('Visualizador de a.pdf')).not.toBeInTheDocument();
     });
 
     test.each(['a.doc', 'a.docx', 'a.xls', 'a.xlsx', 'a.ppt', 'a.pptx'])('%s uses the Office viewer', (filename) => {
@@ -144,6 +169,63 @@ describe('preview by file type', () => {
         renderViewer({ fileData: fileNamed(filename) });
 
         expect(screen.getByText('Vista previa no disponible')).toBeInTheDocument();
+    });
+});
+
+describe('a PDF on touch devices', () => {
+    beforeEach(() => setTouchDevice(true));
+
+    test('shows every page inside the viewer', async () => {
+        const pages = [pdfPage(1), pdfPage(2), pdfPage(3)];
+        openPdfWith(() => Promise.resolve(pages));
+        renderViewer({ fileData: fileNamed('a.pdf') });
+        expect(screen.getByText('Cargando documento...')).toBeInTheDocument();
+
+        expect(await screen.findByRole('img', { name: 'Página 1 de 3' })).toBeInTheDocument();
+        expect(screen.getByRole('img', { name: 'Página 3 de 3' })).toBeInTheDocument();
+        expect(openPdf).toHaveBeenCalledWith(URL);
+        pages.forEach((page) => expect(page.render).toHaveBeenCalledTimes(1));
+        expect(screen.queryByText('Cargando documento...')).not.toBeInTheDocument();
+        expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    });
+
+    test('fits the page to the width of the viewer', async () => {
+        const page = pdfPage(1);
+        openPdfWith(() => Promise.resolve([page]));
+        renderViewer({ fileData: fileNamed('a.pdf') });
+        await screen.findByRole('img', { name: 'Página 1 de 1' });
+
+        expect(page.render.mock.calls[0][0].viewport).toEqual({ width: 300, height: 400 });
+    });
+
+    test('does not draw the pages far from the screen', async () => {
+        nearScreen = false;
+        const page = pdfPage(1);
+        openPdfWith(() => Promise.resolve([page]));
+        renderViewer({ fileData: fileNamed('a.pdf') });
+        await waitFor(() => expect(screen.queryByText('Cargando documento...')).not.toBeInTheDocument());
+
+        expect(page.render).not.toHaveBeenCalled();
+    });
+
+    test.each([
+        ['cannot be loaded', () => Promise.reject(new Error('HTTP 404'))],
+        ['has a page that cannot be drawn', () => Promise.resolve([pdfPage(1, () => Promise.reject(new Error('bad page')))])],
+    ])('says so when it %s, and can still be downloaded', async (_, loadPages) => {
+        openPdfWith(loadPages);
+        renderViewer({ fileData: fileNamed('a.pdf') });
+
+        expect(await screen.findByText('No se pudo mostrar el PDF')).toBeInTheDocument();
+        expect(downloadButtons()).toHaveLength(1);
+    });
+
+    test('is closed with the viewer', async () => {
+        const close = openPdfWith(() => Promise.resolve([pdfPage(1)]));
+        const { unmount } = renderViewer({ fileData: fileNamed('a.pdf') });
+        await screen.findByRole('img', { name: 'Página 1 de 1' });
+
+        unmount();
+        expect(close).toHaveBeenCalledTimes(1);
     });
 });
 

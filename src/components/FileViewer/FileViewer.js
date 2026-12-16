@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, Button, Spinner, Alert } from 'react-bootstrap';
-import { FaDownload, FaExternalLinkAlt, FaTimes } from 'react-icons/fa';
+import { Modal, Button, Alert } from 'react-bootstrap';
+import { FaDownload, FaTimes } from 'react-icons/fa';
 import { triggerDownload } from '../../utils/reportFiles';
 import { canEmbedPdf, decodeText, fileKind } from './fileKinds';
+import PdfPages from './PdfPages';
+import { Loading, Message } from './ViewerStatus';
 import './FileViewer.css';
 
 const OFFICE_VIEWER_URL = 'https://view.officeapps.live.com/op/embed.aspx?src=';
@@ -10,21 +12,6 @@ const OFFICE_VIEWER_URL = 'https://view.officeapps.live.com/op/embed.aspx?src=';
 const PDF_OPTIONS = '#toolbar=0&navpanes=0';
 
 const viewUrl = (file) => file.embed_url || file.direct_url || file.url;
-
-const Loading = ({ children }) => (
-    <div className="file-viewer-loading">
-        <Spinner animation="border" variant="primary" />
-        <p>{children}</p>
-    </div>
-);
-
-const Message = ({ icon = 'bi-file-earmark-text', title, children }) => (
-    <div className="file-viewer-message">
-        <i className={`bi ${icon}`} aria-hidden="true"></i>
-        <h5>{title}</h5>
-        {children}
-    </div>
-);
 
 const FramePreview = ({ src, filename }) => {
     const [loading, setLoading] = useState(true);
@@ -36,18 +23,11 @@ const FramePreview = ({ src, filename }) => {
     );
 };
 
-const PdfPreview = ({ file }) => {
-    if (canEmbedPdf()) return <FramePreview src={viewUrl(file) + PDF_OPTIONS} filename={file.filename} />;
-    return (
-        <Message icon="bi-file-earmark-pdf" title="Documento PDF">
-            <p>Se abre en otra pestaña para que puedas leerlo completo.</p>
-            <a className="btn btn-primary" href={viewUrl(file)} target="_blank" rel="noopener noreferrer">
-                <FaExternalLinkAlt className="me-2" aria-hidden="true" />
-                Abrir PDF
-            </a>
-        </Message>
-    );
-};
+const PdfPreview = ({ file }) => (
+    canEmbedPdf()
+        ? <FramePreview src={viewUrl(file) + PDF_OPTIONS} filename={file.filename} />
+        : <PdfPages url={viewUrl(file)} />
+);
 
 const ImagePreview = ({ file }) => {
     const [failed, setFailed] = useState(false);
