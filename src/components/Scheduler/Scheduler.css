@@ -12,10 +12,6 @@
     .rbc-time-view .rbc-time-header .rbc-header {
         display: block !important;
     }
-    
-    .rbc-time-view .rbc-time-content .rbc-day-slot {
-        display: block !important;
-    }
 }
 
 .scheduler{
