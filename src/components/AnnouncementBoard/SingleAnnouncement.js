@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Container, Card, Spinner, Button } from 'react-bootstrap';
+import { Container, Card, Button } from 'react-bootstrap';
 import { FaArrowLeft, FaCalendarAlt, FaUser, FaTags, FaSearch, FaExclamationCircle } from 'react-icons/fa';
 import { StatusPage } from '../ErrorPages';
 import api from '../../api/api';
@@ -8,6 +8,7 @@ import { formatDate } from '../../utils/dateUtils';
 import AnnouncementModal from './AnnouncementModal';
 import { formatSpecialties, hideBrokenImage, imageUrl } from './attachments';
 import './AnnouncementBoard.css';
+import PageLoader from '../PageLoader/PageLoader';
 
 const MAX_IMAGES = 3;
 
@@ -121,15 +122,7 @@ const SingleAnnouncement = () => {
     }, [id]);
 
     if (loading) {
-        return (
-            <Container className="announcement">
-                <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '400px' }}>
-                    <Spinner animation="border" role="status">
-                        <span className="visually-hidden">Cargando...</span>
-                    </Spinner>
-                </div>
-            </Container>
-        );
+        return <PageLoader />;
     }
 
     const backToAnnouncements = [{ label: 'Volver a anuncios', icon: FaArrowLeft, onClick: () => navigate('/') }];

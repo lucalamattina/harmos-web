@@ -6,6 +6,7 @@ import { PATIENT_SORT } from '../../api/patients';
 import { getTokenUserId } from '../../utils/auth';
 import { AuthContext } from '../../context/AuthContext';
 import './Profile.css';
+import PageLoader from '../PageLoader/PageLoader';
 
 const Profile = () => {
     const { isAdmin } = useContext(AuthContext);
@@ -83,15 +84,7 @@ const Profile = () => {
     }, [fetchMyPatients, isAdmin]);
 
     if (loading) {
-        return (
-            <Container className="profile-container">
-                <div className="text-center">
-                    <div className="spinner-border text-primary" role="status">
-                        <span className="visually-hidden">Cargando...</span>
-                    </div>
-                </div>
-            </Container>
-        );
+        return <PageLoader />;
     }
 
     return (

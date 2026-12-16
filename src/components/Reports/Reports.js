@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext, useMemo } from 'react';
-import { Button, Container, Spinner, Alert } from "react-bootstrap";
+import { Button, Container, Alert } from "react-bootstrap";
 import { FaPlus } from 'react-icons/fa';
 import api from '../../api/api';
 import { AuthContext } from '../../context/AuthContext';
@@ -16,6 +16,7 @@ import ReportList from './ReportList';
 import { useReportLookups } from './useReportLookups';
 import { useReports } from './useReports';
 import './Reports.css';
+import PageLoader from '../PageLoader/PageLoader';
 
 const Reports = () => {
     const { isAdmin, currentUser: user } = useContext(AuthContext);
@@ -144,11 +145,7 @@ const Reports = () => {
     };
 
     if (loading) {
-        return (
-            <Container className="d-flex justify-content-center align-items-center" style={{ minHeight: '200px' }}>
-                <Spinner animation="border" variant="primary" />
-            </Container>
-        );
+        return <PageLoader />;
     }
 
     return (
