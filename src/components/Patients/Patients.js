@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { Button, Container, Spinner, Card, Alert, Form } from "react-bootstrap";
+import { Button, Container, Card, Alert, Form } from "react-bootstrap";
 import { FaExclamationCircle, FaPlus } from 'react-icons/fa';
 import api from '../../api/api';
 import { isForbiddenError, PERMISSION_DENIED_MESSAGE } from '../../utils/apiErrors';
@@ -22,6 +22,7 @@ import { usePatientLookups } from './usePatientLookups';
 import { usePatientReports } from './usePatientReports';
 import { usePatients } from './usePatients';
 import './Patients.css';
+import PageLoader from '../PageLoader/PageLoader';
 
 const Patients = () => {
     const { isAdmin, currentUser } = useContext(AuthContext);
@@ -202,15 +203,7 @@ const Patients = () => {
         onDelete: handleDeletePatient,
     };
 
-    if (loading) return (
-        <Container className="d-flex justify-content-center align-items-center" style={{ minHeight: '200px' }}>
-            <div className="text-center">
-                <Spinner animation="border" role="status" variant="primary">
-                    <span className="visually-hidden">Cargando...</span>
-                </Spinner>
-            </div>
-        </Container>
-    );
+    if (loading) return <PageLoader />;
     if (error) return (
         <Container className="d-flex justify-content-center align-items-center" style={{ minHeight: '200px' }}>
             <div className="text-center text-danger">

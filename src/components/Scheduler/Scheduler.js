@@ -20,6 +20,7 @@ import { useCardLabel } from './useCardLabel';
 import { useNewSchedule } from './useNewSchedule';
 import { useScheduleFilters } from './useScheduleFilters';
 import { useSchedules } from './useSchedules';
+import PageLoader from '../PageLoader/PageLoader';
 
 const currentMonday = () => startOfWeek(new Date(), { weekStartsOn: 1 });
 
@@ -93,16 +94,7 @@ const Scheduler = () => {
     };
 
     if (!isInitialized) {
-        return (
-            <Container className="d-flex justify-content-center align-items-center" style={{ minHeight: '200px' }}>
-                <div className="text-center">
-                    <div className="spinner-border text-primary" role="status">
-                        <span className="visually-hidden">Cargando...</span>
-                    </div>
-                    <p className="mt-2 mb-0">Inicializando vista...</p>
-                </div>
-            </Container>
-        );
+        return <PageLoader />;
     }
 
     return (

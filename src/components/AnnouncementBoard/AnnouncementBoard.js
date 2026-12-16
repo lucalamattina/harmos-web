@@ -1,6 +1,6 @@
 import './AnnouncementBoard.css';
 import React, { useContext } from 'react';
-import { Button, Container, Spinner } from 'react-bootstrap';
+import { Button, Container } from 'react-bootstrap';
 import { FaPlus } from 'react-icons/fa';
 import api from '../../api/api';
 import { AuthContext } from '../../context/AuthContext';
@@ -11,6 +11,7 @@ import AnnouncementCard from './AnnouncementCard';
 import AnnouncementFormModal from './AnnouncementFormModal';
 import { useAnnouncementForm } from './useAnnouncementForm';
 import { useAnnouncements } from './useAnnouncements';
+import PageLoader from '../PageLoader/PageLoader';
 
 const AnnouncementBoard = () => {
     const { isAdmin, currentUser } = useContext(AuthContext);
@@ -46,15 +47,7 @@ const AnnouncementBoard = () => {
         });
     };
 
-    if (loading) return (
-        <Container className="d-flex justify-content-center align-items-center" style={{ minHeight: '200px' }}>
-            <div className="text-center">
-                <Spinner animation="border" role="status" variant="primary">
-                    <span className="visually-hidden">Cargando...</span>
-                </Spinner>
-            </div>
-        </Container>
-    );
+    if (loading) return <PageLoader />;
     if (error) return (
         <Container className="d-flex justify-content-center align-items-center" style={{ minHeight: '200px' }}>
             <div className="text-center text-danger">
