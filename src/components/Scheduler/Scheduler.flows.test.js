@@ -188,14 +188,14 @@ describe('Scheduler – loading', () => {
 });
 
 describe('Scheduler – filters', () => {
-    test('picking a patient filters by id and typing again drops it', async () => {
+    test('picking a patient filters by id and removing the chip drops it', async () => {
         await renderAs();
         await pickResult('Buscar por nombre de paciente...', 'Juan', 'Juan Gómez');
         await waitFor(() => expect(lastParams()).toEqual({ patientId: 5 }));
-        expect(getPatients).toHaveBeenCalledWith({ name: 'Juan' });
-        expect(screen.getByText('Seleccionado: Juan Gómez')).toBeInTheDocument();
+        expect(getPatients.mock.calls[0][0].get('name')).toBe('Juan');
+        expect(screen.getByText('Juan Gómez', { selector: '.filter-chip-label' })).toBeInTheDocument();
 
-        fireEvent.change(screen.getByPlaceholderText('Buscar por nombre de paciente...'), { target: { value: 'J' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Quitar filtro de paciente' }));
         await waitFor(() => expect(lastParams()).toEqual({}));
     });
 
@@ -212,7 +212,7 @@ describe('Scheduler – filters', () => {
         await renderAs();
         await pickResult('Buscar por nombre de terapeuta...', 'Diego', 'Diego Sosa (diego@harmos.example.com)');
         await waitFor(() => expect(lastParams()).toEqual({ doctorId: 7 }));
-        expect(screen.getByText('Seleccionado: Diego Sosa')).toBeInTheDocument();
+        expect(screen.getByText('Diego Sosa', { selector: '.filter-chip-label' })).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: /Diego Sin Rol/ })).not.toBeInTheDocument();
     });
 
@@ -222,7 +222,7 @@ describe('Scheduler – filters', () => {
         await waitFor(() => expect(lastParams()).toEqual({ doctorId: 7 }));
         fireEvent.click(screen.getByRole('button', { name: 'Solo los míos' }));
         await waitFor(() => expect(lastParams()).toEqual({ doctorId: 99 }));
-        expect(screen.queryByText('Seleccionado: Diego Sosa')).not.toBeInTheDocument();
+        expect(screen.queryByText('Diego Sosa', { selector: '.filter-chip-label' })).not.toBeInTheDocument();
 
         fireEvent.click(screen.getAllByRole('button', { name: 'Quitar filtro de mis horarios' })[0]);
         await waitFor(() => expect(lastParams()).toEqual({}));
@@ -247,9 +247,10 @@ describe('Scheduler – filters', () => {
         expect(searchRequest).toHaveBeenCalledTimes(1);
     });
 
-    test('typing the same name again after picking searches again', async () => {
+    test('typing the same name again after removing the chip searches again', async () => {
         await renderAs();
         await pickResult('Buscar por nombre de paciente...', 'Juan', 'Juan Gómez');
+        fireEvent.click(screen.getByRole('button', { name: 'Quitar filtro de paciente' }));
         fireEvent.change(screen.getByPlaceholderText('Buscar por nombre de paciente...'), { target: { value: 'Juan' } });
         expect(await screen.findByRole('button', { name: 'Juan Gómez' }, { timeout: 2000 })).toBeInTheDocument();
     });
@@ -269,10 +270,49 @@ describe('Scheduler – filters', () => {
         expect(screen.queryByRole('button', { name: 'Julia Paz' })).not.toBeInTheDocument();
     });
 
+    test('the collapsed card counts and shows both chips', async () => {
+        await renderAs();
+        await pickResult('Buscar por nombre de paciente...', 'Juan', 'Juan Gómez');
+        await pickResult('Buscar por nombre de terapeuta...', 'Diego', 'Diego Sosa (diego@harmos.example.com)');
+        fireEvent.click(screen.getByRole('button', { name: 'Filtros' }));
+        expect(screen.getByRole('button', { name: 'Filtros (2)' })).toBeInTheDocument();
+        const summary = within(document.querySelector('.filter-card-summary'));
+        expect(summary.getByText('Juan Gómez')).toBeInTheDocument();
+        fireEvent.click(summary.getByRole('button', { name: 'Quitar filtro de terapeuta' }));
+        await waitFor(() => expect(lastParams()).toEqual({ patientId: 5 }));
+    });
+
+    test('"Solo los míos" over a chosen therapist does not steal the focus later', async () => {
+        await renderAs();
+        await pickResult('Buscar por nombre de terapeuta...', 'Diego', 'Diego Sosa (diego@harmos.example.com)');
+        fireEvent.click(screen.getByRole('button', { name: 'Solo los míos' }));
+        expect(screen.getByRole('button', { name: 'Quitar filtro de mis horarios' })).toHaveFocus();
+
+        const clear = screen.getByRole('button', { name: 'Limpiar filtros' });
+        clear.focus();
+        fireEvent.click(clear);
+        expect(clear).toHaveFocus();
+    });
+
+    test.each(['Limpiar filtros', 'Solo los míos'])('"%s" drops a half-typed name', async (button) => {
+        await renderAs();
+        const doctorField = () => screen.getByPlaceholderText('Buscar por nombre de terapeuta...');
+        fireEvent.change(doctorField(), { target: { value: 'Di' } });
+        const patientField = screen.getByPlaceholderText('Buscar por nombre de paciente...');
+        fireEvent.change(patientField, { target: { value: 'Ju' } });
+        fireEvent.click(screen.getByRole('button', { name: button }));
+        if (button === 'Solo los míos') {
+            fireEvent.click(screen.getByRole('button', { name: 'Quitar filtro de mis horarios' }));
+        }
+        expect(doctorField()).toHaveValue('');
+        expect(patientField).toHaveValue(button === 'Limpiar filtros' ? '' : 'Ju');
+    });
+
     test('"Limpiar filtros" clears both pickers', async () => {
         await renderAs();
         await pickResult('Buscar por nombre de paciente...', 'Juan', 'Juan Gómez');
-        await waitFor(() => expect(lastParams()).toEqual({ patientId: 5 }));
+        await pickResult('Buscar por nombre de terapeuta...', 'Diego', 'Diego Sosa (diego@harmos.example.com)');
+        await waitFor(() => expect(lastParams()).toEqual({ patientId: 5, doctorId: 7 }));
         fireEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
         await waitFor(() => expect(lastParams()).toEqual({}));
         expect(screen.getByPlaceholderText('Buscar por nombre de paciente...')).toHaveValue('');

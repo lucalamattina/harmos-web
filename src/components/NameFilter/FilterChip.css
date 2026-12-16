@@ -8,7 +8,7 @@
     font-size: 0.875rem;
 }
 
-.mine-chip {
+.filter-chip {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
@@ -19,9 +19,23 @@
     padding: 0.15rem 0.35rem 0.15rem 0.7rem;
     font-size: 0.875rem;
     font-weight: 500;
+    max-width: 100%;
 }
 
-.mine-chip button {
+.filter-chip-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.filter-chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.filter-chip button {
+    flex-shrink: 0;
     min-height: 0;
     min-width: 0;
     border: none;
@@ -31,15 +45,16 @@
     line-height: 1;
 }
 
-.mine-chip-box {
+.filter-chip-box {
     display: flex;
     align-items: center;
     padding-top: 0.2rem;
     padding-bottom: 0.2rem;
+    min-width: 0;
 }
 
 @media (pointer: coarse) {
-    .mine-chip button {
+    .filter-chip button {
         min-width: 32px;
         min-height: 32px;
         margin: -0.25rem -0.2rem -0.25rem 0;

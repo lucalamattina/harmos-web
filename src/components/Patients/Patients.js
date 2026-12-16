@@ -8,7 +8,7 @@ import { useConfirm } from '../../context/ConfirmContext';
 import { useMobileDetection, useCardLayout } from '../../hooks/useMobileDetection';
 import { useReportFile } from '../../hooks/useReportFile';
 import FileViewer from '../FileViewer/FileViewer';
-import { MineChip } from '../MineFilter/MineFilter';
+import { FilterChipList } from '../NameFilter/FilterChip';
 import FilterCard from '../FilterCard/FilterCard';
 import LoadError from '../LoadError/LoadError';
 import Pagination from '../Pagination/Pagination';
@@ -40,6 +40,8 @@ const Patients = () => {
         error,
         filters,
         setFilter,
+        doctorSearch,
+        therapistChip,
         showMineChip,
         changeOnlyMine,
         activeFilterCount,
@@ -83,12 +85,6 @@ const Patients = () => {
     useEffect(() => {
         setFiltersExpanded(!isMobile);
     }, [isMobile]);
-
-    const mineChipProps = {
-        label: `${currentUser?.name || 'Mis pacientes'} (vos)`,
-        removeLabel: 'Quitar filtro de mis pacientes',
-        onRemove: () => changeOnlyMine(false),
-    };
 
     const startOpening = () => {
         const opening = ++latestOpening.current;
@@ -252,15 +248,14 @@ const Patients = () => {
                         Nuevo paciente
                     </Button>
                 )}
-                summary={showMineChip && <MineChip {...mineChipProps} />}
+                summary={therapistChip && <FilterChipList chips={[therapistChip]} />}
             >
                 <PatientFilters
                     filters={filters}
                     onChange={setFilter}
-                    showMineChip={showMineChip}
-                    canFilterMine={currentUser?.id != null}
-                    onShowMine={() => changeOnlyMine(true)}
-                    mineChipProps={mineChipProps}
+                    doctorSearch={doctorSearch}
+                    therapistChip={therapistChip}
+                    onShowMine={currentUser?.id != null && !showMineChip ? () => changeOnlyMine(true) : undefined}
                     specialties={specialties}
                     statuses={statuses}
                 />

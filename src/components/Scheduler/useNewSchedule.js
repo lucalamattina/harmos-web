@@ -3,7 +3,7 @@ import { createSchedule } from '../../api/api';
 import { apiErrorMessage } from '../../utils/apiErrors';
 import { buildCalendarEvent } from './scheduleEvents';
 import { scheduleTimeError } from './scheduleHours';
-import { searchDoctors, searchPatients, useNameSearch } from './useNameSearch';
+import { searchDoctors, searchPatients, useNameSearch } from '../NameFilter/useNameSearch';
 
 const DAYS_OF_WEEK = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
 const EMPTY = { start: null, end: null, doctor: null, patient: null };

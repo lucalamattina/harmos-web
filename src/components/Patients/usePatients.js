@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import api from '../../api/api';
 import { patientSort } from '../../api/patients';
+import { doctorChip, mineChip } from '../NameFilter/PersonFilters';
+import { searchDoctors, useNameSearch } from '../NameFilter/useNameSearch';
 import { fallbackPage, usePagedRequest } from '../../hooks/usePagedRequest';
 
 const PAGE_SIZE = 10;
-const NO_FILTERS = { name: '', doctor: '', status: '', specialty: '', onlyMine: false };
+const NO_FILTERS = { name: '', doctor: null, status: '', specialty: '', onlyMine: false };
 
 const buildQuery = ({ page, filters: { name, doctor, status, specialty, onlyMine } }, currentUserId, sortDirection) => {
     const params = new URLSearchParams([['page', page], ['size', PAGE_SIZE], ...patientSort(sortDirection)]);
@@ -12,7 +14,7 @@ const buildQuery = ({ page, filters: { name, doctor, status, specialty, onlyMine
     if (onlyMine && currentUserId) {
         params.append('doctorId', currentUserId);
     } else if (doctor) {
-        params.append('doctor', doctor);
+        params.append('doctorId', doctor.id);
     }
     if (status) params.append('status', status);
     if (specialty) params.append('specialty', specialty);
@@ -28,6 +30,7 @@ export const usePatients = ({ isAdmin, currentUser }) => {
     const [sortDirection, setSortDirection] = useState('asc');
     // Admins have no patients or schedules of their own, so they start seeing everyone.
     const { filters, setFilters, request, changePage, reload } = usePagedRequest({ ...NO_FILTERS, onlyMine: !isAdmin });
+    const doctorSearch = useNameSearch(searchDoctors);
     const currentUserId = currentUser?.id;
 
     useEffect(() => {
@@ -60,15 +63,24 @@ export const usePatients = ({ isAdmin, currentUser }) => {
     }, [request, currentUserId, sortDirection, changePage]);
 
     const setFilter = (name, value) => setFilters((prev) => ({ ...prev, [name]: value }));
-    const changeOnlyMine = (value) => setFilters((prev) => ({ ...prev, onlyMine: value, doctor: '' }));
-    const clearFilters = () => setFilters({ ...NO_FILTERS });
+    const changeOnlyMine = (value) => {
+        doctorSearch.choose('');
+        setFilters((prev) => ({ ...prev, onlyMine: value, doctor: null }));
+    };
+    const clearFilters = () => {
+        doctorSearch.choose('');
+        setFilters({ ...NO_FILTERS });
+    };
     const changeSortDirection = (direction) => {
         setSortDirection(direction);
         changePage(0);
     };
 
     const showMineChip = filters.onlyMine && currentUserId != null;
-    const activeFilterCount = [showMineChip || filters.doctor, filters.name, filters.specialty, filters.status]
+    const therapistChip = showMineChip
+        ? mineChip(currentUser, 'pacientes', () => changeOnlyMine(false))
+        : doctorChip(filters.doctor, () => setFilter('doctor', null));
+    const activeFilterCount = [therapistChip, filters.name, filters.specialty, filters.status]
         .filter(Boolean).length;
 
     return {
@@ -78,6 +90,8 @@ export const usePatients = ({ isAdmin, currentUser }) => {
         error,
         filters,
         setFilter,
+        doctorSearch,
+        therapistChip,
         showMineChip,
         changeOnlyMine,
         activeFilterCount,

@@ -10,7 +10,7 @@ import { useMobileDetection } from '../../hooks/useMobileDetection';
 import { apiErrorMessage } from '../../utils/apiErrors';
 import FilterCard from '../FilterCard/FilterCard';
 import LoadError from '../LoadError/LoadError';
-import { MineChip } from '../MineFilter/MineFilter';
+import { FilterChipList } from '../NameFilter/FilterChip';
 import CardLabelSwitch from './CardLabelSwitch';
 import NewScheduleModal from './NewScheduleModal';
 import ScheduleCalendar from './ScheduleCalendar';
@@ -54,12 +54,6 @@ const Scheduler = () => {
     });
     const newSchedule = useNewSchedule({ onCreated: addEvent });
     const [cardLabel, changeCardLabel] = useCardLabel(showMineChip ? 'patient' : 'doctor');
-
-    const mineChipProps = {
-        label: `${currentUser?.name || 'Mis horarios'} (vos)`,
-        removeLabel: 'Quitar filtro de mis horarios',
-        onRemove: () => filters.changeOnlyMine(false),
-    };
 
     const handleSelectSlot = (slot) => {
         if (isAdmin) newSchedule.open(slot);
@@ -108,15 +102,11 @@ const Scheduler = () => {
             <FilterCard
                 expanded={filtersExpanded}
                 onToggle={() => setFiltersExpanded(!filtersExpanded)}
-                activeCount={filters.activeCount}
+                activeCount={filters.activeChips.length}
                 onClear={filters.clear}
-                summary={showMineChip && <MineChip {...mineChipProps} />}
+                summary={filters.activeChips.length > 0 && <FilterChipList chips={filters.activeChips} />}
             >
-                <ScheduleFilters
-                    filters={filters}
-                    canFilterMine={currentUser?.id != null}
-                    mineChipProps={mineChipProps}
-                />
+                <ScheduleFilters filters={filters} canFilterMine={currentUser?.id != null} />
             </FilterCard>
 
             <Card>

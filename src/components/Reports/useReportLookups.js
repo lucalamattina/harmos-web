@@ -13,7 +13,6 @@ const toList = (data) => {
 export const useReportLookups = (isAdmin) => {
     const [patients, setPatients] = useState([]);
     const [specialties, setSpecialties] = useState([]);
-    const [doctors, setDoctors] = useState([]);
 
     useEffect(() => {
         const fetchPatients = async () => {
@@ -46,20 +45,9 @@ export const useReportLookups = (isAdmin) => {
             }
         };
 
-        const fetchDoctors = async () => {
-            try {
-                const response = await api.get('/api/users?page=0&size=1000');
-                setDoctors(toList(response.data));
-            } catch (err) {
-                console.error('Error al cargar doctores:', err);
-                setDoctors([]);
-            }
-        };
-
         fetchPatients();
         fetchSpecialties();
-        fetchDoctors();
     }, [isAdmin]);
 
-    return { patients, specialties, doctors };
+    return { patients, specialties };
 };
