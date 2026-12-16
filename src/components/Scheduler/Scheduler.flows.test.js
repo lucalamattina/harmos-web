@@ -192,7 +192,7 @@ describe('Scheduler – filters', () => {
         await renderAs();
         await pickResult('Buscar por nombre de paciente...', 'Juan', 'Juan Gómez');
         await waitFor(() => expect(lastParams()).toEqual({ patientId: 5 }));
-        expect(getPatients).toHaveBeenCalledWith({ name: 'Juan', size: 20 });
+        expect(getPatients.mock.calls[0][0].get('name')).toBe('Juan');
         expect(screen.getByText('Juan Gómez', { selector: '.filter-chip-label' })).toBeInTheDocument();
 
         fireEvent.click(screen.getByRole('button', { name: 'Quitar filtro de paciente' }));
@@ -280,6 +280,32 @@ describe('Scheduler – filters', () => {
         expect(summary.getByText('Juan Gómez')).toBeInTheDocument();
         fireEvent.click(summary.getByRole('button', { name: 'Quitar filtro de terapeuta' }));
         await waitFor(() => expect(lastParams()).toEqual({ patientId: 5 }));
+    });
+
+    test('"Solo los míos" over a chosen therapist does not steal the focus later', async () => {
+        await renderAs();
+        await pickResult('Buscar por nombre de terapeuta...', 'Diego', 'Diego Sosa (diego@harmos.example.com)');
+        fireEvent.click(screen.getByRole('button', { name: 'Solo los míos' }));
+        expect(screen.getByRole('button', { name: 'Quitar filtro de mis horarios' })).toHaveFocus();
+
+        const clear = screen.getByRole('button', { name: 'Limpiar filtros' });
+        clear.focus();
+        fireEvent.click(clear);
+        expect(clear).toHaveFocus();
+    });
+
+    test.each(['Limpiar filtros', 'Solo los míos'])('"%s" drops a half-typed name', async (button) => {
+        await renderAs();
+        const doctorField = () => screen.getByPlaceholderText('Buscar por nombre de terapeuta...');
+        fireEvent.change(doctorField(), { target: { value: 'Di' } });
+        const patientField = screen.getByPlaceholderText('Buscar por nombre de paciente...');
+        fireEvent.change(patientField, { target: { value: 'Ju' } });
+        fireEvent.click(screen.getByRole('button', { name: button }));
+        if (button === 'Solo los míos') {
+            fireEvent.click(screen.getByRole('button', { name: 'Quitar filtro de mis horarios' }));
+        }
+        expect(doctorField()).toHaveValue('');
+        expect(patientField).toHaveValue(button === 'Limpiar filtros' ? '' : 'Ju');
     });
 
     test('"Limpiar filtros" clears both pickers', async () => {

@@ -259,6 +259,7 @@ describe('desktop behavior', () => {
     };
     const pickPatient = () => pickResult('Buscar por nombre de paciente...', 'Vale', 'Valentina Ortiz');
     const pickDoctor = () => pickResult('Buscar por nombre de terapeuta...', 'Otra', 'Otra terapeuta (otra@harmos.example.com)');
+    const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 700)));
     const rowOf = (title) => screen.findByRole('row', { name: new RegExp(`^${title} `) });
 
     test('first load asks for page 0, newest first, 10 per page', async () => {
@@ -355,15 +356,40 @@ describe('desktop behavior', () => {
         renderAs(false);
         await screen.findByText('Informe 1');
         await pickPatient();
-        expect(getPatients).toHaveBeenCalledWith({ name: 'Vale', doctorId: '42', size: 20 });
+        expect(getPatients.mock.calls[0][0].get('doctorId')).toBe('42');
         await waitFor(() => expect(lastReportsParams().get('patientId')).toBe('5'));
+    });
+
+    test('a 403 shows the error and the next load that works clears it', async () => {
+        renderAs(false);
+        await screen.findByText('Informe 1');
+        reportsError = { response: { status: 403, data: { error: 'No tenés acceso a este paciente' } } };
+        await pickPatient();
+        expect(await screen.findByText('Error al cargar los informes')).toBeInTheDocument();
+
+        reportsError = null;
+        fireEvent.click(screen.getByRole('button', { name: 'Quitar filtro de paciente' }));
+        expect(await screen.findByText('Informe 1')).toBeInTheDocument();
+        expect(screen.queryByText('Error al cargar los informes')).not.toBeInTheDocument();
+    });
+
+    test('a load that works keeps the error of a failed action', async () => {
+        renderAs(true);
+        await screen.findByText('Informe 1');
+        api.delete.mockRejectedValueOnce({ response: { status: 404 } });
+        fireEvent.click(within(await rowOf('Informe 1')).getByTitle('Eliminar'));
+        const before = reportsCalls().length;
+        fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Eliminar' }));
+        await waitFor(() => expect(reportsCalls().length).toBeGreaterThan(before));
+        await settle();
+        expect(screen.getByText('El informe ya no existe.')).toBeInTheDocument();
     });
 
     test('an admin gets every patient as a suggestion', async () => {
         renderAs(true);
         await screen.findByText('Informe 1');
         await pickPatient();
-        expect(getPatients).toHaveBeenCalledWith({ name: 'Vale', size: 20 });
+        expect(getPatients.mock.calls[0][0].has('doctorId')).toBe(false);
     });
 
     test.each([[false], [true]])('"Solo los míos" starts off and filters by the logged user (admin: %s)', async (isAdmin) => {
@@ -391,6 +417,21 @@ describe('desktop behavior', () => {
         const summary = within(document.querySelector('.filter-card-summary'));
         expect(summary.getByText('Valentina Ortiz')).toBeInTheDocument();
         expect(summary.getByText('Mis informes (vos)')).toBeInTheDocument();
+    });
+
+    test.each(['Limpiar filtros', 'Solo los míos'])('"%s" drops a half-typed name', async (button) => {
+        renderAs(true);
+        await screen.findByText('Informe 1');
+        const doctorField = () => screen.getByPlaceholderText('Buscar por nombre de terapeuta...');
+        fireEvent.change(doctorField(), { target: { value: 'Di' } });
+        const patientField = screen.getByPlaceholderText('Buscar por nombre de paciente...');
+        fireEvent.change(patientField, { target: { value: 'Ju' } });
+        fireEvent.click(screen.getByRole('button', { name: button }));
+        if (button === 'Solo los míos') {
+            fireEvent.click(screen.getByRole('button', { name: 'Quitar filtro de mis informes' }));
+        }
+        expect(doctorField()).toHaveValue('');
+        expect(patientField).toHaveValue(button === 'Limpiar filtros' ? '' : 'Ju');
     });
 
     test('clearing filters drops them from the request', async () => {
@@ -554,8 +595,6 @@ describe('desktop behavior', () => {
         await waitFor(() => expect(reportsCalls().length).toBeGreaterThan(before));
         expect(lastReportsParams().get('page')).toBe('0');
     });
-
-    const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 700)));
 
     test('opening the screen asks for the list and each set of options once', async () => {
         renderAs(true);

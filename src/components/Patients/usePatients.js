@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import api from '../../api/api';
 import { patientSort } from '../../api/patients';
-import { doctorChip as buildDoctorChip } from '../NameFilter/PersonFilters';
+import { doctorChip, mineChip } from '../NameFilter/PersonFilters';
 import { searchDoctors, useNameSearch } from '../NameFilter/useNameSearch';
 import { fallbackPage, usePagedRequest } from '../../hooks/usePagedRequest';
 
@@ -77,12 +77,10 @@ export const usePatients = ({ isAdmin, currentUser }) => {
     };
 
     const showMineChip = filters.onlyMine && currentUserId != null;
-    const doctorChip = showMineChip ? {
-        label: `${currentUser.name || 'Mis pacientes'} (vos)`,
-        removeLabel: 'Quitar filtro de mis pacientes',
-        onRemove: () => changeOnlyMine(false),
-    } : buildDoctorChip(filters.doctor, () => setFilter('doctor', null));
-    const activeFilterCount = [doctorChip, filters.name, filters.specialty, filters.status]
+    const therapistChip = showMineChip
+        ? mineChip(currentUser, 'pacientes', () => changeOnlyMine(false))
+        : doctorChip(filters.doctor, () => setFilter('doctor', null));
+    const activeFilterCount = [therapistChip, filters.name, filters.specialty, filters.status]
         .filter(Boolean).length;
 
     return {
@@ -93,7 +91,7 @@ export const usePatients = ({ isAdmin, currentUser }) => {
         filters,
         setFilter,
         doctorSearch,
-        doctorChip,
+        therapistChip,
         showMineChip,
         changeOnlyMine,
         activeFilterCount,

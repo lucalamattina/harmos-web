@@ -14,6 +14,12 @@ export const doctorChip = (doctor, onRemove) => doctor && {
     onRemove,
 };
 
+export const mineChip = (currentUser, noun, onRemove) => ({
+    label: `${currentUser.name || `Mis ${noun}`} (vos)`,
+    removeLabel: `Quitar filtro de mis ${noun}`,
+    onRemove,
+});
+
 export const PatientNameFilter = (props) => (
     <NameFilter
         label="Paciente"

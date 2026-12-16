@@ -4,7 +4,7 @@ import { FilterField } from '../FilterCard/FilterCard';
 import { DoctorNameFilter } from '../NameFilter/PersonFilters';
 import { statusLabel } from './patientStatus';
 
-const PatientFilters = ({ filters, onChange, doctorSearch, doctorChip, onShowMine, specialties, statuses }) => (
+const PatientFilters = ({ filters, onChange, doctorSearch, therapistChip, onShowMine, specialties, statuses }) => (
     <>
         <FilterField>
             <Form.Group>
@@ -26,7 +26,7 @@ const PatientFilters = ({ filters, onChange, doctorSearch, doctorChip, onShowMin
             <DoctorNameFilter
                 search={doctorSearch}
                 onSelect={(doctor) => onChange('doctor', doctor)}
-                chip={doctorChip}
+                chip={therapistChip}
                 onShowMine={onShowMine}
             />
         </FilterField>

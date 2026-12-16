@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { doctorChip, patientChip } from '../NameFilter/PersonFilters';
+import { doctorChip, mineChip, patientChip } from '../NameFilter/PersonFilters';
 import { searchDoctors, searchPatients, useNameSearch } from '../NameFilter/useNameSearch';
 
 export const useScheduleFilters = ({ isAdmin, currentUser }) => {
@@ -7,7 +7,6 @@ export const useScheduleFilters = ({ isAdmin, currentUser }) => {
     const patientSearch = useNameSearch(searchPatients);
     const [selectedDoctor, setSelectedDoctor] = useState(null);
     const [selectedPatient, setSelectedPatient] = useState(null);
-    // Admins have no patients or schedules of their own, so they start seeing everyone.
     const [onlyMine, setOnlyMine] = useState(!isAdmin);
 
     const showMineChip = onlyMine && currentUser?.id != null;
@@ -26,14 +25,11 @@ export const useScheduleFilters = ({ isAdmin, currentUser }) => {
         setOnlyMine(false);
     };
 
-    const mineChip = showMineChip ? {
-        label: `${currentUser.name || 'Mis horarios'} (vos)`,
-        removeLabel: 'Quitar filtro de mis horarios',
-        onRemove: () => changeOnlyMine(false),
-    } : null;
     const chips = {
         patient: patientChip(selectedPatient, () => setSelectedPatient(null)),
-        doctor: mineChip || doctorChip(selectedDoctor, () => setSelectedDoctor(null)),
+        doctor: showMineChip
+            ? mineChip(currentUser, 'horarios', () => changeOnlyMine(false))
+            : doctorChip(selectedDoctor, () => setSelectedDoctor(null)),
     };
     const activeChips = [chips.patient, chips.doctor].filter(Boolean);
 

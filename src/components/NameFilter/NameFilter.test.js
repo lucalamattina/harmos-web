@@ -64,6 +64,24 @@ test('one letter does not search', async () => {
     expect(getPatients).not.toHaveBeenCalled();
 });
 
+test('spaces do not count as letters', async () => {
+    render(<PatientField onChange={() => {}} />);
+    for (const value of ['  ', 'J ']) {
+        type(value);
+        await wait(1000);
+    }
+    expect(getPatients).not.toHaveBeenCalled();
+});
+
+test('suggestions of an earlier name cannot be picked while searching another', async () => {
+    render(<PatientField onChange={() => {}} />);
+    type('Ju');
+    await wait(500);
+    type('Ma');
+    expect(screen.queryByRole('button', { name: 'Juan Gómez' })).not.toBeInTheDocument();
+    expect(screen.getByText('Buscando...')).toBeInTheDocument();
+});
+
 test('removing the chip clears the choice and leaves an empty field', async () => {
     const onChange = jest.fn();
     render(<PatientField onChange={onChange} />);
@@ -76,6 +94,63 @@ test('removing the chip clears the choice and leaves an empty field', async () =
     expect(screen.getByPlaceholderText(PLACEHOLDER)).toHaveValue('');
     await wait(1000);
     expect(getPatients).toHaveBeenCalledTimes(1);
+});
+
+test('says it is searching and then that there are no results', async () => {
+    getPatients.mockResolvedValue([]);
+    render(<PatientField onChange={() => {}} />);
+    type('Xy');
+    expect(screen.getByText('Buscando...')).toBeInTheDocument();
+    await wait(500);
+    expect(screen.getByText('Sin resultados')).toBeInTheDocument();
+    expect(screen.queryByText('Buscando...')).not.toBeInTheDocument();
+});
+
+test('a failed search shows an error and the next one that works replaces it', async () => {
+    getPatients.mockRejectedValueOnce(new Error('boom'));
+    render(<PatientField onChange={() => {}} />);
+    type('Ju');
+    await wait(500);
+    expect(screen.getByText('No se pudo buscar. Probá de nuevo.')).toBeInTheDocument();
+    expect(screen.queryByText('Sin resultados')).not.toBeInTheDocument();
+
+    type('Jua');
+    await wait(500);
+    expect(screen.getByRole('button', { name: 'Juan Gómez' })).toBeInTheDocument();
+});
+
+test.each([
+    ['Escape', () => fireEvent.keyDown(screen.getByPlaceholderText(PLACEHOLDER), { key: 'Escape' })],
+    ['a click outside', () => fireEvent.mouseDown(document.body)],
+    ['focus on another control', () => act(() => screen.getByRole('button', { name: 'Otro' }).focus())],
+])('%s closes the suggestions, and typing opens them again', async (_, close) => {
+    render(<><PatientField onChange={() => {}} /><button type="button">Otro</button></>);
+    type('Ju');
+    await wait(500);
+    expect(screen.getByRole('button', { name: 'Juan Gómez' })).toBeInTheDocument();
+    close();
+    expect(screen.queryByRole('button', { name: 'Juan Gómez' })).not.toBeInTheDocument();
+    expect(screen.getByPlaceholderText(PLACEHOLDER)).toHaveValue('Ju');
+
+    type('Jua');
+    await wait(500);
+    expect(screen.getByRole('button', { name: 'Juan Gómez' })).toBeInTheDocument();
+});
+
+test('focus moves to the chip after picking and back to the field after removing it', async () => {
+    render(<PatientField onChange={() => {}} />);
+    type('Ju');
+    await wait(500);
+    fireEvent.click(screen.getByRole('button', { name: 'Juan Gómez' }));
+    const remove = screen.getByRole('button', { name: 'Quitar filtro de paciente' });
+    expect(remove).toHaveFocus();
+    fireEvent.click(remove);
+    expect(screen.getByPlaceholderText(PLACEHOLDER)).toHaveFocus();
+});
+
+test('the field does not take the focus when the screen opens', () => {
+    render(<PatientField onChange={() => {}} />);
+    expect(screen.getByPlaceholderText(PLACEHOLDER)).not.toHaveFocus();
 });
 
 test('therapists are suggested with their email', async () => {
@@ -98,7 +173,8 @@ test('"Solo los míos" only shows when it is available', () => {
 test('own patients are searched with the id of the logged user', async () => {
     localStorage.setItem('token', `x.${btoa(JSON.stringify({ sub: '42' }))}.y`);
     await expect(searchOwnPatients({ name: 'Ju' })).resolves.toEqual([patient]);
-    expect(getPatients).toHaveBeenCalledWith({ name: 'Ju', doctorId: '42', size: 20 });
+    expect(getPatients.mock.calls[0][0].toString())
+        .toBe('name=Ju&doctorId=42&size=20&sort=lastName%2Casc&sort=firstName%2Casc');
 });
 
 test('without a logged user there are no own patients to suggest', async () => {

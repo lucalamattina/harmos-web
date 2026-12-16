@@ -281,6 +281,9 @@ describe('Patients – my patients shortcut', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Solo los míos' }));
         await waitFor(() => expect(lastListParams().get('doctorId')).toBe('99'));
         expect(screen.queryByText('Dr. López')).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Quitar filtro de mis pacientes' }));
+        await waitFor(() => expect(lastListParams().has('doctorId')).toBe(false));
     });
 
     test('the collapsed card counts and shows the picked therapist', async () => {
@@ -289,6 +292,17 @@ describe('Patients – my patients shortcut', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Filtros' }));
         expect(screen.getByRole('button', { name: 'Filtros (1)' })).toBeInTheDocument();
         expect(within(document.querySelector('.filter-card-summary')).getByText('Dr. López')).toBeInTheDocument();
+    });
+
+    test.each(['Limpiar filtros', 'Solo los míos'])('"%s" drops a half-typed name', async (button) => {
+        await renderAs({ isAdmin: true });
+        const doctorField = () => screen.getByPlaceholderText('Buscar por nombre de terapeuta...');
+        fireEvent.change(doctorField(), { target: { value: 'Di' } });
+        fireEvent.click(screen.getByRole('button', { name: button }));
+        if (button === 'Solo los míos') {
+            fireEvent.click(screen.getByRole('button', { name: 'Quitar filtro de mis pacientes' }));
+        }
+        expect(doctorField()).toHaveValue('');
     });
 
     test('"Limpiar filtros" also removes the shortcut', async () => {

@@ -9,6 +9,15 @@
     background-color: white;
 }
 
+.position-relative > .search-results-dropdown {
+    width: 100%;
+}
+
+.search-results-message {
+    padding: 0.5rem 1rem;
+    color: #6c757d;
+}
+
 .search-results-dropdown .list-group-item {
     cursor: pointer;
 }

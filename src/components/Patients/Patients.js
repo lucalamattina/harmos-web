@@ -41,7 +41,7 @@ const Patients = () => {
         filters,
         setFilter,
         doctorSearch,
-        doctorChip,
+        therapistChip,
         showMineChip,
         changeOnlyMine,
         activeFilterCount,
@@ -248,13 +248,13 @@ const Patients = () => {
                         Nuevo paciente
                     </Button>
                 )}
-                summary={doctorChip && <FilterChipList chips={[doctorChip]} />}
+                summary={therapistChip && <FilterChipList chips={[therapistChip]} />}
             >
                 <PatientFilters
                     filters={filters}
                     onChange={setFilter}
                     doctorSearch={doctorSearch}
-                    doctorChip={doctorChip}
+                    therapistChip={therapistChip}
                     onShowMine={currentUser?.id != null && !showMineChip ? () => changeOnlyMine(true) : undefined}
                     specialties={specialties}
                     statuses={statuses}

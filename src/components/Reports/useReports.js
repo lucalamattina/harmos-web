@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import api from '../../api/api';
-import { doctorChip, patientChip } from '../NameFilter/PersonFilters';
+import { doctorChip, mineChip, patientChip } from '../NameFilter/PersonFilters';
 import { searchDoctors, searchOwnPatients, searchPatients, useNameSearch } from '../NameFilter/useNameSearch';
 import { fallbackPage, usePagedRequest } from '../../hooks/usePagedRequest';
 
 const PAGE_SIZE = 10;
+const LOAD_ERROR = 'Error al cargar los informes';
 const NO_FILTERS = { title: '', patient: null, specialtyId: '', doctor: null, onlyMine: false };
 const EMPTY_LIST = { reports: [], totalPages: 0, totalElements: 0 };
 
@@ -47,10 +48,11 @@ export const useReports = ({ isAdmin, currentUser }) => {
                     return;
                 }
                 setList({ reports: items, totalPages: data?.totalPages || 0, totalElements: data?.totalElements || 0 });
+                setError((prev) => (prev === LOAD_ERROR ? null : prev));
             } catch (err) {
                 if (!isCurrent) return;
                 console.error('Error al cargar informes:', err);
-                setError('Error al cargar los informes');
+                setError(LOAD_ERROR);
                 setList(EMPTY_LIST);
             }
             setLoading(false);
@@ -73,14 +75,11 @@ export const useReports = ({ isAdmin, currentUser }) => {
     };
 
     const showMineChip = filters.onlyMine && currentUserId != null;
-    const mineChip = showMineChip ? {
-        label: `${currentUser.name || 'Mis informes'} (vos)`,
-        removeLabel: 'Quitar filtro de mis informes',
-        onRemove: () => changeOnlyMine(false),
-    } : null;
     const chips = {
         patient: patientChip(filters.patient, () => setFilter('patient', null)),
-        doctor: mineChip || doctorChip(filters.doctor, () => setFilter('doctor', null)),
+        doctor: showMineChip
+            ? mineChip(currentUser, 'informes', () => changeOnlyMine(false))
+            : doctorChip(filters.doctor, () => setFilter('doctor', null)),
     };
     const activeChips = [chips.patient, chips.doctor].filter(Boolean);
     const activeFilterCount = [...activeChips, filters.title, filters.specialtyId].filter(Boolean).length;
