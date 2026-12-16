@@ -3,11 +3,13 @@ import { act, render, screen, waitFor, fireEvent, within } from '@testing-librar
 import Reports from './Reports';
 import { AuthContext } from '../../context/AuthContext';
 import { ConfirmProvider } from '../../context/ConfirmContext';
-import api from '../../api/api';
+import api, { getPatients, getUsers } from '../../api/api';
 
 jest.mock('../../api/api', () => ({
     __esModule: true,
     default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn() },
+    getPatients: jest.fn(),
+    getUsers: jest.fn(),
 }));
 
 let mockIsMobile = false;
@@ -55,13 +57,13 @@ afterEach(() => {
     console.log.mockRestore();
 });
 
-test('DOCTOR: patient pickers load only the doctor\'s own patients', async () => {
+test('DOCTOR: the report form loads only the doctor\'s own patients', async () => {
     renderAs(false);
     const params = await patientListParams();
     expect(params.get('doctorId')).toBe('42');
 });
 
-test('ADMINISTRATOR: patient pickers load all patients (no doctorId)', async () => {
+test('ADMINISTRATOR: the report form loads all patients (no doctorId)', async () => {
     renderAs(true);
     const params = await patientListParams();
     expect(params.has('doctorId')).toBe(false);
@@ -222,7 +224,7 @@ describe('desktop behavior', () => {
     const foreign = report(2, { doctor: { id: 7, name: 'Otra terapeuta' } });
     const patients = [{ id: 5, firstName: 'Valentina', lastName: 'Ortiz' }];
     const specialties = [{ id: 1, name: 'Psicología' }];
-    const doctors = [{ id: 42, name: 'Jurado 1' }, { id: 7, name: 'Otra terapeuta' }];
+    const doctors = [{ id: 7, name: 'Otra terapeuta', email: 'otra@harmos.example.com', roles: ['DOCTOR'] }];
 
     let reportsPage;
     let reportsError;
@@ -231,6 +233,8 @@ describe('desktop behavior', () => {
         mockIsMobile = false;
         reportsPage = { reports: [own, foreign], totalPages: 3, totalElements: 25, currentPage: 0 };
         reportsError = null;
+        getPatients.mockResolvedValue(patients);
+        getUsers.mockResolvedValue(doctors);
         api.get.mockImplementation((url) => {
             if (url.startsWith('/api/reports/all')) {
                 const page = Number(new URLSearchParams(url.split('?')[1]).get('page'));
@@ -238,7 +242,6 @@ describe('desktop behavior', () => {
             }
             if (url.startsWith('/api/patients')) return Promise.resolve({ data: { content: patients } });
             if (url === '/api/specialties') return Promise.resolve({ data: specialties });
-            if (url.startsWith('/api/users')) return Promise.resolve({ data: { content: doctors } });
             if (/^\/api\/reports\/\d+\/file$/.test(url)) {
                 return Promise.resolve({ data: { filename: 'informe.pdf', url: 'https://files/informe.pdf', download_url: 'https://files/informe.pdf?dl' } });
             }
@@ -250,6 +253,12 @@ describe('desktop behavior', () => {
 
     const reportsCalls = () => api.get.mock.calls.map(([u]) => u).filter((u) => u.startsWith('/api/reports/all'));
     const lastReportsParams = () => new URLSearchParams(reportsCalls().pop().split('?')[1]);
+    const pickResult = async (placeholder, text, option) => {
+        fireEvent.change(screen.getByPlaceholderText(placeholder), { target: { value: text } });
+        fireEvent.click(await screen.findByRole('button', { name: option }, { timeout: 2000 }));
+    };
+    const pickPatient = () => pickResult('Buscar por nombre de paciente...', 'Vale', 'Valentina Ortiz');
+    const pickDoctor = () => pickResult('Buscar por nombre de terapeuta...', 'Otra', 'Otra terapeuta (otra@harmos.example.com)');
     const rowOf = (title) => screen.findByRole('row', { name: new RegExp(`^${title} `) });
 
     test('first load asks for page 0, newest first, 10 per page', async () => {
@@ -326,15 +335,15 @@ describe('desktop behavior', () => {
     test('each filter is sent to the API', async () => {
         renderAs(true);
         await screen.findByText('Informe 1');
-        await screen.findByRole('option', { name: 'Otra terapeuta' });
+        await screen.findByRole('option', { name: 'Psicología' });
 
-        fireEvent.change(screen.getByDisplayValue('Todos los pacientes'), { target: { value: '5' } });
+        await pickPatient();
         await waitFor(() => expect(lastReportsParams().get('patientId')).toBe('5'));
 
         fireEvent.change(screen.getByDisplayValue('Todas las especialidades'), { target: { value: '1' } });
         await waitFor(() => expect(lastReportsParams().get('specialtyId')).toBe('1'));
 
-        fireEvent.change(screen.getByDisplayValue('Todos los terapeutas'), { target: { value: '7' } });
+        await pickDoctor();
         await waitFor(() => expect(lastReportsParams().get('doctorId')).toBe('7'));
 
         fireEvent.change(screen.getByPlaceholderText('Buscar por título del informe...'), { target: { value: ' eval ' } });
@@ -342,10 +351,52 @@ describe('desktop behavior', () => {
         expect(lastReportsParams().get('page')).toBe('0');
     });
 
+    test('a therapist only gets their own patients as suggestions', async () => {
+        renderAs(false);
+        await screen.findByText('Informe 1');
+        await pickPatient();
+        expect(getPatients).toHaveBeenCalledWith({ name: 'Vale', doctorId: '42', size: 20 });
+        await waitFor(() => expect(lastReportsParams().get('patientId')).toBe('5'));
+    });
+
+    test('an admin gets every patient as a suggestion', async () => {
+        renderAs(true);
+        await screen.findByText('Informe 1');
+        await pickPatient();
+        expect(getPatients).toHaveBeenCalledWith({ name: 'Vale', size: 20 });
+    });
+
+    test.each([[false], [true]])('"Solo los míos" starts off and filters by the logged user (admin: %s)', async (isAdmin) => {
+        renderAs(isAdmin);
+        await screen.findByText('Informe 1');
+        expect(lastReportsParams().has('doctorId')).toBe(false);
+        await pickDoctor();
+        await waitFor(() => expect(lastReportsParams().get('doctorId')).toBe('7'));
+
+        fireEvent.click(screen.getByRole('button', { name: 'Solo los míos' }));
+        await waitFor(() => expect(lastReportsParams().get('doctorId')).toBe('42'));
+        expect(screen.getByText('Mis informes (vos)')).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Quitar filtro de mis informes' }));
+        await waitFor(() => expect(lastReportsParams().has('doctorId')).toBe(false));
+    });
+
+    test('the collapsed card counts and shows the chips', async () => {
+        renderAs(true);
+        await screen.findByText('Informe 1');
+        await pickPatient();
+        fireEvent.click(screen.getByRole('button', { name: 'Solo los míos' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Filtros' }));
+        expect(screen.getByRole('button', { name: 'Filtros (2)' })).toBeInTheDocument();
+        const summary = within(document.querySelector('.filter-card-summary'));
+        expect(summary.getByText('Valentina Ortiz')).toBeInTheDocument();
+        expect(summary.getByText('Mis informes (vos)')).toBeInTheDocument();
+    });
+
     test('clearing filters drops them from the request', async () => {
         renderAs(true);
-        await screen.findByRole('option', { name: 'Valentina Ortiz' });
-        fireEvent.change(screen.getByDisplayValue('Todos los pacientes'), { target: { value: '5' } });
+        await screen.findByText('Informe 1');
+        await pickPatient();
         await waitFor(() => expect(lastReportsParams().get('patientId')).toBe('5'));
 
         fireEvent.click(screen.getByRole('button', { name: /Limpiar/ }));
@@ -462,9 +513,9 @@ describe('desktop behavior', () => {
 
     test('changing a filter on page 2 goes back to page 1', async () => {
         renderAs(true);
-        await screen.findByRole('option', { name: 'Valentina Ortiz' });
+        await screen.findByText('Informe 1');
         await goToPage2();
-        fireEvent.change(screen.getByDisplayValue('Todos los pacientes'), { target: { value: '5' } });
+        await pickPatient();
         await waitFor(() => {
             expect(lastReportsParams().get('patientId')).toBe('5');
             expect(lastReportsParams().get('page')).toBe('0');
@@ -488,7 +539,7 @@ describe('desktop behavior', () => {
     test('creating a report goes back to page 1', async () => {
         api.post.mockResolvedValue({});
         renderAs(true);
-        await screen.findByRole('option', { name: 'Valentina Ortiz' });
+        await screen.findByText('Informe 1');
         await goToPage2();
         fireEvent.click(screen.getByRole('button', { name: /Nuevo informe/ }));
         const dialog = await screen.findByRole('dialog');
@@ -511,16 +562,16 @@ describe('desktop behavior', () => {
         await screen.findByText('Informe 1');
         await settle();
         const urls = api.get.mock.calls.map(([url]) => url.split('?')[0]).sort();
-        expect(urls).toEqual(['/api/patients', '/api/reports/all', '/api/specialties', '/api/users']);
+        expect(urls).toEqual(['/api/patients', '/api/reports/all', '/api/specialties']);
     });
 
     test('changing a filter on page 2 makes a single request, for page 1', async () => {
         renderAs(true);
-        await screen.findByRole('option', { name: 'Valentina Ortiz' });
+        await screen.findByText('Informe 1');
         await goToPage2();
         await settle();
         api.get.mockClear();
-        fireEvent.change(screen.getByDisplayValue('Todos los pacientes'), { target: { value: '5' } });
+        await pickPatient();
         await settle();
         expect(api.get).toHaveBeenCalledTimes(1);
         expect(lastReportsParams().get('patientId')).toBe('5');
@@ -553,7 +604,7 @@ describe('desktop behavior', () => {
 
     test('a late response of an earlier filter does not replace the latest one', async () => {
         renderAs(true);
-        await screen.findByRole('option', { name: 'Valentina Ortiz' });
+        await screen.findByText('Informe 1');
         await settle();
         const base = api.get.getMockImplementation();
         let answerEarlier;
@@ -562,10 +613,9 @@ describe('desktop behavior', () => {
             if (!url.includes('patientId')) return Promise.resolve({ data: { reports: [report(3)], totalPages: 1, currentPage: 0 } });
             return new Promise((resolve) => { answerEarlier = resolve; });
         });
-        const patientFilter = screen.getByDisplayValue('Todos los pacientes');
-        fireEvent.change(patientFilter, { target: { value: '5' } });
+        await pickPatient();
         await waitFor(() => expect(answerEarlier).toBeDefined());
-        fireEvent.change(patientFilter, { target: { value: '' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Quitar filtro de paciente' }));
         await screen.findByText('Informe 3');
         await settle();
         await act(async () => answerEarlier({ data: { reports: [report(4)], totalPages: 1, currentPage: 0 } }));

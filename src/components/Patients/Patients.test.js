@@ -3,7 +3,7 @@ import { act, render, screen, fireEvent, waitFor, within } from '@testing-librar
 import Patients from './Patients';
 import { AuthContext } from '../../context/AuthContext';
 import { ConfirmProvider } from '../../context/ConfirmContext';
-import api from '../../api/api';
+import api, { getUsers } from '../../api/api';
 
 // Mock the API module so axios (ESM) is never loaded by Jest.
 jest.mock('../../api/api', () => ({
@@ -14,6 +14,8 @@ jest.mock('../../api/api', () => ({
         put: jest.fn(),
         delete: jest.fn(),
     },
+    getUsers: jest.fn(),
+    getPatients: jest.fn(),
 }));
 
 let mockIsMobile = false;
@@ -225,7 +227,7 @@ describe('Patients – my patients shortcut', () => {
 
         expect(lastListParams().get('doctorId')).toBe('99');
         expect(screen.getByText('Sofía Bianchi (vos)')).toBeInTheDocument();
-        expect(screen.queryByPlaceholderText('Filtrar por nombre de terapeuta...')).not.toBeInTheDocument();
+        expect(screen.queryByPlaceholderText('Buscar por nombre de terapeuta...')).not.toBeInTheDocument();
     });
 
     test('an admin starts with every patient and can turn on "Solo los míos"', async () => {
@@ -243,21 +245,50 @@ describe('Patients – my patients shortcut', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Quitar filtro de mis pacientes' }));
         await waitFor(() => expect(lastListParams().has('doctorId')).toBe(false));
-        expect(screen.getByPlaceholderText('Filtrar por nombre de terapeuta...')).toBeInTheDocument();
+        expect(screen.getByPlaceholderText('Buscar por nombre de terapeuta...')).toBeInTheDocument();
 
         fireEvent.click(screen.getByRole('button', { name: 'Solo los míos' }));
         await waitFor(() => expect(lastListParams().get('doctorId')).toBe('99'));
         expect(screen.getByText('Sofía Bianchi (vos)')).toBeInTheDocument();
     });
 
-    test('typing a therapist name after removing the chip filters by name, not by id', async () => {
-        await renderAs({ isAdmin: false });
+    const pickTherapist = async () => {
+        getUsers.mockResolvedValue([{ ...otherDoctor, email: 'lopez@harmos.example.com', roles: ['DOCTOR'] }]);
+        fireEvent.change(screen.getByPlaceholderText('Buscar por nombre de terapeuta...'), { target: { value: 'López' } });
+        fireEvent.click(await screen.findByRole('button', { name: 'Dr. López (lopez@harmos.example.com)' }, { timeout: 2000 }));
+    };
 
-        fireEvent.click(screen.getByRole('button', { name: 'Quitar filtro de mis pacientes' }));
-        fireEvent.change(screen.getByPlaceholderText('Filtrar por nombre de terapeuta...'), { target: { value: 'López' } });
+    test('a therapist filters the list by id once picked, not while typing', async () => {
+        await renderAs({ isAdmin: true });
+        const before = patientListCalls().length;
+        getUsers.mockResolvedValue([]);
+        fireEvent.change(screen.getByPlaceholderText('Buscar por nombre de terapeuta...'), { target: { value: 'Ló' } });
+        await act(() => new Promise((resolve) => setTimeout(resolve, 700)));
+        expect(patientListCalls()).toHaveLength(before);
 
-        await waitFor(() => expect(lastListParams().get('doctor')).toBe('López'));
-        expect(lastListParams().has('doctorId')).toBe(false);
+        await pickTherapist();
+        await waitFor(() => expect(lastListParams().get('doctorId')).toBe('20'));
+        expect(lastListParams().has('doctor')).toBe(false);
+        expect(screen.getByText('Dr. López')).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Quitar filtro de terapeuta' }));
+        await waitFor(() => expect(lastListParams().has('doctorId')).toBe(false));
+    });
+
+    test('"Solo los míos" replaces the picked therapist', async () => {
+        await renderAs({ isAdmin: true });
+        await pickTherapist();
+        fireEvent.click(screen.getByRole('button', { name: 'Solo los míos' }));
+        await waitFor(() => expect(lastListParams().get('doctorId')).toBe('99'));
+        expect(screen.queryByText('Dr. López')).not.toBeInTheDocument();
+    });
+
+    test('the collapsed card counts and shows the picked therapist', async () => {
+        await renderAs({ isAdmin: true });
+        await pickTherapist();
+        fireEvent.click(screen.getByRole('button', { name: 'Filtros' }));
+        expect(screen.getByRole('button', { name: 'Filtros (1)' })).toBeInTheDocument();
+        expect(within(document.querySelector('.filter-card-summary')).getByText('Dr. López')).toBeInTheDocument();
     });
 
     test('"Limpiar filtros" also removes the shortcut', async () => {

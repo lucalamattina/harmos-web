@@ -1,27 +1,36 @@
 import { useState, useEffect } from 'react';
 import api from '../../api/api';
+import { doctorChip, patientChip } from '../NameFilter/PersonFilters';
+import { searchDoctors, searchOwnPatients, searchPatients, useNameSearch } from '../NameFilter/useNameSearch';
 import { fallbackPage, usePagedRequest } from '../../hooks/usePagedRequest';
 
 const PAGE_SIZE = 10;
-const NO_FILTERS = { title: '', patientId: '', specialtyId: '', doctorId: '' };
+const NO_FILTERS = { title: '', patient: null, specialtyId: '', doctor: null, onlyMine: false };
 const EMPTY_LIST = { reports: [], totalPages: 0, totalElements: 0 };
 
-const buildQuery = ({ page, filters: { title, patientId, specialtyId, doctorId } }, { sortBy, sortDirection }) => {
+const buildQuery = ({ page, filters: { title, patient, specialtyId, doctor, onlyMine } }, currentUserId, { sortBy, sortDirection }) => {
     const params = new URLSearchParams({ page, size: PAGE_SIZE, sortBy, sortDirection });
-    if (patientId) params.append('patientId', patientId);
+    if (patient) params.append('patientId', patient.id);
     if (specialtyId) params.append('specialtyId', specialtyId);
-    if (doctorId) params.append('doctorId', doctorId);
+    if (onlyMine && currentUserId) {
+        params.append('doctorId', currentUserId);
+    } else if (doctor) {
+        params.append('doctorId', doctor.id);
+    }
     if (title.trim()) params.append('title', title.trim());
     return params.toString();
 };
 
-export const useReports = () => {
+export const useReports = ({ isAdmin, currentUser }) => {
     const [list, setList] = useState(EMPTY_LIST);
     const [loading, setLoading] = useState(true);
     const [tableLoading, setTableLoading] = useState(false);
     const [error, setError] = useState(null);
     const [sort, setSort] = useState({ sortBy: 'date', sortDirection: 'desc' });
     const { filters, setFilters, request, changePage, reload } = usePagedRequest(NO_FILTERS);
+    const patientSearch = useNameSearch(isAdmin ? searchPatients : searchOwnPatients);
+    const doctorSearch = useNameSearch(searchDoctors);
+    const currentUserId = currentUser?.id;
 
     useEffect(() => {
         let isCurrent = true;
@@ -29,7 +38,7 @@ export const useReports = () => {
         const fetchReports = async () => {
             setTableLoading(true);
             try {
-                const { data } = await api.get(`/api/reports/all?${buildQuery(request, sort)}`);
+                const { data } = await api.get(`/api/reports/all?${buildQuery(request, currentUserId, sort)}`);
                 if (!isCurrent) return;
                 const items = Array.isArray(data?.reports) ? data.reports : [];
                 const fallback = fallbackPage({ page: request.page, items, totalPages: data?.totalPages });
@@ -50,11 +59,31 @@ export const useReports = () => {
 
         fetchReports();
         return () => { isCurrent = false; };
-    }, [request, sort, changePage]);
+    }, [request, currentUserId, sort, changePage]);
 
     const setFilter = (name, value) => setFilters((prev) => ({ ...prev, [name]: value }));
-    const clearFilters = () => setFilters({ ...NO_FILTERS });
-    const activeFilterCount = Object.values(filters).filter(Boolean).length;
+    const changeOnlyMine = (value) => {
+        doctorSearch.choose('');
+        setFilters((prev) => ({ ...prev, onlyMine: value, doctor: null }));
+    };
+    const clearFilters = () => {
+        patientSearch.choose('');
+        doctorSearch.choose('');
+        setFilters({ ...NO_FILTERS });
+    };
+
+    const showMineChip = filters.onlyMine && currentUserId != null;
+    const mineChip = showMineChip ? {
+        label: `${currentUser.name || 'Mis informes'} (vos)`,
+        removeLabel: 'Quitar filtro de mis informes',
+        onRemove: () => changeOnlyMine(false),
+    } : null;
+    const chips = {
+        patient: patientChip(filters.patient, () => setFilter('patient', null)),
+        doctor: mineChip || doctorChip(filters.doctor, () => setFilter('doctor', null)),
+    };
+    const activeChips = [chips.patient, chips.doctor].filter(Boolean);
+    const activeFilterCount = [...activeChips, filters.title, filters.specialtyId].filter(Boolean).length;
 
     const changeSort = (change) => {
         setSort((prev) => ({ ...prev, ...change }));
@@ -69,6 +98,12 @@ export const useReports = () => {
         setError,
         filters,
         setFilter,
+        patientSearch,
+        doctorSearch,
+        showMineChip,
+        changeOnlyMine,
+        chips,
+        activeChips,
         activeFilterCount,
         clearFilters,
         ...sort,

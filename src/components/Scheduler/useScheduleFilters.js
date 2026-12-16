@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { searchDoctors, searchPatients, useNameSearch } from './useNameSearch';
+import { doctorChip, patientChip } from '../NameFilter/PersonFilters';
+import { searchDoctors, searchPatients, useNameSearch } from '../NameFilter/useNameSearch';
 
 export const useScheduleFilters = ({ isAdmin, currentUser }) => {
     const doctorSearch = useNameSearch(searchDoctors);
@@ -25,10 +26,20 @@ export const useScheduleFilters = ({ isAdmin, currentUser }) => {
         setOnlyMine(false);
     };
 
+    const mineChip = showMineChip ? {
+        label: `${currentUser.name || 'Mis horarios'} (vos)`,
+        removeLabel: 'Quitar filtro de mis horarios',
+        onRemove: () => changeOnlyMine(false),
+    } : null;
+    const chips = {
+        patient: patientChip(selectedPatient, () => setSelectedPatient(null)),
+        doctor: mineChip || doctorChip(selectedDoctor, () => setSelectedDoctor(null)),
+    };
+    const activeChips = [chips.patient, chips.doctor].filter(Boolean);
+
     return {
         doctorSearch,
         patientSearch,
-        selectedDoctor,
         setSelectedDoctor,
         selectedPatient,
         setSelectedPatient,
@@ -36,6 +47,7 @@ export const useScheduleFilters = ({ isAdmin, currentUser }) => {
         showMineChip,
         changeOnlyMine,
         clear,
-        activeCount: [showMineChip || selectedDoctor, selectedPatient].filter(Boolean).length,
+        chips,
+        activeChips,
     };
 };

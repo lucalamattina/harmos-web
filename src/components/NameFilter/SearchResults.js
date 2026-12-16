@@ -1,5 +1,6 @@
 import React from 'react';
 import { ListGroup } from 'react-bootstrap';
+import './SearchResults.css';
 
 export const doctorLabel = (doctor) => `${doctor.name} (${doctor.email})`;
 export const patientName = (patient) => `${patient.firstName} ${patient.lastName}`;

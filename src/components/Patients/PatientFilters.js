@@ -1,10 +1,10 @@
 import React from 'react';
 import { Form, InputGroup } from 'react-bootstrap';
 import { FilterField } from '../FilterCard/FilterCard';
-import { MineChipField, MineLink } from '../MineFilter/MineFilter';
+import { DoctorNameFilter } from '../NameFilter/PersonFilters';
 import { statusLabel } from './patientStatus';
 
-const PatientFilters = ({ filters, onChange, showMineChip, canFilterMine, onShowMine, mineChipProps, specialties, statuses }) => (
+const PatientFilters = ({ filters, onChange, doctorSearch, doctorChip, onShowMine, specialties, statuses }) => (
     <>
         <FilterField>
             <Form.Group>
@@ -23,29 +23,12 @@ const PatientFilters = ({ filters, onChange, showMineChip, canFilterMine, onShow
             </Form.Group>
         </FilterField>
         <FilterField>
-            <Form.Group>
-                <div className="d-flex justify-content-between align-items-baseline">
-                    <Form.Label>Terapeuta</Form.Label>
-                    {!showMineChip && canFilterMine && (
-                        <MineLink onClick={onShowMine} />
-                    )}
-                </div>
-                <InputGroup>
-                    <InputGroup.Text>
-                        <i className="bi bi-person"></i>
-                    </InputGroup.Text>
-                    {showMineChip ? (
-                        <MineChipField {...mineChipProps} />
-                    ) : (
-                        <Form.Control
-                            type="text"
-                            placeholder="Filtrar por nombre de terapeuta..."
-                            value={filters.doctor}
-                            onChange={(e) => onChange('doctor', e.target.value)}
-                        />
-                    )}
-                </InputGroup>
-            </Form.Group>
+            <DoctorNameFilter
+                search={doctorSearch}
+                onSelect={(doctor) => onChange('doctor', doctor)}
+                chip={doctorChip}
+                onShowMine={onShowMine}
+            />
         </FilterField>
         <FilterField>
             <Form.Group>

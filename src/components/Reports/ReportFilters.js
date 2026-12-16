@@ -1,8 +1,9 @@
 import React from 'react';
 import { Form, InputGroup } from 'react-bootstrap';
 import { FilterField } from '../FilterCard/FilterCard';
+import { DoctorNameFilter, PatientNameFilter } from '../NameFilter/PersonFilters';
 
-const ReportFilters = ({ filters, onChange, patients, specialties, doctors }) => (
+const ReportFilters = ({ filters, onChange, specialties, patientSearch, doctorSearch, chips, onShowMine }) => (
     <>
         <FilterField>
             <Form.Group>
@@ -21,20 +22,11 @@ const ReportFilters = ({ filters, onChange, patients, specialties, doctors }) =>
             </Form.Group>
         </FilterField>
         <FilterField>
-            <Form.Group>
-                <Form.Label>Paciente</Form.Label>
-                <Form.Select
-                    value={filters.patientId}
-                    onChange={(e) => onChange('patientId', e.target.value)}
-                >
-                    <option value="">Todos los pacientes</option>
-                    {patients.map(patient => (
-                        <option key={patient.id} value={patient.id}>
-                            {`${patient.firstName} ${patient.lastName}`}
-                        </option>
-                    ))}
-                </Form.Select>
-            </Form.Group>
+            <PatientNameFilter
+                search={patientSearch}
+                onSelect={(patient) => onChange('patient', patient)}
+                chip={chips.patient}
+            />
         </FilterField>
         <FilterField>
             <Form.Group>
@@ -53,20 +45,12 @@ const ReportFilters = ({ filters, onChange, patients, specialties, doctors }) =>
             </Form.Group>
         </FilterField>
         <FilterField>
-            <Form.Group>
-                <Form.Label>Terapeuta</Form.Label>
-                <Form.Select
-                    value={filters.doctorId}
-                    onChange={(e) => onChange('doctorId', e.target.value)}
-                >
-                    <option value="">Todos los terapeutas</option>
-                    {doctors.map(doctor => (
-                        <option key={doctor.id} value={doctor.id}>
-                            {doctor.name}
-                        </option>
-                    ))}
-                </Form.Select>
-            </Form.Group>
+            <DoctorNameFilter
+                search={doctorSearch}
+                onSelect={(doctor) => onChange('doctor', doctor)}
+                chip={chips.doctor}
+                onShowMine={onShowMine}
+            />
         </FilterField>
     </>
 );

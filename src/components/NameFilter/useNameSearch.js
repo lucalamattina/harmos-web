@@ -1,12 +1,20 @@
 import { useEffect, useState } from 'react';
 import { getPatients, getUsers } from '../../api/api';
+import { getTokenUserId } from '../../utils/auth';
+
+const MAX_RESULTS = 20;
 
 export const searchDoctors = async (params) => {
-    const users = await getUsers(params);
+    const users = await getUsers({ size: MAX_RESULTS, ...params });
     return users.filter(u => u.roles && (u.roles.includes('DOCTOR') || u.roles.includes('ADMINISTRATOR')));
 };
 
-export const searchPatients = (params) => getPatients(params);
+export const searchPatients = (params) => getPatients({ size: MAX_RESULTS, ...params });
+
+export const searchOwnPatients = async (params) => {
+    const doctorId = getTokenUserId();
+    return doctorId ? searchPatients({ ...params, doctorId }) : [];
+};
 
 const SEARCH_DELAY_MS = 500;
 

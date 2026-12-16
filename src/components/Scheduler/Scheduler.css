@@ -27,25 +27,6 @@
     padding-bottom: 5px;
 }
 
-.search-results-dropdown {
-    position: absolute;
-    z-index: 1050;
-    width: calc(100% - 2rem);
-    max-height: 200px;
-    overflow-y: auto;
-    border: 1px solid #ced4da;
-    border-top: none;
-    background-color: white;
-}
-
-.search-results-dropdown .list-group-item {
-    cursor: pointer;
-}
-
-.search-results-dropdown .list-group-item:hover {
-    background-color: #f8f9fa;
-}
-
 .rbc-allday-cell {
   display: none !important;
 }
@@ -264,11 +245,6 @@
     
     .rbc-time-gutter .rbc-timeslot-group {
         font-size: 0.6rem;
-    }
-    
-    .search-results-dropdown {
-        max-height: 150px;
-        font-size: 0.85rem;
     }
 }
 

@@ -2,7 +2,7 @@ import React from 'react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Alert, Button, Col, Form, InputGroup, Modal, Row, Spinner } from 'react-bootstrap';
-import SearchResults, { SelectedName, doctorLabel, patientName } from './SearchResults';
+import SearchResults, { SelectedName, doctorLabel, patientName } from '../NameFilter/SearchResults';
 
 const withTime = (date, time) => {
     const [hours, minutes] = time.split(':').map(Number);

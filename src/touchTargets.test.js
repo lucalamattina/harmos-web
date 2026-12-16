@@ -5,7 +5,7 @@ import postcss from 'postcss';
 const MIN_HEIGHT = 44;
 const MIN_WIDTH = 36;
 const SMALLER_ON_PURPOSE = {
-    '.mine-chip button': 32,
+    '.filter-chip button': 32,
     '.card-label-switch button': 36,
 };
 

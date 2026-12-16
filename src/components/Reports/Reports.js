@@ -9,6 +9,7 @@ import { useReportFile } from '../../hooks/useReportFile';
 import { parseApiError } from '../../utils/apiErrors';
 import FileViewer from '../FileViewer/FileViewer';
 import FilterCard from '../FilterCard/FilterCard';
+import { FilterChipList } from '../NameFilter/FilterChip';
 import ReportDetailModal from './ReportDetailModal';
 import ReportFilters from './ReportFilters';
 import ReportFormModal from './ReportFormModal';
@@ -26,7 +27,7 @@ const Reports = () => {
 
     const confirm = useConfirm();
 
-    const { patients, specialties, doctors } = useReportLookups(isAdmin);
+    const { patients, specialties } = useReportLookups(isAdmin);
     const {
         reports,
         loading,
@@ -35,6 +36,12 @@ const Reports = () => {
         setError,
         filters,
         setFilter,
+        patientSearch,
+        doctorSearch,
+        showMineChip,
+        changeOnlyMine,
+        chips,
+        activeChips,
         activeFilterCount,
         clearFilters,
         sortBy,
@@ -46,7 +53,7 @@ const Reports = () => {
         totalPages,
         totalElements,
         reload,
-    } = useReports();
+    } = useReports({ isAdmin, currentUser: user });
     const reportFile = useReportFile({
         onError: setError,
         missingUrlMessage: 'URL de descarga no disponible',
@@ -164,6 +171,7 @@ const Reports = () => {
                 onToggle={() => setFiltersExpanded(!filtersExpanded)}
                 activeCount={activeFilterCount}
                 onClear={clearFilters}
+                summary={activeChips.length > 0 && <FilterChipList chips={activeChips} />}
                 action={
                     <Button
                         className="create-button"
@@ -183,9 +191,11 @@ const Reports = () => {
                 <ReportFilters
                     filters={filters}
                     onChange={setFilter}
-                    patients={patients}
                     specialties={specialties}
-                    doctors={doctors}
+                    patientSearch={patientSearch}
+                    doctorSearch={doctorSearch}
+                    chips={chips}
+                    onShowMine={user?.id != null && !showMineChip ? () => changeOnlyMine(true) : undefined}
                 />
             </FilterCard>
 
