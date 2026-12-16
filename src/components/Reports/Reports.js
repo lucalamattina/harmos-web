@@ -50,7 +50,7 @@ const Reports = () => {
     const reportFile = useReportFile({
         onError: setError,
         missingUrlMessage: 'URL de descarga no disponible',
-        fallbackFilename: 'reporte',
+        fallbackFilename: 'informe',
     });
 
     const [showForm, setShowForm] = useState(false);
@@ -100,8 +100,8 @@ const Reports = () => {
             setSelectedReport(response.data);
             setShowViewModal(true);
         } catch (error) {
-            console.error('Error al cargar reporte:', error);
-            setError('Error al cargar el reporte');
+            console.error('Error al cargar informe:', error);
+            setError('Error al cargar el informe');
         }
     };
 
@@ -116,8 +116,8 @@ const Reports = () => {
                     reload();
                     setError(null);
                 } catch (error) {
-                    console.error('Error al eliminar reporte:', error);
-                    const { message, status } = parseApiError(error, 'Error al eliminar el reporte');
+                    console.error('Error al eliminar informe:', error);
+                    const { message, status } = parseApiError(error, 'Error al eliminar el informe');
                     if (status === 403) {
                         setError('No tenés permiso para realizar esta acción');
                     } else if (status === 404) {

@@ -274,9 +274,9 @@ describe('desktop behavior', () => {
         renderAs(false);
         const ownRow = await rowOf('Informe 1');
         const foreignRow = await rowOf('Informe 2');
-        expect(within(ownRow).getByTitle('Editar reporte')).toBeInTheDocument();
+        expect(within(ownRow).getByTitle('Editar informe')).toBeInTheDocument();
         expect(within(ownRow).getByTitle('Eliminar')).toBeInTheDocument();
-        expect(within(foreignRow).queryByTitle('Editar reporte')).not.toBeInTheDocument();
+        expect(within(foreignRow).queryByTitle('Editar informe')).not.toBeInTheDocument();
         expect(within(foreignRow).queryByTitle('Eliminar')).not.toBeInTheDocument();
         expect(within(foreignRow).getByTitle('Ver archivo')).toBeInTheDocument();
     });
@@ -284,7 +284,7 @@ describe('desktop behavior', () => {
     test('admin can edit and delete every row', async () => {
         renderAs(true);
         const foreignRow = await rowOf('Informe 2');
-        expect(within(foreignRow).getByTitle('Editar reporte')).toBeInTheDocument();
+        expect(within(foreignRow).getByTitle('Editar informe')).toBeInTheDocument();
         expect(within(foreignRow).getByTitle('Eliminar')).toBeInTheDocument();
     });
 
@@ -298,7 +298,7 @@ describe('desktop behavior', () => {
     test('a failed load shows an error alert', async () => {
         reportsError = new Error('boom');
         renderAs(false);
-        expect(await screen.findByText('Error al cargar los reportes')).toBeInTheDocument();
+        expect(await screen.findByText('Error al cargar los informes')).toBeInTheDocument();
     });
 
     test('footer counts the page and paging asks for the next page', async () => {
@@ -412,7 +412,7 @@ describe('desktop behavior', () => {
 
     test('edit opens the form with the report', async () => {
         renderAs(false);
-        fireEvent.click(within(await rowOf('Informe 1')).getByTitle('Editar reporte'));
+        fireEvent.click(within(await rowOf('Informe 1')).getByTitle('Editar informe'));
         const dialog = await screen.findByRole('dialog');
         expect(within(dialog).getByDisplayValue('Informe 1')).toBeInTheDocument();
     });
@@ -475,7 +475,7 @@ describe('desktop behavior', () => {
         api.put.mockResolvedValue({});
         renderAs(false);
         await goToPage2();
-        fireEvent.click(within(await rowOf('Informe 1')).getByTitle('Editar reporte'));
+        fireEvent.click(within(await rowOf('Informe 1')).getByTitle('Editar informe'));
         const dialog = await screen.findByRole('dialog');
         fireEvent.change(within(dialog).getByDisplayValue('Informe 1'), { target: { value: 'Informe 1 corregido' } });
         const before = reportsCalls().length;
@@ -632,7 +632,7 @@ describe('desktop behavior', () => {
         api.get.mockImplementation((url) => (url === '/api/reports/1' ? Promise.reject(new Error('boom')) : base(url)));
         renderAs(false);
         fireEvent.click(within(await rowOf('Informe 1')).getByTitle('Ver detalles'));
-        expect(await screen.findByText('Error al cargar el reporte')).toBeInTheDocument();
+        expect(await screen.findByText('Error al cargar el informe')).toBeInTheDocument();
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 

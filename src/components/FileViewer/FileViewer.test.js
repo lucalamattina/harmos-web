@@ -252,9 +252,9 @@ describe('error', () => {
     test('shows the message of a parsed API error instead of crashing', () => {
         // parseApiError returns { fieldErrors, message, status }; rendering it raw used to
         // throw "Objects are not valid as a React child" and take down the whole page.
-        renderViewer({ error: { fieldErrors: {}, message: 'No tenés acceso a este reporte', status: 403 } });
+        renderViewer({ error: { fieldErrors: {}, message: 'No tenés acceso a este informe', status: 403 } });
 
-        expect(screen.getByText('No tenés acceso a este reporte')).toBeInTheDocument();
+        expect(screen.getByText('No tenés acceso a este informe')).toBeInTheDocument();
     });
 
     test('still shows a plain string error', () => {

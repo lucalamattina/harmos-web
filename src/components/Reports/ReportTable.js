@@ -62,7 +62,7 @@ const ReportTable = ({ reports, actions }) => (
                                         variant="outline-warning"
                                         size="sm"
                                         onClick={() => actions.onEdit(report)}
-                                        title="Editar reporte"
+                                        title="Editar informe"
                                     >
                                         <FaEdit />
                                     </Button>

@@ -40,8 +40,8 @@ export const useReports = () => {
                 setList({ reports: items, totalPages: data?.totalPages || 0, totalElements: data?.totalElements || 0 });
             } catch (err) {
                 if (!isCurrent) return;
-                console.error('Error al cargar reportes:', err);
-                setError('Error al cargar los reportes');
+                console.error('Error al cargar informes:', err);
+                setError('Error al cargar los informes');
                 setList(EMPTY_LIST);
             }
             setLoading(false);
