@@ -5,7 +5,8 @@ import { FaPlus } from 'react-icons/fa';
 import api from '../../api/api';
 import { AuthContext } from '../../context/AuthContext';
 import { useConfirm } from '../../context/ConfirmContext';
-import { parseApiError, PERMISSION_DENIED_MESSAGE } from '../../utils/apiErrors';
+import { apiErrorMessage } from '../../utils/apiErrors';
+import LoadError from '../LoadError/LoadError';
 import Pagination from '../Pagination/Pagination';
 import AnnouncementCard from './AnnouncementCard';
 import AnnouncementFormModal from './AnnouncementFormModal';
@@ -17,7 +18,7 @@ const AnnouncementBoard = () => {
     const { isAdmin, currentUser } = useContext(AuthContext);
     const confirm = useConfirm();
     const {
-        announcements, page, setPage, totalPages, loading, error, setError, fetchAnnouncements,
+        announcements, page, setPage, totalPages, loading, fetching, error, fetchAnnouncements,
     } = useAnnouncements();
     const form = useAnnouncementForm({ fetchAnnouncements });
 
@@ -33,29 +34,17 @@ const AnnouncementBoard = () => {
                     await api.delete(`/api/announcements/${announcement.id}`);
                     await fetchAnnouncements();
                 } catch (err) {
-                    const { message, status } = parseApiError(err, 'Error al eliminar el anuncio');
-                    if (status === 403) {
-                        setError(PERMISSION_DENIED_MESSAGE);
-                    } else if (status === 404) {
-                        setError('El anuncio ya no existe.');
+                    if (err.response?.status === 404) {
                         await fetchAnnouncements();
-                    } else {
-                        setError(message || 'Error al eliminar el anuncio');
+                        throw new Error('El anuncio ya no existe.');
                     }
+                    throw new Error(apiErrorMessage(err, 'Error al eliminar el anuncio'));
                 }
             },
         });
     };
 
     if (loading) return <PageLoader />;
-    if (error) return (
-        <Container className="d-flex justify-content-center align-items-center" style={{ minHeight: '200px' }}>
-            <div className="text-center text-danger">
-                <i className="bi bi-exclamation-triangle-fill fs-1"></i>
-                <p className="mt-2">{error}</p>
-            </div>
-        </Container>
-    );
 
     return (
         <Container>
@@ -66,7 +55,8 @@ const AnnouncementBoard = () => {
                     </Button>
                 </div>
             )}
-            {announcements.map(announcement => (
+            {error && <LoadError message={error} isLoading={fetching} onRetry={fetchAnnouncements} />}
+            {!error && announcements.map(announcement => (
                 <AnnouncementCard
                     key={announcement.id}
                     announcement={announcement}
@@ -76,7 +66,7 @@ const AnnouncementBoard = () => {
                 />
             ))}
 
-            <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+            {!error && <Pagination page={page} totalPages={totalPages} onChange={setPage} />}
 
             <AnnouncementFormModal form={form} />
         </Container>

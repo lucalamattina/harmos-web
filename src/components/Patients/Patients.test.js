@@ -191,7 +191,8 @@ describe('Patients – 403 fallback', () => {
         fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
 
         await waitFor(() => expect(api.delete).toHaveBeenCalledWith('/api/patients/1/doctors/10'));
-        expect(await within(dialog).findByText(PERMISSION_MSG)).toBeInTheDocument();
+        expect(await within(dialog).findByText(/No tenés permiso para realizar esta acción/)).toBeInTheDocument();
+        expect(within(dialog).getByText(/Los datos del paciente se guardaron/)).toBeInTheDocument();
     });
 
     test('assign 403 shows a permission message in the assign dialog', async () => {
@@ -491,8 +492,9 @@ describe('Patients – list and filters', () => {
         expect(await screen.findByText('No se encontraron pacientes con ese nombre')).toBeInTheDocument();
     });
 
-    test('a failed load replaces the page with an error', async () => {
-        api.get.mockImplementation((url) => (url.startsWith('/api/patients?') ? Promise.reject(new Error('boom')) : mockGet(url)));
+    test('a failed first load keeps the filters and "Reintentar" loads the list and the options', async () => {
+        const working = api.get.getMockImplementation();
+        api.get.mockRejectedValue(new Error('boom'));
         render(
             <AuthContext.Provider value={{ isAdmin: true, currentUser: { id: 1 } }}>
                 <ConfirmProvider><Patients /></ConfirmProvider>
@@ -500,6 +502,31 @@ describe('Patients – list and filters', () => {
         );
         expect(await screen.findByText('Error al cargar los pacientes')).toBeInTheDocument();
         expect(screen.queryByRole('table')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Nuevo paciente' })).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+        expect(await screen.findByRole('button', { name: 'Reintentar' })).toBeEnabled();
+
+        api.get.mockImplementation(working);
+        fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+        expect(await screen.findByText('Ana García')).toBeInTheDocument();
+        expect(screen.queryByText('Error al cargar los pacientes')).not.toBeInTheDocument();
+        expect(await screen.findByRole('option', { name: 'Psicología' })).toBeInTheDocument();
+    });
+
+    test('a search that fails keeps the filters, and the next one that works clears the error', async () => {
+        await renderAs({ isAdmin: true });
+        const working = api.get.getMockImplementation();
+        api.get.mockImplementation((url) => (url.includes('name=Bru') ? Promise.reject(new Error('boom')) : working(url)));
+        const search = screen.getByPlaceholderText('Buscar paciente por nombre...');
+        fireEvent.change(search, { target: { value: 'Bru' } });
+        expect(await screen.findByText('Error al cargar los pacientes')).toBeInTheDocument();
+        expect(search).toHaveValue('Bru');
+        expect(screen.queryByRole('navigation', { name: 'Paginado' })).not.toBeInTheDocument();
+
+        fireEvent.change(search, { target: { value: 'Ana' } });
+        expect(await screen.findByText('Ana García')).toBeInTheDocument();
+        expect(screen.queryByText('Error al cargar los pacientes')).not.toBeInTheDocument();
     });
 
     test('delete reloads the list', async () => {
@@ -818,5 +845,117 @@ describe('Patients – therapist picker', () => {
             if (!screen.queryByRole('dialog')) fireEvent.click(screen.getByRole('button', { name: 'Ver paciente' }));
             fireEvent.click(await screen.findByRole('button', { name: /agregar terapeutas$/i }));
         }, 'Agregar terapeutas');
+    });
+});
+
+describe('Patients – opening one patient right after another', () => {
+    const second = { id: 2, firstName: 'Bruno', lastName: 'Díaz', phone: '7654321', status: 'ACTIVE', doctors: [] };
+    const reportOf = (id) => ({ id, title: `Informe de ${id}`, date: '2026-12-10T10:00:00' });
+    const reportsUrl = (id) => new RegExp(`^/api/reports/all.*patientId=${id}$`);
+    let pending;
+
+    const hold = (pattern) => {
+        const previous = api.get.getMockImplementation();
+        api.get.mockImplementation((url) => {
+            if (!pattern.test(url)) return previous(url);
+            return new Promise((resolve, reject) => { pending = { resolve, reject }; });
+        });
+    };
+    const click = (name, index) => fireEvent.click(screen.getAllByRole('button', { name })[index]);
+    const closeDetails = async () => {
+        fireEvent.click(await screen.findByRole('button', { name: 'Cerrar' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    };
+
+    beforeEach(() => {
+        pending = undefined;
+        api.get.mockImplementation((url) => {
+            if (url.startsWith('/api/patients?')) return Promise.resolve({ data: { content: [patient, second], totalPages: 1 } });
+            if (url === '/api/patients/2') return Promise.resolve({ data: second });
+            if (reportsUrl(1).test(url)) return Promise.resolve({ data: { reports: [reportOf(1)] } });
+            if (reportsUrl(2).test(url)) return Promise.resolve({ data: { reports: [reportOf(2)] } });
+            return mockGet(url);
+        });
+    });
+
+    test.each([
+        ['answer', () => pending.resolve({ data: { reports: [reportOf(1)] } })],
+        ['fail', () => pending.reject(new Error('boom'))],
+        ['are forbidden', () => pending.reject({ response: { status: 403, data: '' } })],
+    ])('the reports of the first one are ignored when they %s late', async (_, finish) => {
+        hold(reportsUrl(1));
+        await renderAs({ isAdmin: true });
+        click('Ver paciente', 0);
+        await waitFor(() => expect(pending).toBeDefined());
+        await closeDetails();
+
+        click('Ver paciente', 1);
+        const dialog = await screen.findByRole('dialog');
+        expect(await within(dialog).findByText('Informe de 2')).toBeInTheDocument();
+        await act(async () => finish());
+        expect(within(dialog).getByText('Informe de 2')).toBeInTheDocument();
+        expect(within(dialog).queryByText('Informe de 1')).not.toBeInTheDocument();
+        expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument();
+    });
+
+    test('a late first answer does not hide that the second one is still loading', async () => {
+        hold(reportsUrl(1));
+        await renderAs({ isAdmin: true });
+        click('Ver paciente', 0);
+        await waitFor(() => expect(pending).toBeDefined());
+        const first = pending;
+        await closeDetails();
+
+        hold(reportsUrl(2));
+        click('Ver paciente', 1);
+        await waitFor(() => expect(pending).not.toBe(first));
+        await act(async () => first.resolve({ data: { reports: [reportOf(1)] } }));
+        expect(screen.getByText('Cargando informes...')).toBeInTheDocument();
+        await act(async () => pending.resolve({ data: { reports: [reportOf(2)] } }));
+        expect(screen.getByText('Informe de 2')).toBeInTheDocument();
+    });
+
+    test('late details of the first one do not replace the second one', async () => {
+        hold(/^\/api\/patients\/1$/);
+        await renderAs({ isAdmin: true });
+        click('Ver paciente', 0);
+        click('Ver paciente', 1);
+        const dialog = await screen.findByRole('dialog');
+        expect(within(dialog).getByText('Bruno Díaz')).toBeInTheDocument();
+        await act(async () => pending.resolve({ data: patientDetails }));
+        expect(within(dialog).getByText('Bruno Díaz')).toBeInTheDocument();
+        expect(within(dialog).getByText('Informe de 2')).toBeInTheDocument();
+    });
+
+    test('the edit form keeps the patient that was opened last', async () => {
+        hold(/^\/api\/patients\/1$/);
+        await renderAs({ isAdmin: true });
+        click('Editar paciente', 0);
+        click('Editar paciente', 1);
+        expect(await screen.findByDisplayValue('Bruno')).toBeInTheDocument();
+        await act(async () => pending.resolve({ data: patientDetails }));
+        expect(screen.getByDisplayValue('Bruno')).toBeInTheDocument();
+    });
+});
+
+describe('Patients – therapists that fail after the patient was saved', () => {
+    test('says the data was saved and the list shows it', async () => {
+        let firstName = 'Ana';
+        api.get.mockImplementation((url) => (url.startsWith('/api/patients?')
+            ? Promise.resolve({ data: { content: [{ ...patient, firstName }], totalPages: 1 } })
+            : mockGet(url)));
+        api.put.mockImplementation(async (_, values) => { firstName = values.firstName; });
+        api.post.mockRejectedValue({ response: { status: 500, data: {} } });
+        await renderAs({ isAdmin: true });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Editar paciente' }));
+        const dialog = await screen.findByRole('dialog');
+        fireEvent.change(within(dialog).getByPlaceholderText('Nombre del paciente'), { target: { value: 'Analía' } });
+        fireEvent.click(await within(dialog).findByText('Dr. López'));
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+
+        expect(await within(dialog).findByText(/Los datos del paciente se guardaron/)).toBeInTheDocument();
+        expect(await screen.findByText('Analía García')).toBeInTheDocument();
+        expect(screen.queryByText('Ana García')).not.toBeInTheDocument();
     });
 });

@@ -2,6 +2,7 @@ import React from 'react';
 import { Button, Modal } from 'react-bootstrap';
 import { formatDate } from '../../utils/dateUtils';
 import AnnouncementViewers from './AnnouncementViewers';
+import DownloadError from './DownloadError';
 import { fileName, formatSpecialties, hideBrokenImage, imageUrl, usableFiles, usableImages } from './attachments';
 import { useAnnouncementFiles } from './useAnnouncementFiles';
 
@@ -97,8 +98,13 @@ const AnnouncementModal = ({ show, onHide, announcement, authorName = 'Cargando.
 
     if (!announcement) return null;
 
+    const close = () => {
+        attachments.clearDownloadError();
+        onHide();
+    };
+
     return (
-        <Modal show={show} onHide={onHide} size="lg" dialogClassName="modal-dialog-responsive" centered>
+        <Modal show={show} onHide={close} size="lg" dialogClassName="modal-dialog-responsive" centered>
             <Modal.Header className="border-bottom-0 sticky-top bg-white" style={{ zIndex: 1031 }}>
                 <Modal.Title>{announcement.title}</Modal.Title>
             </Modal.Header>
@@ -129,6 +135,7 @@ const AnnouncementModal = ({ show, onHide, announcement, authorName = 'Cargando.
                     onPreview={attachments.previewFile}
                     onDownload={attachments.downloadFile}
                 />
+                <DownloadError message={attachments.downloadError} onClose={attachments.clearDownloadError} />
                 <div className="announcement-content" style={{ paddingTop: '8px' }}>
                     <h6 className="mb-3">
                         <i className="bi bi-card-text me-2"></i>
@@ -140,7 +147,7 @@ const AnnouncementModal = ({ show, onHide, announcement, authorName = 'Cargando.
                 </div>
             </Modal.Body>
             <Modal.Footer className="border-0 d-flex justify-content-center">
-                <Button variant="primary" onClick={onHide} className="px-5">
+                <Button variant="primary" onClick={close} className="px-5">
                     Cerrar
                 </Button>
             </Modal.Footer>

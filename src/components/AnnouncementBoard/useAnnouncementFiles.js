@@ -24,6 +24,7 @@ export const useAnnouncementFiles = (announcementId, listedImages) => {
     const [fileData, setFileData] = useState(null);
     const [isLoadingFile, setIsLoadingFile] = useState(false);
     const [fileError, setFileError] = useState(null);
+    const [downloadError, setDownloadError] = useState(null);
 
     const images = detailedImages || listedImages || [];
 
@@ -69,13 +70,17 @@ export const useAnnouncementFiles = (announcementId, listedImages) => {
     };
 
     const downloadFile = async (index) => {
+        setDownloadError(null);
         try {
             const file = ((await fetchFiles()).files || [])[index];
-            if (file?.download_url) {
-                triggerDownload(file.download_url, file.filename || 'documento');
+            if (!file?.download_url) {
+                setDownloadError('No se encontró el archivo para descargar.');
+                return;
             }
+            triggerDownload(file.download_url, file.filename || 'documento');
         } catch (error) {
             console.error('Error al descargar archivo:', error);
+            setDownloadError('No se pudo descargar el archivo. Probá de nuevo.');
         }
     };
 
@@ -83,6 +88,8 @@ export const useAnnouncementFiles = (announcementId, listedImages) => {
         openImage,
         previewFile,
         downloadFile,
+        downloadError,
+        clearDownloadError: () => setDownloadError(null),
         imageModalProps: {
             show: showImage,
             onHide: () => setShowImage(false),

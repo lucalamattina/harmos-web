@@ -5,6 +5,7 @@ import api from '../../api/api';
 import { formatRelativeDate } from '../../utils/dateUtils';
 import AnnouncementModal from './AnnouncementModal';
 import AnnouncementViewers from './AnnouncementViewers';
+import DownloadError from './DownloadError';
 import { fileName, formatSpecialties, hideBrokenImage, imageUrl, usableFiles, usableImages } from './attachments';
 import { useAnnouncementFiles } from './useAnnouncementFiles';
 
@@ -163,6 +164,7 @@ const AnnouncementCard = ({ announcement, canModify, onEdit, onDelete }) => {
                         onPreview={attachments.previewFile}
                         onDownload={attachments.downloadFile}
                     />
+                    <DownloadError message={attachments.downloadError} onClose={attachments.clearDownloadError} />
                     <Card.Footer className="text-muted">
                         <div className="announcement-meta">
                             <small>Autor: {authorName}</small>

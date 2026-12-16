@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useRef } from 'react';
 import { Button, Container, Card, Alert, Form } from "react-bootstrap";
 import { FaExclamationCircle, FaPlus } from 'react-icons/fa';
 import api from '../../api/api';
@@ -10,6 +10,7 @@ import { useReportFile } from '../../hooks/useReportFile';
 import FileViewer from '../FileViewer/FileViewer';
 import { MineChip } from '../MineFilter/MineFilter';
 import FilterCard from '../FilterCard/FilterCard';
+import LoadError from '../LoadError/LoadError';
 import Pagination from '../Pagination/Pagination';
 import AddDoctorsModal from './AddDoctorsModal';
 import PatientCards from './PatientCards';
@@ -31,10 +32,11 @@ const Patients = () => {
     const showCards = useCardLayout();
     const confirm = useConfirm();
 
-    const { statuses, specialties } = usePatientLookups();
+    const { statuses, specialties, reload: reloadLookups } = usePatientLookups();
     const {
         patients,
         loading,
+        fetching,
         error,
         filters,
         setFilter,
@@ -63,6 +65,8 @@ const Patients = () => {
     const [selectedDoctors, setSelectedDoctors] = useState([]);
     const [filtersExpanded, setFiltersExpanded] = useState(!isMobile);
 
+    const latestOpening = useRef(0);
+
     const doctorOptions = useDoctorOptions({ open: showForm || showAddDoctor });
     const patientReports = usePatientReports();
     const reportFile = useReportFile({
@@ -86,15 +90,27 @@ const Patients = () => {
         onRemove: () => changeOnlyMine(false),
     };
 
+    const startOpening = () => {
+        const opening = ++latestOpening.current;
+        return () => opening === latestOpening.current;
+    };
+
+    const retryLoad = () => {
+        reload();
+        if (statuses.length === 0 || specialties.length === 0) reloadLookups();
+    };
+
     const fetchPatientDetails = async (patientId) => {
+        const isLatest = startOpening();
         try {
             const response = await api.get(`/api/patients/${patientId}`);
+            if (!isLatest()) return;
             setSelectedPatient(response.data);
             setDownloadError(null);
             setShowDetails(true);
             patientReports.load(patientId);
         } catch (err) {
-            setActionError('Error al cargar los detalles del paciente');
+            if (isLatest()) setActionError('Error al cargar los detalles del paciente');
         }
     };
 
@@ -125,8 +141,8 @@ const Patients = () => {
                 await Promise.all(promises);
                 reload();
 
-                const updatedPatientResponse = await api.get(`/api/patients/${selectedPatient.id}`);
-                setSelectedPatient(updatedPatientResponse.data);
+                const { data: updatedPatient } = await api.get(`/api/patients/${selectedPatient.id}`);
+                setSelectedPatient((shown) => (shown?.id === selectedPatient.id ? updatedPatient : shown));
 
                 setShowAddDoctor(false);
                 setSelectedDoctors([]);
@@ -174,6 +190,7 @@ const Patients = () => {
     };
 
     const handleOpenNew = () => {
+        startOpening();
         setFormPatient(null);
         setShowForm(true);
     };
@@ -183,12 +200,14 @@ const Patients = () => {
             setActionError(PERMISSION_DENIED_MESSAGE);
             return;
         }
+        const isLatest = startOpening();
         try {
             const response = await api.get(`/api/patients/${patient.id}`);
+            if (!isLatest()) return;
             setFormPatient(response.data);
             setShowForm(true);
         } catch (err) {
-            setActionError('Error al cargar los datos del paciente para editar');
+            if (isLatest()) setActionError('Error al cargar los datos del paciente para editar');
         }
     };
 
@@ -204,14 +223,6 @@ const Patients = () => {
     };
 
     if (loading) return <PageLoader />;
-    if (error) return (
-        <Container className="d-flex justify-content-center align-items-center" style={{ minHeight: '200px' }}>
-            <div className="text-center text-danger">
-                <i className="bi bi-exclamation-triangle-fill fs-1"></i>
-                <p className="mt-2">{error}</p>
-            </div>
-        </Container>
-    );
 
     return (
         <Container className="patients-container">
@@ -270,13 +281,13 @@ const Patients = () => {
                     </Form.Select>
                 </Card.Header>
                 <Card.Body style={{position: 'relative', minHeight: '200px'}}>
-                    {showCards
-                        ? <PatientCards patients={patients} isAdmin={isAdmin} actions={actions} />
-                        : <PatientTable patients={patients} isAdmin={isAdmin} actions={actions} />}
+                    {error && <LoadError message={error} isLoading={fetching} onRetry={retryLoad} />}
+                    {!error && showCards && <PatientCards patients={patients} isAdmin={isAdmin} actions={actions} />}
+                    {!error && !showCards && <PatientTable patients={patients} isAdmin={isAdmin} actions={actions} />}
                 </Card.Body>
             </Card>
 
-            <Pagination page={currentPage} totalPages={totalPages} onChange={changePage} />
+            {!error && <Pagination page={currentPage} totalPages={totalPages} onChange={changePage} />}
 
             <PatientDetailModal
                 show={showDetails}

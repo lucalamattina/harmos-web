@@ -9,13 +9,13 @@ import { useConfirm } from '../../context/ConfirmContext';
 import { useMobileDetection } from '../../hooks/useMobileDetection';
 import { apiErrorMessage } from '../../utils/apiErrors';
 import FilterCard from '../FilterCard/FilterCard';
+import LoadError from '../LoadError/LoadError';
 import { MineChip } from '../MineFilter/MineFilter';
 import CardLabelSwitch from './CardLabelSwitch';
 import NewScheduleModal from './NewScheduleModal';
 import ScheduleCalendar from './ScheduleCalendar';
 import ScheduleDetailModal from './ScheduleDetailModal';
 import ScheduleFilters from './ScheduleFilters';
-import ScheduleLoadError from './ScheduleLoadError';
 import { useCardLabel } from './useCardLabel';
 import { useNewSchedule } from './useNewSchedule';
 import { useScheduleFilters } from './useScheduleFilters';
@@ -128,7 +128,7 @@ const Scheduler = () => {
                 </Card.Header>
                 <Card.Body>
                     {error ? (
-                        <ScheduleLoadError message={error} isLoading={isLoading} onRetry={retry} />
+                        <LoadError message={error} isLoading={isLoading} onRetry={retry} />
                     ) : (
                         <ScheduleCalendar
                             events={events}
