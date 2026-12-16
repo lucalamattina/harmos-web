@@ -3,6 +3,7 @@ import { format, getDay, parse, startOfWeek } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Calendar, Views, dateFnsLocalizer } from 'react-big-calendar';
 import { cardTitle } from './scheduleEvents';
+import { CLOSING_HOUR, OPENING_HOUR } from './scheduleHours';
 
 const messages = {
     allDay: 'Todo el día',
@@ -46,8 +47,8 @@ const components = {
 
 const VIEWS = [Views.WORK_WEEK];
 const SCROLL_TO_TIME = new Date(1970, 1, 1, 6);
-const MIN_TIME = new Date(2016, 10, 1, 8, 0, 0);
-const MAX_TIME = new Date(2016, 10, 1, 20, 0, 0);
+const MIN_TIME = new Date(2016, 10, 1, OPENING_HOUR, 0, 0);
+const MAX_TIME = new Date(2016, 10, 1, CLOSING_HOUR, 0, 0);
 const noop = () => {};
 
 const ScheduleCalendar = ({ events, date, cardLabel, isMobile, selectable, onSelectEvent, onSelectSlot }) => {
