@@ -1,7 +1,7 @@
 import React from 'react';
 import { Alert, Button } from 'react-bootstrap';
 
-const ScheduleLoadError = ({ message, isLoading, onRetry }) => (
+const LoadError = ({ message, isLoading, onRetry }) => (
     <Alert variant="danger" className="text-center mb-0">
         <p>{message}</p>
         <Button variant="outline-danger" onClick={onRetry} disabled={isLoading}>
@@ -10,4 +10,4 @@ const ScheduleLoadError = ({ message, isLoading, onRetry }) => (
     </Alert>
 );
 
-export default ScheduleLoadError;
+export default LoadError;

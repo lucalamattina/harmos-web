@@ -130,7 +130,8 @@ describe('AnnouncementBoard – list', () => {
         expect(screen.getByText('2 archivos adjuntos')).toBeInTheDocument();
     });
 
-    test('a failed load shows the error instead of the board', async () => {
+    test('a failed load shows the error and "Reintentar" brings the board back', async () => {
+        const working = api.get.getMockImplementation();
         api.get.mockRejectedValue(new Error('boom'));
         render(
             <AuthContext.Provider value={{ isAdmin: true, currentUser: { id: 1 } }}>
@@ -138,7 +139,51 @@ describe('AnnouncementBoard – list', () => {
             </AuthContext.Provider>
         );
         expect(await screen.findByText('Error al cargar los anuncios')).toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: 'Nuevo anuncio' })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Nuevo anuncio' })).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+        expect(screen.getByRole('button', { name: 'Reintentando...' })).toBeDisabled();
+        expect(await screen.findByRole('button', { name: 'Reintentar' })).toBeEnabled();
+
+        api.get.mockImplementation(working);
+        fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+        expect(await screen.findByText('Reunión de equipo')).toBeInTheDocument();
+        expect(screen.queryByText('Error al cargar los anuncios')).not.toBeInTheDocument();
+        await screen.findByText('Autor: Ana Paz');
+    });
+
+    test('a page that fails to load can be retried', async () => {
+        totalPages = 3;
+        await renderBoard();
+        const working = api.get.getMockImplementation();
+        api.get.mockImplementation((url) => (url.includes('page=1') ? Promise.reject(new Error('boom')) : working(url)));
+        fireEvent.click(screen.getByRole('button', { name: 'Página 2' }));
+        expect(await screen.findByText('Error al cargar los anuncios')).toBeInTheDocument();
+        expect(screen.queryByRole('navigation', { name: 'Paginado' })).not.toBeInTheDocument();
+
+        api.get.mockImplementation(working);
+        fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+        expect(await screen.findByRole('button', { name: 'Página 2', current: 'page' })).toBeInTheDocument();
+        expect(listRequests().at(-1)).toBe('/api/announcements?page=1&size=10');
+        await screen.findByText('Autor: Ana Paz');
+    });
+
+    test('a late response of an earlier page does not replace the latest one', async () => {
+        totalPages = 3;
+        await renderBoard();
+        const working = api.get.getMockImplementation();
+        let answerSecondPage;
+        api.get.mockImplementation((url) => {
+            if (url.includes('page=1')) return new Promise((resolve) => { answerSecondPage = resolve; });
+            if (url.includes('page=2')) return Promise.resolve({ data: { content: [{ ...meeting, id: 3, title: 'Tercera página' }], totalPages } });
+            return working(url);
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Página 2' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Página 3' }));
+        expect(await screen.findByText('Tercera página')).toBeInTheDocument();
+        await act(async () => answerSecondPage({ data: { content: [{ ...meeting, id: 4, title: 'Segunda página' }], totalPages } }));
+        expect(screen.getByText('Tercera página')).toBeInTheDocument();
+        expect(screen.queryByText('Segunda página')).not.toBeInTheDocument();
     });
 
     test('changes page', async () => {
@@ -333,14 +378,54 @@ describe('AnnouncementBoard – images and files', () => {
         expect(triggerDownload.mock.calls).toEqual([['https://files/f2.pdf?dl', 'doc2.pdf']]);
     });
 
-    test('a failed download does nothing visible', async () => {
+    test('downloading a file without a signed link says it was not found', async () => {
         const previous = api.get.getMockImplementation();
-        api.get.mockImplementation((url) => (/files$/.test(url) ? Promise.reject(new Error('boom')) : previous(url)));
+        api.get.mockImplementation(async (url) => (
+            /files$/.test(url) ? { data: { files: [{ url: 'https://files/f1.pdf' }] } } : previous(url)
+        ));
         await renderBoard();
         fireEvent.click(screen.getAllByTitle('Descargar archivo')[0]);
-        await waitFor(() => expect(console.error).toHaveBeenCalled());
+        expect(await screen.findByText('No se encontró el archivo para descargar.')).toBeInTheDocument();
         expect(triggerDownload).not.toHaveBeenCalled();
-        expect(screen.getByText('Reunión de equipo')).toBeInTheDocument();
+    });
+
+    const DOWNLOAD_FAILED = 'No se pudo descargar el archivo. Probá de nuevo.';
+
+    test.each(scopes)('from the %s: a failed download shows an error that goes away on a retry', async (_, __, openScope) => {
+        const restore = failFiles();
+        await renderBoard();
+        const scope = await openScope();
+        fireEvent.click(within(scope).getAllByTitle('Descargar archivo')[0]);
+        expect(await within(scope).findByText(DOWNLOAD_FAILED)).toBeInTheDocument();
+        expect(triggerDownload).not.toHaveBeenCalled();
+
+        restore();
+        fireEvent.click(within(scope).getAllByTitle('Descargar archivo')[0]);
+        await waitFor(() => expect(triggerDownload).toHaveBeenCalledTimes(1));
+        expect(screen.queryByText(DOWNLOAD_FAILED)).not.toBeInTheDocument();
+    });
+
+    test('closing the download error of a card does not open the detail', async () => {
+        failFiles();
+        await renderBoard();
+        fireEvent.click(screen.getAllByTitle('Descargar archivo')[0]);
+        await screen.findByText(DOWNLOAD_FAILED);
+        fireEvent.click(screen.getByRole('button', { name: 'Cerrar aviso' }));
+        await waitFor(() => expect(screen.queryByText(DOWNLOAD_FAILED)).not.toBeInTheDocument());
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    test('the detail opens again without an old download error', async () => {
+        failFiles();
+        await renderBoard();
+        fireEvent.click(screen.getByText('Reunión de equipo'));
+        const detail = await dialog();
+        fireEvent.click(within(detail).getAllByTitle('Descargar archivo')[0]);
+        await within(detail).findByText(DOWNLOAD_FAILED);
+        fireEvent.click(within(detail).getByRole('button', { name: 'Cerrar' }));
+        await dialogClosed();
+        fireEvent.click(screen.getByText('Reunión de equipo'));
+        expect(within(await dialog()).queryByText(DOWNLOAD_FAILED)).not.toBeInTheDocument();
     });
 });
 
@@ -776,13 +861,50 @@ describe('AnnouncementBoard – delete', () => {
     test.each([
         ['403', { status: 403 }, 'No tenés permiso para realizar esta acción', 1],
         ['404', { status: 404 }, 'El anuncio ya no existe.', 2],
-        ['500', { status: 500, data: { error: 'Falló' } }, 'Falló', 1],
+        ['400', { status: 400, data: { error: 'Falló' } }, 'Falló', 1],
+        ['500', { status: 500, data: { error: 'boom' } }, 'Error al eliminar el anuncio', 1],
         ['unknown', undefined, 'Error al eliminar el anuncio', 1],
-    ])('a %s error replaces the board', async (_, response, message, requests) => {
+    ])('a %s error is shown in the dialog and keeps the board', async (_, response, message, requests) => {
         api.delete.mockRejectedValue({ response });
         await renderBoard();
         await remove();
-        expect(await screen.findByText(message)).toBeInTheDocument();
-        await waitFor(() => expect(listRequests()).toHaveLength(requests));
+        const confirmation = screen.getByRole('dialog');
+        expect(await within(confirmation).findByText(message)).toBeInTheDocument();
+        expect(listRequests()).toHaveLength(requests);
+        expect(screen.getByText('Reunión de equipo')).toBeInTheDocument();
+        fireEvent.click(within(confirmation).getByRole('button', { name: 'Cancelar' }));
+        await dialogClosed();
+        expect(screen.getByText('Reunión de equipo')).toBeInTheDocument();
+    });
+
+    test('a failed delete can be retried from the dialog', async () => {
+        api.delete.mockRejectedValueOnce(new Error('boom'));
+        await renderBoard();
+        await remove();
+        const confirmation = screen.getByRole('dialog');
+        await within(confirmation).findByText('Error al eliminar el anuncio');
+        fireEvent.click(within(confirmation).getByRole('button', { name: 'Eliminar' }));
+        await dialogClosed();
+        expect(api.delete).toHaveBeenCalledTimes(2);
+        expect(listRequests()).toHaveLength(2);
+    });
+
+    test('deleting the only announcement of the last page goes to the previous one', async () => {
+        totalPages = 2;
+        await renderBoard();
+        let deleted = false;
+        api.delete.mockImplementation(async () => { deleted = true; });
+        const previous = api.get.getMockImplementation();
+        api.get.mockImplementation(async (url) => {
+            if (!url.startsWith('/api/announcements?')) return previous(url);
+            if (url.includes('page=0')) return { data: { content: [notice], totalPages: deleted ? 1 : 2 } };
+            return { data: { content: deleted ? [] : [meeting], totalPages: deleted ? 1 : 2 } };
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Página 2' }));
+        await waitFor(() => expect(screen.queryByText(`${'T'.repeat(50)}...`)).not.toBeInTheDocument());
+        await remove();
+        expect(await screen.findByText(`${'T'.repeat(50)}...`)).toBeInTheDocument();
+        expect(screen.queryByText('Reunión de equipo')).not.toBeInTheDocument();
+        expect(listRequests().at(-1)).toBe('/api/announcements?page=0&size=10');
     });
 });

@@ -23,6 +23,7 @@ export const usePatients = ({ isAdmin, currentUser }) => {
     const [patients, setPatients] = useState([]);
     const [totalPages, setTotalPages] = useState(0);
     const [loading, setLoading] = useState(true);
+    const [fetching, setFetching] = useState(true);
     const [error, setError] = useState(null);
     const [sortDirection, setSortDirection] = useState('asc');
     // Admins have no patients or schedules of their own, so they start seeing everyone.
@@ -33,6 +34,7 @@ export const usePatients = ({ isAdmin, currentUser }) => {
         let isCurrent = true;
 
         const fetchPatients = async () => {
+            setFetching(true);
             try {
                 const { data } = await api.get(`/api/patients?${buildQuery(request, currentUserId, sortDirection)}`);
                 if (!isCurrent) return;
@@ -44,12 +46,13 @@ export const usePatients = ({ isAdmin, currentUser }) => {
                 }
                 setPatients(items);
                 setTotalPages(data.totalPages);
-                setLoading(false);
+                setError(null);
             } catch (err) {
                 if (!isCurrent) return;
                 setError('Error al cargar los pacientes');
-                setLoading(false);
             }
+            setLoading(false);
+            setFetching(false);
         };
 
         fetchPatients();
@@ -71,6 +74,7 @@ export const usePatients = ({ isAdmin, currentUser }) => {
     return {
         patients,
         loading,
+        fetching,
         error,
         filters,
         setFilter,

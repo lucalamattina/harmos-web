@@ -74,6 +74,7 @@ const PatientFormModal = ({
 }) => {
     const isEdit = Boolean(patient?.id);
     const [values, setValues] = useState(EMPTY_VALUES);
+    const [savedDoctorIds, setSavedDoctorIds] = useState([]);
     const [assignedDoctors, setAssignedDoctors] = useState([]);
     const [doctorsToAdd, setDoctorsToAdd] = useState([]);
     const [touched, setTouched] = useState({});
@@ -89,7 +90,9 @@ const PatientFormModal = ({
             phone: patient.phone || '',
             status: patient.status || 'ACTIVE',
         } : EMPTY_VALUES);
-        setAssignedDoctors(Array.isArray(patient?.doctors) ? patient.doctors : []);
+        const doctorsOfPatient = Array.isArray(patient?.doctors) ? patient.doctors : [];
+        setAssignedDoctors(doctorsOfPatient);
+        setSavedDoctorIds(doctorsOfPatient.map(d => d.id));
         setDoctorsToAdd([]);
         setTouched({});
         setServerErrors({});
@@ -118,12 +121,20 @@ const PatientFormModal = ({
 
     const create = () => api.post('/api/patients', { ...values, doctorIds: doctorsToAdd, doctorSpecialties: [] });
 
-    const update = async () => {
-        await api.put(`/api/patients/${patient.id}`, values);
-        const keptIds = assignedDoctors.map(d => d.id);
-        const removedIds = (patient.doctors || []).map(d => d.id).filter(id => !keptIds.includes(id));
-        await Promise.all(removedIds.map(id => api.delete(`/api/patients/${patient.id}/doctors/${id}`)));
-        await Promise.all(doctorsToAdd.map(id => api.post(`/api/patients/${patient.id}/doctors/${id}`)));
+    // Returns the first error; what did get saved is remembered so a retry only sends the rest.
+    const updateDoctors = async () => {
+        const chosenIds = [...assignedDoctors.map(d => d.id), ...doctorsToAdd];
+        const removedIds = savedDoctorIds.filter(id => !chosenIds.includes(id));
+        const addedIds = chosenIds.filter(id => !savedDoctorIds.includes(id));
+        const url = (id) => `/api/patients/${patient.id}/doctors/${id}`;
+
+        const removals = await Promise.allSettled(removedIds.map(id => api.delete(url(id))));
+        const additions = await Promise.allSettled(addedIds.map(id => api.post(url(id))));
+
+        const succeeded = (ids, results) => ids.filter((_, i) => results[i].status === 'fulfilled');
+        const gone = succeeded(removedIds, removals);
+        setSavedDoctorIds([...savedDoctorIds.filter(id => !gone.includes(id)), ...succeeded(addedIds, additions)]);
+        return [...removals, ...additions].find(({ status }) => status === 'rejected')?.reason;
     };
 
     const handleSave = async () => {
@@ -138,7 +149,19 @@ const PatientFormModal = ({
 
         setSaving(true);
         try {
-            await (isEdit ? update() : create());
+            if (isEdit) {
+                await api.put(`/api/patients/${patient.id}`, values);
+                const doctorsError = await updateDoctors();
+                if (doctorsError) {
+                    console.error('Error al guardar los terapeutas del paciente:', doctorsError);
+                    const reason = isForbiddenError(doctorsError) ? `\n${PERMISSION_DENIED_MESSAGE}.` : '';
+                    setFormError(`Los datos del paciente se guardaron, pero no se pudieron actualizar todos los terapeutas.${reason}\nTocá "Guardar" para reintentar.`);
+                    await onSaved();
+                    return;
+                }
+            } else {
+                await create();
+            }
             await onSaved();
             onHide();
         } catch (err) {
@@ -287,7 +310,7 @@ const PatientFormModal = ({
 
                     {formError && (
                         <Alert variant="danger" className="d-flex align-items-center mt-3">
-                            <FaExclamationCircle className="me-2" />
+                            <FaExclamationCircle className="me-2 flex-shrink-0" />
                             <div style={{ whiteSpace: 'pre-line' }}>{formError}</div>
                         </Alert>
                     )}

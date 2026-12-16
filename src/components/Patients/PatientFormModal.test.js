@@ -104,3 +104,65 @@ test('shows server field errors and keeps the form open', async () => {
     expect(screen.getByText('Corregí los errores indicados.')).toBeInTheDocument();
     expect(onHide).not.toHaveBeenCalled();
 });
+
+test('edit patient: when some therapists fail, it says so and a retry only sends what is missing', async () => {
+    const third = { id: 30, name: 'Lic. Ruiz', specialty: 'Psicología' };
+    const patient = { id: 1, firstName: 'Ana', lastName: 'García', phone: '1234567', status: 'ACTIVE', doctors: [doctors[0]] };
+    api.put.mockResolvedValue({});
+    api.delete.mockResolvedValue({});
+    api.post.mockImplementation((url) => (url.endsWith('/30') ? Promise.reject(new Error('boom')) : Promise.resolve({})));
+    const { onSaved, onHide } = renderModal({ patient, doctors: [...doctors, third] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Quitar a Dra. Pérez' }));
+    fireEvent.click(screen.getByText('Dr. López'));
+    fireEvent.click(screen.getByText('Lic. Ruiz'));
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    expect(await screen.findByText(/Los datos del paciente se guardaron, pero no se pudieron actualizar todos los terapeutas/)).toBeInTheDocument();
+    expect(onSaved).toHaveBeenCalledTimes(1);
+    expect(onHide).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Guardar' })).toBeEnabled());
+
+    api.delete.mockClear();
+    api.post.mockReset().mockResolvedValue({});
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    await waitFor(() => expect(onHide).toHaveBeenCalled());
+    expect(api.delete).not.toHaveBeenCalled();
+    expect(api.post.mock.calls).toEqual([['/api/patients/1/doctors/30']]);
+});
+
+test('edit patient: a therapist added before the failure can still be taken out', async () => {
+    const patient = { id: 1, firstName: 'Ana', lastName: 'García', phone: '1234567', status: 'ACTIVE', doctors: [] };
+    api.put.mockResolvedValue({});
+    api.delete.mockResolvedValue({});
+    api.post.mockImplementation((url) => (url.endsWith('/10') ? Promise.reject(new Error('boom')) : Promise.resolve({})));
+    const { onHide } = renderModal({ patient });
+
+    fireEvent.click(screen.getByText('Dra. Pérez'));
+    fireEvent.click(screen.getByText('Dr. López'));
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    await screen.findByText(/Los datos del paciente se guardaron/);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Guardar' })).toBeEnabled());
+
+    fireEvent.click(screen.getByText('Dra. Pérez'));
+    fireEvent.click(screen.getByText('Dr. López'));
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    await waitFor(() => expect(onHide).toHaveBeenCalled());
+    expect(api.delete.mock.calls).toEqual([['/api/patients/1/doctors/20']]);
+});
+
+test('edit patient: when the patient data fails, the therapists are not touched', async () => {
+    const patient = { id: 1, firstName: 'Ana', lastName: 'García', phone: '1234567', status: 'ACTIVE', doctors: [doctors[0]] };
+    api.put.mockRejectedValue({ response: { status: 500, data: {} } });
+    const { onSaved, onHide } = renderModal({ patient });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Quitar a Dra. Pérez' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    expect(await screen.findByText('Error al guardar el paciente')).toBeInTheDocument();
+    expect(api.delete).not.toHaveBeenCalled();
+    expect(onSaved).not.toHaveBeenCalled();
+    expect(onHide).not.toHaveBeenCalled();
+});

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import api from '../../api/api';
 import { isForbiddenError } from '../../utils/apiErrors';
 
@@ -9,7 +9,12 @@ export const usePatientReports = () => {
     // 403 when fetching reports: the therapist is not assigned to this patient.
     const [forbidden, setForbidden] = useState(false);
 
+    const latestLoad = useRef(0);
+
     const load = async (patientId) => {
+        const thisLoad = ++latestLoad.current;
+        const isCurrent = () => thisLoad === latestLoad.current;
+        setReports([]);
         setLoading(true);
         setError(null);
         setForbidden(false);
@@ -22,6 +27,7 @@ export const usePatientReports = () => {
             params.append('patientId', patientId);
 
             const response = await api.get(`/api/reports/all?${params.toString()}`);
+            if (!isCurrent()) return;
             const data = response.data;
             if (data && Array.isArray(data.reports)) {
                 setReports(data.reports);
@@ -31,7 +37,7 @@ export const usePatientReports = () => {
                 setReports([]);
             }
         } catch (err) {
-            setReports([]);
+            if (!isCurrent()) return;
             if (isForbiddenError(err)) {
                 setForbidden(true);
                 return;
@@ -39,12 +45,14 @@ export const usePatientReports = () => {
             console.error('Error al cargar informes del paciente:', err);
             setError('Error al cargar los informes del paciente');
         } finally {
-            setLoading(false);
+            if (isCurrent()) setLoading(false);
         }
     };
 
     const reset = () => {
+        latestLoad.current += 1;
         setReports([]);
+        setLoading(false);
         setError(null);
         setForbidden(false);
     };
