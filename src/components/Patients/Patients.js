@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { Button, Container, Spinner, Card, Alert } from "react-bootstrap";
+import { Button, Container, Spinner, Card, Alert, Form } from "react-bootstrap";
 import { FaExclamationCircle, FaPlus } from 'react-icons/fa';
 import api from '../../api/api';
 import { isForbiddenError, PERMISSION_DENIED_MESSAGE } from '../../utils/apiErrors';
@@ -41,6 +41,8 @@ const Patients = () => {
         changeOnlyMine,
         activeFilterCount,
         clearFilters,
+        sortDirection,
+        changeSortDirection,
         currentPage,
         changePage,
         totalPages,
@@ -261,8 +263,18 @@ const Patients = () => {
             </FilterCard>
 
             <Card className="patients-table-container">
-                <Card.Header className="d-flex justify-content-between align-items-center">
+                <Card.Header className="d-flex justify-content-between align-items-center gap-2">
                     <span>Pacientes</span>
+                    <Form.Select
+                        size="sm"
+                        className="w-auto"
+                        aria-label="Ordenar pacientes"
+                        value={sortDirection}
+                        onChange={(e) => changeSortDirection(e.target.value)}
+                    >
+                        <option value="asc">Apellido A-Z</option>
+                        <option value="desc">Apellido Z-A</option>
+                    </Form.Select>
                 </Card.Header>
                 <Card.Body style={{position: 'relative', minHeight: '200px'}}>
                     {showCards

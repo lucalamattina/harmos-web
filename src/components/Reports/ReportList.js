@@ -20,9 +20,9 @@ const loadingOverlayStyle = {
 
 const ReportList = ({ reports, showCards, loading, sort, pagination, actions }) => (
     <Card className="reports-table-container">
-        <Card.Header className={`d-flex justify-content-between align-items-center gap-2 ${showCards ? '' : 'flex-wrap'}`}>
+        <Card.Header className="d-flex justify-content-between align-items-center gap-2">
             <span>Informes</span>
-            <ReportSortControls compact={showCards} {...sort} />
+            <ReportSortControls {...sort} />
         </Card.Header>
         <Card.Body style={{position: 'relative', minHeight: '200px'}}>
             {loading && (

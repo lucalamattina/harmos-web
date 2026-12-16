@@ -352,13 +352,22 @@ describe('desktop behavior', () => {
         await waitFor(() => expect(lastReportsParams().has('patientId')).toBe(false));
     });
 
-    test('table sort pickers change field and direction', async () => {
+    test('desktop uses the same single sort picker as mobile, without Id', async () => {
         renderAs(false);
         await screen.findByText('Informe 1');
-        fireEvent.change(screen.getByDisplayValue('Fecha'), { target: { value: 'title' } });
-        await waitFor(() => expect(lastReportsParams().get('sortBy')).toBe('title'));
-        fireEvent.change(screen.getByDisplayValue('Descendente'), { target: { value: 'asc' } });
-        await waitFor(() => expect(lastReportsParams().get('sortDirection')).toBe('asc'));
+        const picker = screen.getByRole('combobox', { name: 'Ordenar informes' });
+        expect(Array.from(picker.options).map((option) => option.textContent)).toEqual([
+            'Más recientes primero',
+            'Más antiguos primero',
+            'Título A-Z',
+            'Título Z-A',
+        ]);
+
+        fireEvent.change(picker, { target: { value: 'title-asc' } });
+        await waitFor(() => {
+            expect(lastReportsParams().get('sortBy')).toBe('title');
+            expect(lastReportsParams().get('sortDirection')).toBe('asc');
+        });
     });
 
     test('details modal loads the report and opens its file', async () => {
@@ -535,7 +544,7 @@ describe('desktop behavior', () => {
         await goToPage2();
         await settle();
         api.get.mockClear();
-        fireEvent.change(screen.getByDisplayValue('Fecha'), { target: { value: 'title' } });
+        fireEvent.change(screen.getByRole('combobox', { name: 'Ordenar informes' }), { target: { value: 'title-desc' } });
         await settle();
         expect(api.get).toHaveBeenCalledTimes(1);
         expect(lastReportsParams().get('sortBy')).toBe('title');
