@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { createSchedule } from '../../api/api';
 import { apiErrorMessage } from '../../utils/apiErrors';
 import { buildCalendarEvent } from './scheduleEvents';
+import { scheduleTimeError } from './scheduleHours';
 import { searchDoctors, searchPatients, useNameSearch } from './useNameSearch';
 
 const DAYS_OF_WEEK = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
@@ -36,6 +37,11 @@ export const useNewSchedule = ({ onCreated }) => {
         setError('');
         if (!doctor || !patient || !start || !end) {
             setError("Completá todos los campos: terapeuta, paciente y horario.");
+            return;
+        }
+        const timeError = scheduleTimeError(start, end);
+        if (timeError) {
+            setError(timeError);
             return;
         }
 

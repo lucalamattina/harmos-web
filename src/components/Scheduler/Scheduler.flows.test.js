@@ -392,6 +392,25 @@ describe('Scheduler – new schedule', () => {
         expect(getSchedules).toHaveBeenCalledTimes(1);
     });
 
+    test.each([
+        ['ends before it starts', '10:30', 'La hora de fin tiene que ser posterior a la de inicio.'],
+        ['ends after the calendar does', '20:30', 'El horario tiene que estar entre las 08:00 y las 20:00.'],
+    ])('a schedule that %s is not sent until it is fixed', async (_, end, message) => {
+        createSchedule.mockResolvedValue({ id: 50 });
+        await renderAs();
+        const dialog = await openForm();
+        await fillForm();
+        fireEvent.change(within(dialog).getByDisplayValue('11:45'), { target: { value: end } });
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+        expect(await within(dialog).findByText(message)).toBeInTheDocument();
+        expect(createSchedule).not.toHaveBeenCalled();
+
+        fireEvent.change(within(dialog).getByDisplayValue(end), { target: { value: '12:00' } });
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        expect(createSchedule).toHaveBeenCalledTimes(1);
+    });
+
     test('"Guardar" is disabled while saving', async () => {
         let finish;
         createSchedule.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
@@ -406,6 +425,7 @@ describe('Scheduler – new schedule', () => {
 
     test.each([
         ['the reason of the API', { response: { status: 404, data: { error: 'No se encontró el terapeuta.' } } }, 'No se encontró el terapeuta.'],
+        ['that it is a duplicate', { response: { status: 400, data: { error: 'Ya existe un horario igual: mismo terapeuta, paciente, día y hora.' } } }, 'Ya existe un horario igual: mismo terapeuta, paciente, día y hora.'],
         ['the rejected field', { response: { status: 400, data: { errors: { hourTo: 'La hora de fin no es válida.' } } } }, 'La hora de fin no es válida.'],
         ['a generic message on a server error', { response: { status: 500, data: { error: 'boom' } } }, 'Error al crear el horario. Revisá los datos.'],
         ['a generic message without connection', new Error('Network Error'), 'Error al crear el horario. Revisá los datos.'],
