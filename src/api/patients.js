@@ -1,1 +1,3 @@
-export const PATIENT_SORT = [['sort', 'lastName,asc'], ['sort', 'firstName,asc']];
+export const patientSort = (direction = 'asc') => [['sort', `lastName,${direction}`], ['sort', `firstName,${direction}`]];
+
+export const PATIENT_SORT = patientSort();

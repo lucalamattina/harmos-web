@@ -382,6 +382,22 @@ describe('Patients – list and filters', () => {
         await waitFor(() => expect(lastParams().get('specialty')).toBe('Psicología'));
     });
 
+    test('patients are sorted by last name A-Z by default', async () => {
+        await renderAs({ isAdmin: true });
+        expect(lastParams().getAll('sort')).toEqual(['lastName,asc', 'firstName,asc']);
+        expect(screen.getByRole('combobox', { name: 'Ordenar pacientes' })).toHaveValue('asc');
+    });
+
+    test('choosing Z-A sorts by last name descending and goes back to page 1', async () => {
+        await renderAs({ isAdmin: true });
+        fireEvent.click(screen.getByRole('button', { name: 'Página 2' }));
+        await waitFor(() => expect(lastParams().get('page')).toBe('1'));
+
+        fireEvent.change(screen.getByRole('combobox', { name: 'Ordenar pacientes' }), { target: { value: 'desc' } });
+        await waitFor(() => expect(lastParams().getAll('sort')).toEqual(['lastName,desc', 'firstName,desc']));
+        expect(lastParams().get('page')).toBe('0');
+    });
+
     test('searching by last name first shows what the API finds', async () => {
         await renderAs({ isAdmin: true });
         fireEvent.change(screen.getByPlaceholderText('Buscar paciente por nombre...'), { target: { value: 'García Ana' } });

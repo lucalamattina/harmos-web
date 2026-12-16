@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react';
 import api from '../../api/api';
-import { PATIENT_SORT } from '../../api/patients';
+import { patientSort } from '../../api/patients';
 import { fallbackPage, usePagedRequest } from '../../hooks/usePagedRequest';
 
 const PAGE_SIZE = 10;
 const NO_FILTERS = { name: '', doctor: '', status: '', specialty: '', onlyMine: false };
 
-const buildQuery = ({ page, filters: { name, doctor, status, specialty, onlyMine } }, currentUserId) => {
-    const params = new URLSearchParams([['page', page], ['size', PAGE_SIZE], ...PATIENT_SORT]);
+const buildQuery = ({ page, filters: { name, doctor, status, specialty, onlyMine } }, currentUserId, sortDirection) => {
+    const params = new URLSearchParams([['page', page], ['size', PAGE_SIZE], ...patientSort(sortDirection)]);
     if (name) params.append('name', name);
     if (onlyMine && currentUserId) {
         params.append('doctorId', currentUserId);
@@ -24,6 +24,7 @@ export const usePatients = ({ isAdmin, currentUser }) => {
     const [totalPages, setTotalPages] = useState(0);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [sortDirection, setSortDirection] = useState('asc');
     // Admins have no patients or schedules of their own, so they start seeing everyone.
     const { filters, setFilters, request, changePage, reload } = usePagedRequest({ ...NO_FILTERS, onlyMine: !isAdmin });
     const currentUserId = currentUser?.id;
@@ -33,7 +34,7 @@ export const usePatients = ({ isAdmin, currentUser }) => {
 
         const fetchPatients = async () => {
             try {
-                const { data } = await api.get(`/api/patients?${buildQuery(request, currentUserId)}`);
+                const { data } = await api.get(`/api/patients?${buildQuery(request, currentUserId, sortDirection)}`);
                 if (!isCurrent) return;
                 const items = data.content || [];
                 const fallback = fallbackPage({ page: request.page, items, totalPages: data.totalPages });
@@ -53,11 +54,15 @@ export const usePatients = ({ isAdmin, currentUser }) => {
 
         fetchPatients();
         return () => { isCurrent = false; };
-    }, [request, currentUserId, changePage]);
+    }, [request, currentUserId, sortDirection, changePage]);
 
     const setFilter = (name, value) => setFilters((prev) => ({ ...prev, [name]: value }));
     const changeOnlyMine = (value) => setFilters((prev) => ({ ...prev, onlyMine: value, doctor: '' }));
     const clearFilters = () => setFilters({ ...NO_FILTERS });
+    const changeSortDirection = (direction) => {
+        setSortDirection(direction);
+        changePage(0);
+    };
 
     const showMineChip = filters.onlyMine && currentUserId != null;
     const activeFilterCount = [showMineChip || filters.doctor, filters.name, filters.specialty, filters.status]
@@ -73,6 +78,8 @@ export const usePatients = ({ isAdmin, currentUser }) => {
         changeOnlyMine,
         activeFilterCount,
         clearFilters,
+        sortDirection,
+        changeSortDirection,
         currentPage: request.page,
         changePage,
         totalPages,
