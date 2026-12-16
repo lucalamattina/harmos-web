@@ -357,7 +357,7 @@ describe('AnnouncementBoard – images and files', () => {
         await renderBoard();
         fireEvent.click(screen.getAllByTitle('Ver archivo')[0]);
         await screen.findByText('Error al cargar el archivo', { selector: 'p' });
-        fireEvent.keyDown(await dialog(), { key: 'Escape' });
+        fireEvent.keyDown(await dialog(), { key: 'Escape', code: 'Escape', keyCode: 27 });
         await dialogClosed();
         restore();
         fireEvent.click(screen.getAllByTitle('Ver archivo')[1]);
