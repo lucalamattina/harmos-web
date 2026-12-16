@@ -184,7 +184,7 @@ describe('a PDF on touch devices', () => {
         expect(await screen.findByRole('img', { name: 'Página 1 de 3' })).toBeInTheDocument();
         expect(screen.getByRole('img', { name: 'Página 3 de 3' })).toBeInTheDocument();
         expect(openPdf).toHaveBeenCalledWith(URL);
-        pages.forEach((page) => expect(page.render).toHaveBeenCalledTimes(1));
+        await waitFor(() => pages.forEach((page) => expect(page.render).toHaveBeenCalledTimes(1)));
         expect(screen.queryByText('Cargando documento...')).not.toBeInTheDocument();
         expect(screen.queryByRole('link')).not.toBeInTheDocument();
     });
@@ -193,7 +193,7 @@ describe('a PDF on touch devices', () => {
         const page = pdfPage(1);
         openPdfWith(() => Promise.resolve([page]));
         renderViewer({ fileData: fileNamed('a.pdf') });
-        await screen.findByRole('img', { name: 'Página 1 de 1' });
+        await waitFor(() => expect(page.render).toHaveBeenCalledTimes(1));
 
         expect(page.render.mock.calls[0][0].viewport).toEqual({ width: 300, height: 400 });
     });
