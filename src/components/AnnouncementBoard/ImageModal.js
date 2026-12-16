@@ -10,14 +10,8 @@ const imageSource = (image) => {
     return '';
 };
 
-const ViewerButton = ({ label, style, onClick, children }) => (
-    <Button
-        variant="link"
-        className="position-absolute text-white"
-        style={{ ...style, zIndex: 1050, fontSize: '1.5rem' }}
-        onClick={onClick}
-        aria-label={label}
-    >
+const ViewerButton = ({ label, position, onClick, children }) => (
+    <Button variant="link" className={`image-modal-button image-modal-${position}`} onClick={onClick} aria-label={label}>
         {children}
     </Button>
 );
@@ -37,48 +31,31 @@ const ImageModal = ({ show, onHide, image, imageIndex, totalImages, onPrevious, 
     if (!image) return null;
 
     return (
-        <Modal show={show} onHide={onHide} size="xl" centered dialogClassName="image-modal">
-            <Modal.Body className="p-0 position-relative" style={{ backgroundColor: 'rgba(0,0,0,0.9)' }}>
-                <ViewerButton label="Cerrar" style={{ top: '10px', right: '10px' }} onClick={onHide}>
+        <Modal show={show} onHide={onHide} centered dialogClassName="image-modal">
+            <Modal.Body>
+                <ViewerButton label="Cerrar" position="close" onClick={onHide}>
                     <FaTimes />
                 </ViewerButton>
 
                 {totalImages > 1 && (
                     <>
-                        <ViewerButton label="Imagen anterior" style={{ top: '50%', left: '10px', transform: 'translateY(-50%)' }} onClick={onPrevious}>
+                        <ViewerButton label="Imagen anterior" position="previous" onClick={onPrevious}>
                             <FaChevronLeft />
                         </ViewerButton>
-                        <ViewerButton label="Imagen siguiente" style={{ top: '50%', right: '10px', transform: 'translateY(-50%)' }} onClick={onNext}>
+                        <ViewerButton label="Imagen siguiente" position="next" onClick={onNext}>
                             <FaChevronRight />
                         </ViewerButton>
                     </>
                 )}
 
-                <div className="text-center p-3">
-                    <img
-                        src={imageSource(image)}
-                        alt={`Imagen ${imageIndex + 1}`}
-                        style={{ maxWidth: '100%', maxHeight: '80vh', objectFit: 'contain' }}
-                        onError={(e) => {
-                            e.target.style.display = 'block';
-                            e.target.src = UNAVAILABLE_IMAGE;
-                        }}
-                    />
-                </div>
+                <img
+                    src={imageSource(image)}
+                    alt={`Imagen ${imageIndex + 1}`}
+                    onError={(e) => { e.target.src = UNAVAILABLE_IMAGE; }}
+                />
 
                 {totalImages > 1 && (
-                    <div
-                        className="position-absolute text-white text-center"
-                        style={{
-                            bottom: '10px',
-                            left: '50%',
-                            transform: 'translateX(-50%)',
-                            backgroundColor: 'rgba(0,0,0,0.7)',
-                            padding: '5px 10px',
-                            borderRadius: '15px',
-                            fontSize: '0.9rem'
-                        }}
-                    >
+                    <div className="image-modal-counter">
                         {imageIndex + 1} de {totalImages}
                     </div>
                 )}
