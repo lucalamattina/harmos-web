@@ -10,13 +10,13 @@
 
 .harmos-pagination .btn.btn {
     flex: 0 0 auto;
-    width: auto !important;
-    min-width: 40px !important;
-    height: 40px !important;
-    padding: 0 0.75rem !important;
-    font-size: 0.95rem !important;
-    line-height: 1 !important;
-    margin: 0 !important;
+    width: auto;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 0.75rem;
+    font-size: 0.95rem;
+    line-height: 1;
+    margin: 0;
     vertical-align: middle;
     display: inline-flex !important;
     align-items: center;
@@ -24,8 +24,8 @@
 }
 
 .harmos-pagination .harmos-pagination-arrow.btn {
-    padding: 0 !important;
-    width: 40px !important;
+    padding: 0;
+    width: 40px;
 }
 
 .harmos-pagination-gap {
@@ -43,11 +43,11 @@
     }
 
     .harmos-pagination .btn.btn {
-        min-width: 36px !important;
-        padding: 0 0.5rem !important;
+        min-width: 36px;
+        padding: 0 0.5rem;
     }
 
     .harmos-pagination .harmos-pagination-arrow.btn {
-        width: 36px !important;
+        width: 36px;
     }
 }

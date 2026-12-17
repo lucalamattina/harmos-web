@@ -24,17 +24,17 @@
 .notification-dropdown {
     position: relative;
     min-width: 400px !important;
-    max-width: 450px !important;
-    width: 420px !important;
+    max-width: 450px;
+    width: 420px;
     padding: 0;
 }
 
 @media (max-width: 768px) {
     .notification-dropdown {
         min-width: 280px !important;
-        max-width: 90vw !important;
-        width: auto !important;
-        right: 0 !important;
+        max-width: 90vw;
+        width: auto;
+        right: 0;
         left: auto !important;
         position: absolute;
         transform: translateX(-10px);
@@ -44,7 +44,7 @@
 @media (max-width: 576px) {
     .notification-dropdown {
         min-width: 250px !important;
-        max-width: 85vw !important;
+        max-width: 85vw;
         transform: translateX(-20px);
     }
 }
@@ -52,7 +52,7 @@
 @media (max-width: 400px) {
     .notification-dropdown {
         min-width: 220px !important;
-        max-width: 80vw !important;
+        max-width: 80vw;
         transform: translateX(-30px);
     }
 }
@@ -61,8 +61,8 @@
 #notification-dropdown::after,
 #notification-dropdown.dropdown-toggle::after,
 .dropdown-toggle#notification-dropdown::after {
-    display: none !important;
-    content: none !important;
+    display: none;
+    content: none;
 }
 
 .notification-badge {
@@ -146,25 +146,25 @@
 
 .dropdown-menu.notification-dropdown {
     min-width: 400px !important;
-    max-width: 450px !important;
-    width: 420px !important;
+    max-width: 450px;
+    width: 420px;
 }
 
 @media (max-width: 768px) {
     .dropdown-menu.notification-dropdown {
         min-width: 280px !important;
-        max-width: 90vw !important;
-        width: auto !important;
+        max-width: 90vw;
+        width: auto;
         right: 10px !important;
         left: auto !important;
-        transform: none !important;
+        transform: none;
     }
 }
 
 @media (max-width: 576px) {
     .dropdown-menu.notification-dropdown {
         min-width: 250px !important;
-        max-width: 85vw !important;
+        max-width: 85vw;
         right: 5px !important;
     }
 }
@@ -172,7 +172,7 @@
 @media (max-width: 400px) {
     .dropdown-menu.notification-dropdown {
         min-width: 220px !important;
-        max-width: 80vw !important;
+        max-width: 80vw;
         right: 5px !important;
     }
 }
@@ -180,12 +180,12 @@
 .dropdown-menu.notification-dropdown {
     border: 1px solid rgba(var(--harmos-primary-rgb), 0.2);
     box-shadow: 0 8px 25px rgba(var(--harmos-primary-rgb), 0.1);
-    border-radius: 12px !important;
+    border-radius: 12px;
 }
 
 @media (max-width: 768px) {
     .dropdown-menu.notification-dropdown {
-        border-radius: 8px !important;
+        border-radius: 8px;
         margin-top: 5px;
     }
 }

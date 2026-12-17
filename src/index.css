@@ -321,7 +321,7 @@ html {
 }
 
 .text-primary {
-    color: var(--harmos-primary) !important;
+    color: var(--harmos-primary);
 }
 
 .text-danger {

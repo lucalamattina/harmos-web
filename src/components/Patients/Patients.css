@@ -79,21 +79,21 @@
 
 /* Fixed-size action buttons, independent of the row height */
 .patients-table .patient-action-btn {
-    width: 32px !important;
-    height: 32px !important;
-    min-width: 32px !important;
-    padding: 0 !important;
-    line-height: 1 !important;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    padding: 0;
+    line-height: 1;
     display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
+    align-items: center;
+    justify-content: center;
     vertical-align: middle;
 }
 
 .patients-table .patient-action-btn svg {
-    width: 12px !important;
-    height: 12px !important;
-    margin: 0 !important;
+    width: 12px;
+    height: 12px;
+    margin: 0;
     display: block;
 }
 
@@ -105,19 +105,19 @@
 
 /* High specificity so global rules don't override it */
 .patients-table td .patient-actions .patient-action-btn.btn {
-    box-sizing: border-box !important;
+    box-sizing: border-box;
     border-width: 1px !important;
-    width: 32px !important;
-    height: 32px !important;
-    min-width: 32px !important;
-    min-height: 32px !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    line-height: 1 !important;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0;
+    margin: 0;
+    line-height: 1;
     display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    flex: 0 0 32px !important;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 32px;
 }
 
 .patients-container > * {
@@ -261,18 +261,18 @@
     .patients-table .btn {
         border: none !important;
         background: transparent !important;
-        padding: 0.25rem !important;
+        padding: 0.25rem;
         box-shadow: none !important;
-        min-width: auto !important;
-        width: auto !important;
-        height: auto !important;
+        min-width: auto;
+        width: auto;
+        height: auto;
     }
 
     .patients-table .patient-action-btn {
-        width: 40px !important;
-        height: 44px !important;
-        min-width: 40px !important;
-        padding: 0 !important;
+        width: 40px;
+        height: 44px;
+        min-width: 40px;
+        padding: 0;
     }
 
     .patients-table td .patient-actions {
@@ -280,11 +280,11 @@
     }
 
     .patients-table td .patient-actions .patient-action-btn.btn {
-        width: 40px !important;
-        height: 44px !important;
-        min-width: 40px !important;
-        min-height: 44px !important;
-        flex: 0 0 40px !important;
+        width: 40px;
+        height: 44px;
+        min-width: 40px;
+        min-height: 44px;
+        flex: 0 0 40px;
     }
     
     .patients-table .btn:hover,

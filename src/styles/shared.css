@@ -212,25 +212,25 @@
 @media (max-width: 768px) {
     
     .report-actions {
-        gap: 0.2rem !important;
-        flex-direction: row !important;
-        align-items: center !important;
+        gap: 0.2rem;
+        flex-direction: row;
+        align-items: center;
     }
     
     .report-actions .btn {
-        padding: 0 !important;
-        min-width: 40px !important;
-        height: 44px !important;
-        border-radius: 6px !important;
+        padding: 0;
+        min-width: 40px;
+        height: 44px;
+        border-radius: 6px;
         display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
+        align-items: center;
+        justify-content: center;
     }
     
     .report-actions .btn svg {
-        width: 16px !important;
-        height: 16px !important;
-        margin: 0 !important;
+        width: 16px;
+        height: 16px;
+        margin: 0;
     }
     
     .reports-table td {
@@ -259,8 +259,8 @@
 @media (max-width: 576px) {
     
     .report-actions {
-        gap: 0.15rem !important;
-        flex-direction: row !important;
+        gap: 0.15rem;
+        flex-direction: row;
     }
     
     .reports-table th:first-child,
@@ -289,14 +289,14 @@
     /* 768.02 instead of 769: with browser zoom the width can be fractional
      * (768.5px) and would fall outside both max-width: 768px and min-width: 769px. */
     .report-actions .btn {
-        min-width: 32px !important;
-        height: 32px !important;
+        min-width: 32px;
+        height: 32px;
         margin: 0.1rem;
     }
 }
 
 .specialty-badge {
-    background-color: var(--harmos-primary) !important;
+    background-color: var(--harmos-primary);
     color: white;
     padding: 0.5rem 0.75rem;
     border-radius: 20px;
