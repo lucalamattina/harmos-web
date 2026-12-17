@@ -93,7 +93,7 @@ const DetailFiles = ({ files, onPreview, onDownload }) => {
     );
 };
 
-const AnnouncementModal = ({ show, onHide, announcement, authorName = 'Cargando...' }) => {
+const AnnouncementModal = ({ show, onHide, announcement }) => {
     const attachments = useAnnouncementFiles(announcement?.id, announcement?.images);
 
     if (!announcement) return null;
@@ -117,7 +117,7 @@ const AnnouncementModal = ({ show, onHide, announcement, authorName = 'Cargando.
                         </small>
                         <small className="text-muted ms-3">
                             <i className="bi bi-person me-1"></i>
-                            {authorName}
+                            {announcement.createdByName}
                         </small>
                     </div>
                     <div>

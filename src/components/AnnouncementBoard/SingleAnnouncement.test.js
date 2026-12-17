@@ -11,14 +11,13 @@ jest.mock('../../api/api', () => ({
 }));
 
 const announcement = {
-    id: 1, title: 'Reunión de equipo', content: 'Nos vemos el jueves.', date: '2026-12-10T18:00:00', createdByUserId: 1,
+    id: 1, title: 'Reunión de equipo', content: 'Nos vemos el jueves.', date: '2026-12-10T18:00:00', createdByUserId: 1, createdByName: 'Ana Paz',
     specialties: [{ id: 10, name: 'Psicología' }],
     images: Array.from({ length: 5 }, (_, i) => `https://img/${i}.png`),
     files: [{ url: 'https://files/a.pdf', filename: 'programa.pdf' }, 'https://files/viejo.pdf'],
 };
 
 let current;
-let authorFails;
 
 const renderPage = () => render(
     <MemoryRouter initialEntries={['/announcements/1']}>
@@ -34,11 +33,9 @@ const renderPage = () => render(
 beforeEach(() => {
     jest.clearAllMocks();
     current = async () => ({ data: announcement });
-    authorFails = false;
     jest.spyOn(console, 'error').mockImplementation(() => {});
     api.get.mockImplementation(async (url) => {
         if (url === '/api/announcements/1') return current();
-        if (url === '/api/users/1' && !authorFails) return { data: { name: 'Ana Paz' } };
         throw new Error(`unexpected ${url}`);
     });
 });
@@ -80,13 +77,6 @@ describe('SingleAnnouncement', () => {
         expect(within(detail).getByText('viejo.pdf')).toBeInTheDocument();
         fireEvent.click(within(detail).getByRole('button', { name: 'Cerrar' }));
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    });
-
-    test('an unknown author does not block the announcement', async () => {
-        authorFails = true;
-        renderPage();
-        expect(await screen.findByText('Autor desconocido')).toBeInTheDocument();
-        expect(screen.getByText('Nos vemos el jueves.')).toBeInTheDocument();
     });
 
     test.each([

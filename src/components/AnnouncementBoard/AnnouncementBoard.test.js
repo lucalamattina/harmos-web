@@ -22,12 +22,12 @@ const kinesiology = { id: 12, name: 'Kinesiología' };
 const file = (n) => ({ url: `https://files/f${n}.pdf`, download_url: `https://files/f${n}.pdf?dl`, filename: `doc${n}.pdf` });
 const meeting = {
     id: 1, title: 'Reunión de equipo', content: 'Nos vemos el jueves en la sede.', date: '2026-12-10T18:00:00',
-    createdByUserId: 1, specialties: [psychology, speech],
+    createdByUserId: 1, createdByName: 'Ana Paz', specialties: [psychology, speech],
     images: ['https://img/a.png', 'https://img/b.png'], files: [file(1), file(2)],
 };
 const notice = {
     id: 2, title: 'T'.repeat(60), content: 'c'.repeat(200), date: '2026-12-09T18:00:00',
-    createdByUserId: 2, specialties: [], images: [], files: [],
+    createdByUserId: 2, createdByName: 'Luis Vega', specialties: [], images: [], files: [],
 };
 const detailed = {
     images: [{ url: 'https://img/a-full.png' }, { url: 'https://img/b-full.png' }],
@@ -102,7 +102,6 @@ beforeEach(() => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
     api.get.mockImplementation(async (url) => {
         if (url.startsWith('/api/announcements?')) return { data: { content: list, totalPages } };
-        if (url === '/api/users/1') return { data: { name: 'Ana Paz' } };
         if (url === '/api/specialties') return { data: specialties };
         if (url === '/api/announcements/1/files') return { data: detailed };
         throw new Error(`unexpected ${url}`);
@@ -123,7 +122,7 @@ describe('AnnouncementBoard – list', () => {
         expect(listRequests()).toEqual(['/api/announcements?page=0&size=10']);
         expect(screen.getByText('Especialidades: Psicología, Fonoaudiología')).toBeInTheDocument();
         expect(screen.getByText('Especialidades: Todas las especialidades')).toBeInTheDocument();
-        expect(await screen.findByText('Autor: Autor desconocido')).toBeInTheDocument();
+        expect(await screen.findByText('Autor: Luis Vega')).toBeInTheDocument();
         expect(screen.getByText(`${'T'.repeat(50)}...`)).toBeInTheDocument();
         expect(screen.getByText(`${'c'.repeat(150)}...`)).toBeInTheDocument();
         expect(screen.getByText('2 imágenes')).toBeInTheDocument();

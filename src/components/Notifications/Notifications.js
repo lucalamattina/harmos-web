@@ -12,7 +12,6 @@ const Notifications = () => {
     const [notifications, setNotifications] = useState([]);
     const [selectedAnnouncement, setSelectedAnnouncement] = useState(null);
     const [showAnnouncementModal, setShowAnnouncementModal] = useState(false);
-    const [authorName, setAuthorName] = useState('');
     const [error, setError] = useState('');
 
     const unreadCount = notifications.filter(notif => !notif.read).length;
@@ -56,10 +55,6 @@ const Notifications = () => {
             if (notification.announcementId) {
                 const announcementResponse = await api.get(`/api/announcements/${notification.announcementId}`);
                 setSelectedAnnouncement(announcementResponse.data);
-                
-                const authorResponse = await api.get(`/api/users/${announcementResponse.data.createdByUserId}`);
-                setAuthorName(authorResponse.data.name);
-                
                 setShowAnnouncementModal(true);
             }
         } catch (error) {
@@ -150,7 +145,6 @@ const Notifications = () => {
                 show={showAnnouncementModal}
                 onHide={() => setShowAnnouncementModal(false)}
                 announcement={selectedAnnouncement}
-                authorName={authorName}
             />
         </>
     );

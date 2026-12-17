@@ -75,7 +75,6 @@ const SingleAnnouncement = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const [announcement, setAnnouncement] = useState(null);
-    const [authorName, setAuthorName] = useState('Cargando...');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [notFound, setNotFound] = useState(false);
@@ -89,19 +88,7 @@ const SingleAnnouncement = () => {
                 setNotFound(false);
                 
                 const response = await api.get(`/api/announcements/${id}`);
-                const announcementData = response.data;
-                
-                setAnnouncement(announcementData);
-                
-                if (announcementData.createdByUserId) {
-                    try {
-                        const authorResponse = await api.get(`/api/users/${announcementData.createdByUserId}`);
-                        setAuthorName(authorResponse.data.name);
-                    } catch (err) {
-                        setAuthorName('Autor desconocido');
-                    }
-                }
-                
+                setAnnouncement(response.data);
             } catch (err) {
                 console.error('Error al cargar el anuncio:', err);
                 if (err.response?.status === 404) {
@@ -170,7 +157,7 @@ const SingleAnnouncement = () => {
                             <div className="d-flex flex-wrap gap-3 text-muted small">
                                 <span>
                                     <FaUser className="me-1" />
-                                    {authorName}
+                                    {announcement.createdByName}
                                 </span>
                                 <span>
                                     <FaCalendarAlt className="me-1" />
@@ -205,7 +192,6 @@ const SingleAnnouncement = () => {
                 show={showModal}
                 onHide={() => setShowModal(false)}
                 announcement={announcement}
-                authorName={authorName}
             />
         </Container>
     );
