@@ -1,14 +1,20 @@
 import { useState } from 'react';
+import { format } from 'date-fns';
 import { createSchedule } from '../../api/api';
 import { apiErrorMessage } from '../../utils/apiErrors';
-import { buildCalendarEvent } from './scheduleEvents';
+import { buildCalendarEvent, dateInWeek, dayOfWeekOf } from './scheduleEvents';
 import { scheduleTimeError } from './scheduleHours';
 import { searchDoctors, searchPatients, useNameSearch } from '../NameFilter/useNameSearch';
 
-const DAYS_OF_WEEK = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
-const EMPTY = { start: null, end: null, doctor: null, patient: null };
+const EMPTY = { dayOfWeek: '', startTime: '', endTime: '', doctor: null, patient: null };
 
-export const useNewSchedule = ({ onCreated }) => {
+const slotValues = ({ start, end }) => ({
+    dayOfWeek: dayOfWeekOf(start),
+    startTime: format(start, 'HH:mm'),
+    endTime: format(end, 'HH:mm'),
+});
+
+export const useNewSchedule = ({ weekStart, onCreated }) => {
     const [show, setShow] = useState(false);
     const [values, setValues] = useState(EMPTY);
     const [error, setError] = useState('');
@@ -18,9 +24,9 @@ export const useNewSchedule = ({ onCreated }) => {
 
     const setValue = (name, value) => setValues((prev) => ({ ...prev, [name]: value }));
 
-    const open = ({ start, end }) => {
+    const open = (slot) => {
         setShow(true);
-        setValues({ ...EMPTY, start, end });
+        setValues(slot ? { ...EMPTY, ...slotValues(slot) } : EMPTY);
         setError('');
     };
 
@@ -33,12 +39,14 @@ export const useNewSchedule = ({ onCreated }) => {
     };
 
     const save = async () => {
-        const { start, end, doctor, patient } = values;
+        const { dayOfWeek, startTime, endTime, doctor, patient } = values;
         setError('');
-        if (!doctor || !patient || !start || !end) {
-            setError("Completá todos los campos: terapeuta, paciente y horario.");
+        if (!doctor || !patient || !dayOfWeek || !startTime || !endTime) {
+            setError("Completá todos los campos: terapeuta, paciente, día y horario.");
             return;
         }
+        const start = dateInWeek(weekStart, dayOfWeek, startTime);
+        const end = dateInWeek(weekStart, dayOfWeek, endTime);
         const timeError = scheduleTimeError(start, end);
         if (timeError) {
             setError(timeError);
@@ -48,7 +56,7 @@ export const useNewSchedule = ({ onCreated }) => {
         setIsSaving(true);
         try {
             const created = await createSchedule({
-                dayOfWeek: DAYS_OF_WEEK[start.getDay()],
+                dayOfWeek,
                 hourFrom: start.getHours(),
                 minuteFrom: start.getMinutes(),
                 hourTo: end.getHours(),

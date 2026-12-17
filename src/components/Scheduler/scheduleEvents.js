@@ -5,6 +5,27 @@ const DAY_OFFSETS = {
     FRIDAY: 4, SATURDAY: 5, SUNDAY: 6,
 };
 
+/** The days shown on the calendar. */
+export const WORK_DAYS = [
+    { value: 'MONDAY', label: 'Lunes' },
+    { value: 'TUESDAY', label: 'Martes' },
+    { value: 'WEDNESDAY', label: 'Miércoles' },
+    { value: 'THURSDAY', label: 'Jueves' },
+    { value: 'FRIDAY', label: 'Viernes' },
+];
+
+export const dayOfWeekOf = (date) =>
+    Object.keys(DAY_OFFSETS).find((day) => DAY_OFFSETS[day] === (date.getDay() + 6) % 7);
+
+/** The date of a weekday and an "HH:mm" time on the week starting on `weekStart` (a Monday). */
+export function dateInWeek(weekStart, dayOfWeek, time) {
+    const [hours, minutes] = time.split(':').map(Number);
+    const date = new Date(weekStart);
+    date.setDate(weekStart.getDate() + DAY_OFFSETS[dayOfWeek]);
+    date.setHours(hours, minutes, 0, 0);
+    return date;
+}
+
 /**
  * Builds a calendar event with the same shape for schedules loaded from the API
  * and schedules just created, so the detail modal always has patient and time.

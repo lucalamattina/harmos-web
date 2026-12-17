@@ -402,12 +402,12 @@ describe('Scheduler – new schedule', () => {
     test('opens with the chosen day and time and requires every field', async () => {
         await renderAs();
         const dialog = await openForm();
-        expect(within(dialog).getByText('Día: Miércoles')).toBeInTheDocument();
+        expect(within(dialog).getByLabelText('Día')).toHaveDisplayValue('Miércoles');
         expect(within(dialog).getByDisplayValue('11:00')).toBeInTheDocument();
         expect(within(dialog).getByDisplayValue('11:45')).toBeInTheDocument();
 
         fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
-        expect(await within(dialog).findByText('Completá todos los campos: terapeuta, paciente y horario.')).toBeInTheDocument();
+        expect(await within(dialog).findByText('Completá todos los campos: terapeuta, paciente, día y horario.')).toBeInTheDocument();
         expect(createSchedule).not.toHaveBeenCalled();
     });
 
@@ -479,12 +479,16 @@ describe('Scheduler – new schedule', () => {
         expect(within(dialog).getByRole('button', { name: 'Guardar' })).toBeEnabled();
     });
 
-    test('typing again after picking clears the choice', async () => {
+    test('the choices are shown as chips and removing one asks for it again', async () => {
         await renderAs();
         const dialog = await openForm();
         await fillForm();
-        fireEvent.change(within(dialog).getByPlaceholderText('Buscar terapeuta por nombre...'), { target: { value: 'D' } });
-        expect(within(dialog).queryByText('Seleccionado: Diego Sosa')).not.toBeInTheDocument();
+        expect(within(dialog).getByText('Diego Sosa', { selector: '.filter-chip-label' })).toBeInTheDocument();
+        expect(within(dialog).getByText('Juan Gómez', { selector: '.filter-chip-label' })).toBeInTheDocument();
+
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Quitar terapeuta' }));
+        expect(within(dialog).getByPlaceholderText('Buscar terapeuta por nombre...')).toHaveFocus();
+        expect(within(dialog).queryByText('Diego Sosa')).not.toBeInTheDocument();
         fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
         expect(createSchedule).not.toHaveBeenCalled();
     });
@@ -498,6 +502,96 @@ describe('Scheduler – new schedule', () => {
         const dialog = await openForm();
         expect(within(dialog).getByPlaceholderText('Buscar terapeuta por nombre...')).toHaveValue('');
         expect(within(dialog).getByPlaceholderText('Buscar paciente por nombre...')).toHaveValue('');
-        expect(within(dialog).queryByText(/Seleccionado/)).not.toBeInTheDocument();
+        expect(dialog.querySelector('.filter-chip')).toBeNull();
+    });
+
+    test('the choices in the form do not change the filters', async () => {
+        await renderAs();
+        await openForm();
+        await fillForm();
+        expect(getSchedules).toHaveBeenCalledTimes(1);
+        expect(screen.getByPlaceholderText('Buscar por nombre de terapeuta...')).toHaveValue('');
+        expect(screen.getByPlaceholderText('Buscar por nombre de paciente...')).toHaveValue('');
+    });
+
+    test('the day chosen on the calendar can be changed', async () => {
+        createSchedule.mockResolvedValue({ id: 50 });
+        await renderAs();
+        const dialog = await openForm();
+        await fillForm();
+        fireEvent.change(within(dialog).getByLabelText('Día'), { target: { value: 'FRIDAY' } });
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+        await waitFor(() => expect(createSchedule).toHaveBeenCalledWith(expect.objectContaining({
+            dayOfWeek: 'FRIDAY', hourFrom: 11, minuteFrom: 0, hourTo: 11, minuteTo: 45,
+        })));
+        await waitFor(() => expect(mockCalendarProps.events.at(-1).start.getDay()).toBe(5));
+    });
+});
+
+describe('Scheduler – "Nuevo horario" button', () => {
+    const openFromButton = async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Nuevo horario' }));
+        return screen.findByRole('dialog');
+    };
+
+    test('a therapist does not see it', async () => {
+        await renderAs({ isAdmin: false });
+        expect(screen.queryByRole('button', { name: 'Nuevo horario' })).not.toBeInTheDocument();
+    });
+
+    test('opens the form empty, with the days of the calendar', async () => {
+        await renderAs();
+        const dialog = await openFromButton();
+        const day = within(dialog).getByLabelText('Día');
+        expect(day).toHaveDisplayValue('Elegí un día');
+        expect(within(day).getAllByRole('option').slice(1).map((option) => option.textContent))
+            .toEqual(['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes']);
+        expect(within(dialog).getByLabelText('Hora inicio')).toHaveValue('');
+        expect(within(dialog).getByLabelText('Hora fin')).toHaveValue('');
+    });
+
+    test.each(['Día', 'Hora inicio', 'Hora fin'])('does not save without "%s"', async (missing) => {
+        await renderAs();
+        const dialog = await openFromButton();
+        await pickResult('Buscar terapeuta por nombre...', 'Diego', 'Diego Sosa (diego@harmos.example.com)');
+        await pickResult('Buscar paciente por nombre...', 'Juan', 'Juan Gómez');
+        Object.entries({ 'Día': 'MONDAY', 'Hora inicio': '08:00', 'Hora fin': '20:00' })
+            .filter(([label]) => label !== missing)
+            .forEach(([label, value]) => fireEvent.change(within(dialog).getByLabelText(label), { target: { value } }));
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+        expect(await within(dialog).findByText('Completá todos los campos: terapeuta, paciente, día y horario.')).toBeInTheDocument();
+        expect(createSchedule).not.toHaveBeenCalled();
+    });
+
+    test('saves the schedule and adds it to the current week', async () => {
+        createSchedule.mockResolvedValue({ id: 51 });
+        await renderAs();
+        const dialog = await openFromButton();
+        await pickResult('Buscar terapeuta por nombre...', 'Diego', 'Diego Sosa (diego@harmos.example.com)');
+        await pickResult('Buscar paciente por nombre...', 'Juan', 'Juan Gómez');
+        fireEvent.change(within(dialog).getByLabelText('Día'), { target: { value: 'MONDAY' } });
+        fireEvent.change(within(dialog).getByLabelText('Hora inicio'), { target: { value: '08:00' } });
+        fireEvent.change(within(dialog).getByLabelText('Hora fin'), { target: { value: '20:00' } });
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+
+        await waitFor(() => expect(createSchedule).toHaveBeenCalledWith({
+            dayOfWeek: 'MONDAY',
+            hourFrom: 8, minuteFrom: 0, hourTo: 20, minuteTo: 0,
+            doctorUserId: 7, patientId: 5,
+        }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        const created = mockCalendarProps.events.at(-1);
+        expect(created).toMatchObject({ id: 51, doctorName: 'Diego Sosa', scheduleTime: '08:00 - 20:00' });
+        expect(created.start.toDateString()).toBe(mockCalendarProps.date.toDateString());
+    });
+
+    test('starts empty after closing a form opened from the calendar', async () => {
+        await renderAs();
+        act(() => mockCalendarProps.onSelectSlot(slot));
+        fireEvent.click(within(await screen.findByRole('dialog')).getAllByRole('button', { name: 'Cerrar' }).at(-1));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        const dialog = await openFromButton();
+        expect(within(dialog).getByLabelText('Día')).toHaveDisplayValue('Elegí un día');
+        expect(within(dialog).getByLabelText('Hora inicio')).toHaveValue('');
     });
 });

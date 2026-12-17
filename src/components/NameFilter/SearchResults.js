@@ -31,8 +31,4 @@ const SearchResults = ({ search: { status, results }, getLabel, onSelect }) => {
     );
 };
 
-export const SelectedName = ({ children }) => (
-    <small className="text-success d-block mt-1">Seleccionado: {children}</small>
-);
-
 export default SearchResults;

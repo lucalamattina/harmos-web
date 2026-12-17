@@ -2,7 +2,8 @@ import './Scheduler.css';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { startOfWeek } from 'date-fns';
-import { Alert, Card, Container } from 'react-bootstrap';
+import { Alert, Button, Card, Container } from 'react-bootstrap';
+import { FaPlus } from 'react-icons/fa';
 import { deleteSchedule } from '../../api/api';
 import { AuthContext } from '../../context/AuthContext';
 import { useConfirm } from '../../context/ConfirmContext';
@@ -52,7 +53,7 @@ const Scheduler = () => {
         patient: filters.selectedPatient,
         currentDay,
     });
-    const newSchedule = useNewSchedule({ onCreated: addEvent });
+    const newSchedule = useNewSchedule({ weekStart: currentDay, onCreated: addEvent });
     const [cardLabel, changeCardLabel] = useCardLabel(showMineChip ? 'patient' : 'doctor');
 
     const handleSelectSlot = (slot) => {
@@ -104,6 +105,12 @@ const Scheduler = () => {
                 onToggle={() => setFiltersExpanded(!filtersExpanded)}
                 activeCount={filters.activeChips.length}
                 onClear={filters.clear}
+                action={isAdmin && (
+                    <Button className="create-button" onClick={() => newSchedule.open()}>
+                        <FaPlus className="me-2" />
+                        Nuevo horario
+                    </Button>
+                )}
                 summary={filters.activeChips.length > 0 && <FilterChipList chips={filters.activeChips} />}
             >
                 <ScheduleFilters filters={filters} canFilterMine={currentUser?.id != null} />
