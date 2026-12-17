@@ -1,59 +1,18 @@
 import React from 'react';
-import { format } from 'date-fns';
-import { es } from 'date-fns/locale';
 import { Alert, Button, Col, Form, Modal, Row, Spinner } from 'react-bootstrap';
-import SearchResults, { SelectedName, doctorLabel, patientName } from '../NameFilter/SearchResults';
+import { DoctorNameFilter, PatientNameFilter } from '../NameFilter/PersonFilters';
+import { patientName } from '../NameFilter/SearchResults';
+import { WORK_DAYS } from './scheduleEvents';
 
-const withTime = (date, time) => {
-    const [hours, minutes] = time.split(':').map(Number);
-    const updated = new Date(date);
-    updated.setHours(hours, minutes, 0, 0);
-    return updated;
-};
-
-const PersonField = ({ label, placeholder, search, selectedName, getLabel, onType, onSelect }) => (
-    <Form.Group className="mb-3">
+const TimeField = ({ id, label, value, onChange }) => (
+    <Form.Group className="mb-3" controlId={id}>
         <Form.Label>{label}</Form.Label>
-        <Form.Control
-            type="text"
-            placeholder={placeholder}
-            value={search.term}
-            onChange={e => {
-                search.type(e.target.value);
-                onType();
-            }}
-        />
-        <SearchResults search={search} getLabel={getLabel} onSelect={onSelect} />
-        {selectedName && <SelectedName>{selectedName}</SelectedName>}
-    </Form.Group>
-);
-
-const TimeField = ({ label, value, onChange }) => (
-    <Form.Group className="mb-3">
-        <Form.Label>{label}</Form.Label>
-        <Form.Control
-            type="time"
-            value={value ? format(value, 'HH:mm') : ''}
-            onChange={e => {
-                if (!value || !e.target.value) return;
-                onChange(withTime(value, e.target.value));
-            }}
-        />
+        <Form.Control type="time" value={value} onChange={(e) => onChange(e.target.value)} />
     </Form.Group>
 );
 
 const NewScheduleModal = ({ form }) => {
     const { values, setValue, doctorSearch, patientSearch } = form;
-
-    const selectDoctor = (doctor) => {
-        setValue('doctor', doctor);
-        doctorSearch.choose(doctor.name);
-    };
-
-    const selectPatient = (patient) => {
-        setValue('patient', patient);
-        patientSearch.choose(patientName(patient));
-    };
 
     return (
         <Modal show={form.show} onHide={form.close}>
@@ -63,35 +22,43 @@ const NewScheduleModal = ({ form }) => {
             <Modal.Body>
                 <Form>
                     {form.error && <Alert variant="danger">{form.error}</Alert>}
-                    <PersonField
-                        label="Terapeuta"
-                        placeholder="Buscar terapeuta por nombre..."
-                        search={doctorSearch}
-                        selectedName={values.doctor?.name}
-                        getLabel={doctorLabel}
-                        onType={() => setValue('doctor', null)}
-                        onSelect={selectDoctor}
-                    />
-                    <PersonField
-                        label="Paciente"
-                        placeholder="Buscar paciente por nombre..."
-                        search={patientSearch}
-                        selectedName={values.patient && patientName(values.patient)}
-                        getLabel={patientName}
-                        onType={() => setValue('patient', null)}
-                        onSelect={selectPatient}
-                    />
-                    {values.start && (
-                        <Alert variant="info" className="mb-3">
-                            {`Día: ${format(values.start, 'eeee', { locale: es }).replace(/^\w/, (c) => c.toUpperCase())}`}
-                        </Alert>
-                    )}
+                    <div className="mb-3">
+                        <DoctorNameFilter
+                            placeholder="Buscar terapeuta por nombre..."
+                            search={doctorSearch}
+                            onSelect={(doctor) => setValue('doctor', doctor)}
+                            chip={values.doctor && {
+                                label: values.doctor.name,
+                                removeLabel: 'Quitar terapeuta',
+                                onRemove: () => setValue('doctor', null),
+                            }}
+                        />
+                    </div>
+                    <div className="mb-3">
+                        <PatientNameFilter
+                            placeholder="Buscar paciente por nombre..."
+                            search={patientSearch}
+                            onSelect={(patient) => setValue('patient', patient)}
+                            chip={values.patient && {
+                                label: patientName(values.patient),
+                                removeLabel: 'Quitar paciente',
+                                onRemove: () => setValue('patient', null),
+                            }}
+                        />
+                    </div>
+                    <Form.Group className="mb-3" controlId="new-schedule-day">
+                        <Form.Label>Día</Form.Label>
+                        <Form.Select value={values.dayOfWeek} onChange={(e) => setValue('dayOfWeek', e.target.value)}>
+                            <option value="" disabled>Elegí un día</option>
+                            {WORK_DAYS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                        </Form.Select>
+                    </Form.Group>
                     <Row>
                         <Col>
-                            <TimeField label="Hora inicio" value={values.start} onChange={(start) => setValue('start', start)} />
+                            <TimeField id="new-schedule-start" label="Hora inicio" value={values.startTime} onChange={(time) => setValue('startTime', time)} />
                         </Col>
                         <Col>
-                            <TimeField label="Hora fin" value={values.end} onChange={(end) => setValue('end', end)} />
+                            <TimeField id="new-schedule-end" label="Hora fin" value={values.endTime} onChange={(time) => setValue('endTime', time)} />
                         </Col>
                     </Row>
                 </Form>
