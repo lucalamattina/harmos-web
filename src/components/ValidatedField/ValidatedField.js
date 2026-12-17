@@ -1,22 +1,13 @@
 import React from 'react';
 import { Form } from 'react-bootstrap';
-import { FaExclamationCircle } from 'react-icons/fa';
-
-const ERROR_STYLE = { border: '2px solid #d00', background: '#fff6f6' };
-
-const FieldError = ({ children }) => (
-    <div className="text-danger d-flex align-items-center mt-1" style={{ fontSize: '0.875rem' }}>
-        <FaExclamationCircle className="me-1" /> {children}
-    </div>
-);
+import FieldError from './FieldError';
 
 /** Shows `help` under the field, or the character count when there is none. */
-const ValidatedField = ({ label, optional, error, help, ...control }) => (
-    <Form.Group className="mb-3">
+const ValidatedField = ({ controlId, className = 'mb-3', label, optional, error, help, ...control }) => (
+    <Form.Group controlId={controlId} className={className}>
         <Form.Label data-optional={optional}>{label}</Form.Label>
         <Form.Control
             {...control}
-            style={error ? ERROR_STYLE : {}}
             className={error ? 'error-input' : ''}
         />
         {help ? (

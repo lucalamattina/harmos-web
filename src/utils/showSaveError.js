@@ -1,4 +1,4 @@
-import { apiErrorMessage, parseApiError } from '../../utils/apiErrors';
+import { apiErrorMessage, parseApiError } from './apiErrors';
 
 export const showSaveError = (form, err, fallback) => {
     const { fieldErrors } = parseApiError(err);

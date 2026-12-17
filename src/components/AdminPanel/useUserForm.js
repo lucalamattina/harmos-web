@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import api from '../../api/api';
 import { useValidatedForm } from '../../hooks/useValidatedForm';
-import { showSaveError } from './showSaveError';
-import { userValidators } from './validation';
+import { showSaveError } from '../../utils/showSaveError';
+import { userValidators } from '../../utils/validators';
 
 const EMPTY_USER = {
     firstName: '',

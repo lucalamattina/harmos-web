@@ -1,7 +1,7 @@
 import React from 'react';
 import { Form, Modal } from 'react-bootstrap';
 import FormActions from './FormActions';
-import FormError from './FormError';
+import FormError from '../FormError/FormError';
 import ValidatedField from '../ValidatedField/ValidatedField';
 
 const SpecialtyFormModal = ({ form }) => (

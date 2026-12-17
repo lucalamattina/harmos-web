@@ -4,7 +4,7 @@ import { useValidatedForm } from '../../hooks/useValidatedForm';
 import { parseApiError, PERMISSION_DENIED_MESSAGE } from '../../utils/apiErrors';
 import { getTokenUserId } from '../../utils/auth';
 import { ALLOWED_DOCUMENT_TYPES, validateFiles } from '../../utils/uploadValidation';
-import { announcementValidators } from './announcementValidators';
+import { announcementValidators } from '../../utils/validators';
 
 const EMPTY_ANNOUNCEMENT = { title: '', content: '', specialties: [], images: [], files: [] };
 

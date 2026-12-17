@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 /** Form values validated on blur, then on every change, and all together on submit. */
 export const useValidatedForm = (emptyValues, validators) => {
@@ -12,6 +12,8 @@ export const useValidatedForm = (emptyValues, validators) => {
 
     const setValue = (name, value) => setValues((prev) => ({ ...prev, [name]: value }));
 
+    const touch = (names) => setTouched((prev) => ({ ...prev, ...Object.fromEntries(names.map((name) => [name, true])) }));
+
     const changeField = (name, value) => {
         setValue(name, value);
         if (touched[name]) validateField(name, value);
@@ -19,7 +21,7 @@ export const useValidatedForm = (emptyValues, validators) => {
     };
 
     const blurField = (name) => {
-        setTouched((prev) => ({ ...prev, [name]: true }));
+        touch([name]);
         validateField(name, values[name]);
     };
 
@@ -27,20 +29,23 @@ export const useValidatedForm = (emptyValues, validators) => {
         setFormError('');
         const names = Object.keys(validators);
         const newErrors = Object.fromEntries(names.map((name) => [name, validators[name](values[name])]));
-        setTouched((prev) => ({ ...prev, ...Object.fromEntries(names.map((name) => [name, true])) }));
+        touch(names);
         setErrors(newErrors);
         if (!Object.values(newErrors).some(Boolean)) return true;
         setFormError('Corregí los errores antes de continuar.');
         return false;
     };
 
-    const setFieldErrors = (newErrors) => setErrors((prev) => ({ ...prev, ...newErrors }));
+    const setFieldErrors = (newErrors) => {
+        setErrors((prev) => ({ ...prev, ...newErrors }));
+        touch(Object.keys(newErrors));
+    };
 
-    const clearErrors = () => {
+    const clearErrors = useCallback(() => {
         setErrors({});
         setTouched({});
         setFormError('');
-    };
+    }, []);
 
     const reset = () => {
         setValues(emptyValues);
@@ -51,6 +56,7 @@ export const useValidatedForm = (emptyValues, validators) => {
         values,
         setValues,
         setValue,
+        changeField,
         formError,
         setFormError,
         setFieldErrors,

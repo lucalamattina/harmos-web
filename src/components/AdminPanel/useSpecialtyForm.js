@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import api from '../../api/api';
 import { useValidatedForm } from '../../hooks/useValidatedForm';
-import { showSaveError } from './showSaveError';
-import { specialtyValidators } from './validation';
+import { showSaveError } from '../../utils/showSaveError';
+import { specialtyValidators } from '../../utils/validators';
 
 const EMPTY_SPECIALTY = { name: '' };
 

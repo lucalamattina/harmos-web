@@ -101,8 +101,25 @@ test('shows server field errors and keeps the form open', async () => {
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
 
     expect(await screen.findByText('Teléfono repetido')).toBeInTheDocument();
-    expect(screen.getByText('Corregí los errores indicados.')).toBeInTheDocument();
+    expect(screen.getByText('Corregí los errores antes de continuar.')).toBeInTheDocument();
     expect(onHide).not.toHaveBeenCalled();
+});
+
+test.each([
+    [{ status: 'Estado inválido' }, ['Estado inválido', 'Corregí los errores antes de continuar.']],
+    [{ doctorIds: 'Terapeuta inválido' }, ['Terapeuta inválido']],
+])('server errors outside the text fields are shown too', async (errors, messages) => {
+    api.post.mockRejectedValue({ response: { status: 400, data: { errors } } });
+    renderModal();
+    type('Nombre del paciente', 'Ana');
+    type('Apellido del paciente', 'García');
+    type('Número de teléfono', '11-4455-1023');
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    expect(await screen.findByText(messages[0])).toBeInTheDocument();
+    messages.forEach((message) => expect(screen.getByText(message)).toBeInTheDocument());
+    fireEvent.change(screen.getByRole('combobox', { name: 'Estado' }), { target: { value: 'INACTIVE' } });
+    messages.forEach((message) => expect(screen.queryByText(message)).not.toBeInTheDocument());
 });
 
 test('edit patient: when some therapists fail, it says so and a retry only sends what is missing', async () => {
