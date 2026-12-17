@@ -170,7 +170,7 @@ const ResetPassword = () => {
     }
 
     return (
-        <div className="forgot-password-container" style={{ background: 'linear-gradient(135deg, #10A6AC 0%, var(--harmos-primary) 100%)', minHeight: '100vh' }}>
+        <div className="forgot-password-container" style={{ background: 'linear-gradient(135deg, var(--harmos-primary) 0%, var(--harmos-primary-dark) 100%)', minHeight: '100vh' }}>
             <div className="forgot-password-form shadow-lg" style={{ borderRadius: 16, padding: '2.5rem 2rem', maxWidth: 400 }}>
                 <div className="text-center mb-3">
                     <img src={logo} alt="Logo de Harmos" style={{ maxWidth: 90, marginBottom: 10 }} />
@@ -295,7 +295,7 @@ const ResetPassword = () => {
                         variant="primary"
                         type="submit"
                         className="w-100 py-2 shadow-sm"
-                        style={{ fontSize: '1.15rem', fontWeight: 600, borderRadius: 8, background: 'linear-gradient(90deg, #10A6AC 0%, var(--harmos-primary) 100%)', border: 'none' }}
+                        style={{ fontSize: '1.15rem', fontWeight: 600, borderRadius: 8, background: 'linear-gradient(90deg, var(--harmos-primary) 0%, var(--harmos-primary-dark) 100%)', border: 'none' }}
                         disabled={isLoading}
                     >
                         {isLoading ? <Spinner animation="border" size="sm" /> : 'Cambiar contraseña'}

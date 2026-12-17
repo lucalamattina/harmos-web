@@ -1,7 +1,7 @@
 export const PATIENT_STATUS = {
     ACTIVE: { label: 'Activo', variant: 'success' },
     INACTIVE: { label: 'Inactivo', variant: 'danger' },
-    DISCHARGED: { label: 'Dado de alta', variant: 'info' },
+    DISCHARGED: { label: 'Dado de alta', variant: 'secondary' },
     PENDING: { label: 'Pendiente', variant: 'warning' },
     REFERRED: { label: 'Derivado', variant: 'primary' },
 };

@@ -1,8 +1,9 @@
 import React from 'react';
-import { Alert, Badge, Button, Spinner, Table } from 'react-bootstrap';
-import { FaDownload, FaExclamationCircle, FaEye, FaFile, FaFileAlt } from 'react-icons/fa';
+import { Alert, Button, Spinner, Table } from 'react-bootstrap';
+import { FaDownload, FaExclamationCircle, FaFile, FaFileAlt } from 'react-icons/fa';
 import { formatNumericDate, formatShortDate } from '../../utils/dateUtils';
 import { MobileCard, MobileCardActions, MobileCardList } from '../MobileCards/MobileCards';
+import SpecialtyBadge from '../SpecialtyBadge/SpecialtyBadge';
 
 const PatientReportList = ({ reports, loading, error, forbidden, showCards, onPreview, onDownload }) => {
     if (loading) {
@@ -50,16 +51,14 @@ const PatientReportList = ({ reports, loading, error, forbidden, showCards, onPr
                     >
                         <p className="mobile-card-title mb-1">{report.title}</p>
                         <div className="mobile-card-meta">
-                            <Badge bg="info" className="specialty-badge">
-                                {report.specialty?.name || 'N/A'}
-                            </Badge>
+                            <SpecialtyBadge name={report.specialty?.name || 'N/A'} />
                         </div>
                         <div className="mobile-card-meta">
                             {report.doctor?.name || 'N/A'} · {formatShortDate(report.date)}
                         </div>
                         <MobileCardActions>
                             <Button
-                                variant="outline-secondary"
+                                variant="outline-primary"
                                 onClick={() => onPreview(report)}
                                 disabled={!report.file}
                             >
@@ -67,7 +66,7 @@ const PatientReportList = ({ reports, loading, error, forbidden, showCards, onPr
                                 Abrir
                             </Button>
                             <Button
-                                variant="outline-success"
+                                variant="outline-primary"
                                 onClick={() => onDownload(report)}
                                 disabled={!report.file?.downloadUrl}
                             >
@@ -99,24 +98,22 @@ const PatientReportList = ({ reports, loading, error, forbidden, showCards, onPr
                         </td>
                         <td className="date-text">{formatNumericDate(report.date)}</td>
                         <td>
-                            <Badge bg="info" className="specialty-badge">
-                                {report.specialty?.name || 'N/A'}
-                            </Badge>
+                            <SpecialtyBadge name={report.specialty?.name || 'N/A'} />
                         </td>
                         <td>{report.doctor?.name || 'N/A'}</td>
                         <td>
                             <div className="report-actions">
                                 <Button
-                                    variant="outline-secondary"
+                                    variant="outline-primary"
                                     size="sm"
                                     onClick={() => onPreview(report)}
                                     title="Ver archivo"
                                     disabled={!report.file}
                                 >
-                                    <FaEye />
+                                    <FaFile />
                                 </Button>
                                 <Button
-                                    variant="outline-success"
+                                    variant="outline-primary"
                                     size="sm"
                                     onClick={() => onDownload(report)}
                                     title="Descargar archivo"

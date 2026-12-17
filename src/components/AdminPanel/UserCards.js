@@ -1,6 +1,7 @@
 import React from 'react';
 import { Button } from 'react-bootstrap';
 import { FaEdit, FaTrash, FaUserPlus } from 'react-icons/fa';
+import { canAssignSpecialty, UserEmail, UserSpecialty } from './UserDetails';
 
 const CardRow = ({ label, children }) => (
     <div className="mobile-card-row">
@@ -9,24 +10,28 @@ const CardRow = ({ label, children }) => (
     </div>
 );
 
-const UserCards = ({ users, actions }) => (
+const UserCards = ({ users, currentUserId, actions }) => (
     <div className="users-mobile-cards">
         {users.map(user => (
             <div key={user.id} className="user-mobile-card">
                 <h6>{user.name}</h6>
-                <CardRow label="Email:">{user.email}</CardRow>
+                <CardRow label="Email:"><UserEmail email={user.email} /></CardRow>
                 <CardRow label="Teléfono:">{user.phone}</CardRow>
-                <CardRow label="Especialidad:">{user.specialty || 'Ninguna'}</CardRow>
+                <CardRow label="Especialidad:"><UserSpecialty user={user} /></CardRow>
                 <div className="mobile-card-actions">
-                    <Button variant="outline-warning" size="sm" onClick={() => actions.onEdit(user)} title="Editar usuario">
+                    <Button variant="outline-secondary" size="sm" onClick={() => actions.onEdit(user)} title="Editar usuario">
                         <FaEdit />
                     </Button>
-                    <Button variant="outline-success" size="sm" onClick={() => actions.onAssign(user)} title="Asignar especialidad">
-                        <FaUserPlus />
-                    </Button>
-                    <Button variant="outline-danger" size="sm" onClick={() => actions.onDelete(user)} title="Eliminar usuario">
-                        <FaTrash />
-                    </Button>
+                    {canAssignSpecialty(user) && (
+                        <Button variant="outline-secondary" size="sm" onClick={() => actions.onAssign(user)} title="Asignar especialidad">
+                            <FaUserPlus />
+                        </Button>
+                    )}
+                    {user.id !== currentUserId && (
+                        <Button variant="outline-danger" size="sm" onClick={() => actions.onDelete(user)} title="Eliminar usuario">
+                            <FaTrash />
+                        </Button>
+                    )}
                 </div>
             </div>
         ))}

@@ -5,6 +5,8 @@ import api from '../../api/api';
 import { PATIENT_SORT } from '../../api/patients';
 import { getTokenUserId } from '../../utils/auth';
 import { AuthContext } from '../../context/AuthContext';
+import SpecialtyBadge from '../SpecialtyBadge/SpecialtyBadge';
+import { statusLabel, statusVariant } from '../Patients/patientStatus';
 import './Profile.css';
 import PageLoader from '../PageLoader/PageLoader';
 
@@ -116,9 +118,7 @@ const Profile = () => {
                                         <dt className="profile-label"><FaGraduationCap className="me-2" /> Especialidad</dt>
                                         <dd className="profile-info">
                                             {userData.specialty ? (
-                                                <Badge bg="primary" className="specialty-badge">
-                                                    {userData.specialty}
-                                                </Badge>
+                                                <SpecialtyBadge name={userData.specialty} />
                                             ) : (
                                                 'Sin especialidad asignada'
                                             )}
@@ -148,7 +148,7 @@ const Profile = () => {
                                 ) : patients.length > 0 ? (
                                     <>
                                         <div className="mb-3">
-                                            <Badge bg="info" className="me-2">
+                                            <Badge bg="secondary" className="me-2">
                                                 {patients.length} paciente{patients.length !== 1 ? 's' : ''} registrado{patients.length !== 1 ? 's' : ''}
                                             </Badge>
                                         </div>
@@ -173,18 +173,8 @@ const Profile = () => {
                                                             </div>
                                                         </td>
                                                         <td>
-                                                            <span className={`badge bg-${
-                                                                patient.status === 'ACTIVE' ? 'success' : 
-                                                                patient.status === 'INACTIVE' ? 'danger' : 
-                                                                patient.status === 'DISCHARGED' ? 'info' :
-                                                                patient.status === 'PENDING' ? 'warning' :
-                                                                patient.status === 'REFERRED' ? 'primary' : 'secondary'
-                                                            }`}>
-                                                                {patient.status === 'ACTIVE' ? 'Activo' : 
-                                                                 patient.status === 'INACTIVE' ? 'Inactivo' : 
-                                                                 patient.status === 'DISCHARGED' ? 'Dado de alta' :
-                                                                 patient.status === 'PENDING' ? 'Pendiente' :
-                                                                 patient.status === 'REFERRED' ? 'Derivado' : (patient.status || 'Desconocido')}
+                                                            <span className={`badge text-bg-${statusVariant(patient.status)}`}>
+                                                                {statusLabel(patient.status) || 'Desconocido'}
                                                             </span>
                                                         </td>
                                                     </tr>

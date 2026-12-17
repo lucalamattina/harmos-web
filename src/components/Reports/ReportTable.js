@@ -1,8 +1,9 @@
 import React from 'react';
-import { Badge, Button, Table } from 'react-bootstrap';
+import { Button, Table } from 'react-bootstrap';
 import { FaDownload, FaEdit, FaEye, FaFile, FaTrash } from 'react-icons/fa';
 import { formatNumericDate } from '../../utils/dateUtils';
 import { patientName } from './patientName';
+import SpecialtyBadge from '../SpecialtyBadge/SpecialtyBadge';
 
 const ReportTable = ({ reports, actions }) => (
     <Table responsive hover className="reports-table">
@@ -25,16 +26,14 @@ const ReportTable = ({ reports, actions }) => (
                         </td>
                         <td>{patientName(report)}</td>
                         <td>
-                            <Badge bg="info" className="specialty-badge">
-                                {report.specialty?.name || 'N/A'}
-                            </Badge>
+                            <SpecialtyBadge name={report.specialty?.name || 'N/A'} />
                         </td>
                         <td>{report.doctor?.name || 'N/A'}</td>
                         <td className="date-text">{formatNumericDate(report.date)}</td>
                         <td>
                             <div className="report-actions">
                                 <Button
-                                    variant="outline-info"
+                                    variant="outline-primary"
                                     size="sm"
                                     onClick={() => actions.onView(report.id)}
                                     title="Ver detalles"
@@ -42,7 +41,7 @@ const ReportTable = ({ reports, actions }) => (
                                     <FaEye />
                                 </Button>
                                 <Button
-                                    variant="outline-secondary"
+                                    variant="outline-primary"
                                     size="sm"
                                     onClick={() => actions.onPreview(report)}
                                     title="Ver archivo"
@@ -50,7 +49,7 @@ const ReportTable = ({ reports, actions }) => (
                                     <FaFile />
                                 </Button>
                                 <Button
-                                    variant="outline-success"
+                                    variant="outline-primary"
                                     size="sm"
                                     onClick={() => actions.onDownload(report)}
                                     title="Descargar archivo"
@@ -59,7 +58,7 @@ const ReportTable = ({ reports, actions }) => (
                                 </Button>
                                 {actions.canModify(report) && (
                                     <Button
-                                        variant="outline-warning"
+                                        variant="outline-secondary"
                                         size="sm"
                                         onClick={() => actions.onEdit(report)}
                                         title="Editar informe"

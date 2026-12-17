@@ -1,6 +1,7 @@
 import React from 'react';
-import { Badge, Col, Form, InputGroup, Row } from 'react-bootstrap';
+import { Col, Form, InputGroup, Row } from 'react-bootstrap';
 import './DoctorPicker.css';
+import SpecialtyBadge from '../SpecialtyBadge/SpecialtyBadge';
 
 const DoctorPicker = ({
     doctors,
@@ -67,7 +68,7 @@ const DoctorPicker = ({
                                     />
                                     <span className="doctor-picker-name">{doctor.name}</span>
                                     {doctor.specialty ? (
-                                        <Badge bg="info" className="specialty-badge">{doctor.specialty}</Badge>
+                                        <SpecialtyBadge name={doctor.specialty} />
                                     ) : (
                                         <span className="doctor-picker-no-specialty">Sin especialidad</span>
                                     )}

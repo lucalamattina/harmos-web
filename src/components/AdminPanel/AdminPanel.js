@@ -29,7 +29,7 @@ const deleteError = (err, fallback) => {
 };
 
 const AdminPanel = () => {
-    const { isAdmin } = useContext(AuthContext);
+    const { isAdmin, currentUser } = useContext(AuthContext);
     const confirm = useConfirm();
     const isMobile = useMobileDetection();
     const [filtersExpanded, setFiltersExpanded] = useState(!isMobile);
@@ -111,8 +111,8 @@ const AdminPanel = () => {
                     </FilterCard>
                     <Card>
                         <Card.Body>
-                            <UserTable users={users} actions={userActions} />
-                            <UserCards users={users} actions={userActions} />
+                            <UserTable users={users} currentUserId={currentUser?.id} actions={userActions} />
+                            <UserCards users={users} currentUserId={currentUser?.id} actions={userActions} />
                             <Pagination
                                 page={pagination.currentPage}
                                 totalPages={pagination.totalPages}
@@ -125,9 +125,12 @@ const AdminPanel = () => {
                 <Tab eventKey="specialties" title="Especialidades">
                     <Card>
                         <Card.Body>
-                            <Button variant="primary" className="mb-3" onClick={specialtyForm.openNew}>
-                                <FaPlus /> Nueva especialidad
-                            </Button>
+                            <div className="d-flex justify-content-end mb-3">
+                                <Button className="create-button" onClick={specialtyForm.openNew}>
+                                    <FaPlus className="me-2" />
+                                    Nueva especialidad
+                                </Button>
+                            </div>
                             <SpecialtyTable
                                 specialties={specialties}
                                 actions={{ onEdit: specialtyForm.openEdit, onDelete: handleDeleteSpecialty }}

@@ -72,7 +72,7 @@ const DetailFiles = ({ files, onPreview, onDownload }) => {
                         <span className="flex-grow-1">{fileName(file, index)}</span>
                         <div className="d-flex gap-2">
                             <button
-                                className="btn btn-sm btn-outline-secondary"
+                                className="btn btn-sm btn-outline-primary"
                                 onClick={() => onPreview(index)}
                                 title="Ver documento"
                             >

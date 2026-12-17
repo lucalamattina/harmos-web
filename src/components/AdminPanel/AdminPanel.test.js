@@ -13,11 +13,19 @@ jest.mock('../../api/api', () => ({
 
 const ana = {
     id: 1, name: 'Ana Paz', firstName: 'Ana', lastName: 'Paz', email: 'ana@harmos.example.com',
-    phone: '11-4455-1023', specialty: 'Psicología', roles: ['ADMINISTRATOR'],
+    phone: '11-4455-1023', specialty: null, roles: ['ADMINISTRATOR'],
 };
 const leo = {
     id: 2, name: 'Leo Gil', firstName: 'Leo', lastName: 'Gil', email: 'leo@harmos.example.com',
     phone: '11-4455-2000', specialty: null, roles: ['DOCTOR'],
+};
+const mia = {
+    id: 3, name: 'Mía Sol', firstName: 'Mía', lastName: 'Sol', email: 'mia@harmos.example.com',
+    phone: '11-4455-2001', specialty: 'Psicología', roles: ['DOCTOR'],
+};
+const otherAdmin = {
+    id: 4, name: 'Eva Ríos', firstName: 'Eva', lastName: 'Ríos', email: 'eva@harmos.example.com',
+    phone: '11-4455-2002', specialty: null, roles: ['ADMINISTRATOR'],
 };
 const psychology = { id: 10, name: 'Psicología' };
 const speech = { id: 11, name: 'Fonoaudiología' };
@@ -88,7 +96,7 @@ beforeEach(() => {
     api.get.mockImplementation(async (url) => {
         if (url === '/api/specialties') return { data: [psychology, speech] };
         const page = Number(new URLSearchParams(url.split('?')[1]).get('page'));
-        return { data: { content: [ana, leo], number: page, totalPages, totalElements: 2, size: 10 } };
+        return { data: { content: [ana, leo, mia, otherAdmin], number: page, totalPages, totalElements: 4, size: 10 } };
     });
     api.post.mockResolvedValue({ data: {} });
     api.put.mockResolvedValue({ data: {} });
@@ -104,13 +112,34 @@ describe('AdminPanel – access and loading', () => {
         expect(api.get).not.toHaveBeenCalled();
     });
 
-    test('lists users, with "Ninguna" for the ones without specialty', async () => {
+    test('lists users and warns about the therapists without specialty', async () => {
         await renderPanel();
         expect(userRequests()).toEqual(['/api/users?page=0&size=10']);
         expect(specialtyRequests()).toHaveLength(1);
         const row = screen.getByRole('row', { name: /Leo Gil/ });
-        expect(within(row).getByRole('cell', { name: 'Ninguna' })).toBeInTheDocument();
-        expect(within(row).getByRole('cell', { name: 'leo@harmos.example.com' })).toBeInTheDocument();
+        expect(within(row).getByRole('cell', { name: 'Sin especialidad' })).toBeInTheDocument();
+        expect(row).toHaveTextContent('leo@harmos.example.com');
+    });
+
+    test.each([
+        ['the own account', 'Ana Paz', 'Administración', ['Editar usuario']],
+        ['another administrator', 'Eva Ríos', 'Administración', ['Editar usuario', 'Eliminar usuario']],
+        ['a therapist', 'Mía Sol', 'Psicología', ['Editar usuario', 'Asignar especialidad', 'Eliminar usuario']],
+    ])('%s shows its specialty and only the actions that apply', async (_, name, specialty, actions) => {
+        await renderPanel();
+        const row = screen.getByRole('row', { name: new RegExp(name) });
+        expect(within(row).getByRole('cell', { name: specialty })).toBeInTheDocument();
+        expect(within(row).getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual(actions);
+
+        const card = screen.getByRole('heading', { name }).parentElement;
+        expect(within(card).getByText(specialty)).toBeInTheDocument();
+        expect(within(card).getAllByRole('button').map((button) => button.title)).toEqual(actions);
+    });
+
+    test('a long email wraps after the @', async () => {
+        await renderPanel();
+        const emailCell = within(screen.getByRole('row', { name: /Leo Gil/ })).getAllByRole('cell')[1];
+        expect(emailCell.innerHTML).toBe('leo@<wbr>harmos.example.com');
     });
 
     test.each([
@@ -223,7 +252,7 @@ describe('AdminPanel – reload after a change', () => {
 
     test('deleting', async () => {
         await filtered();
-        await openUserAction('Eliminar usuario', 1);
+        await openUserAction('Eliminar usuario', 0);
         await acceptConfirm('¿Seguro que querés eliminar a Leo Gil?');
         await reloadsSamePage();
     });
@@ -239,7 +268,7 @@ describe('AdminPanel – reload after a change', () => {
     test('deleting the last user of the last page goes back to the previous one', async () => {
         await filtered();
         totalPages = 1;
-        await openUserAction('Eliminar usuario', 1);
+        await openUserAction('Eliminar usuario', 0);
         await acceptConfirm('¿Seguro que querés eliminar a Leo Gil?');
         await waitFor(() => expect(lastUserRequest()).toBe('/api/users?name=Ana&page=0&size=10'));
     });
@@ -464,7 +493,7 @@ describe('AdminPanel – user form', () => {
 describe('AdminPanel – delete and assign', () => {
     test('deletes a user after confirming', async () => {
         await renderPanel();
-        await openUserAction('Eliminar usuario', 1);
+        await openUserAction('Eliminar usuario', 0);
         await acceptConfirm('¿Seguro que querés eliminar a Leo Gil?');
         await waitFor(() => expect(api.delete).toHaveBeenCalledWith('/api/users/2'));
         await waitFor(() => expect(userRequests()).toHaveLength(2));
@@ -474,7 +503,7 @@ describe('AdminPanel – delete and assign', () => {
     test('a failed delete shows an alert', async () => {
         api.delete.mockRejectedValue(new Error('boom'));
         await renderPanel();
-        await openUserAction('Eliminar usuario', 1);
+        await openUserAction('Eliminar usuario', 0);
         await acceptConfirm('¿Seguro que querés eliminar a Leo Gil?');
         expect(await screen.findByText('Error al eliminar usuario')).toBeInTheDocument();
         expect(userRequests()).toHaveLength(1);
@@ -482,7 +511,7 @@ describe('AdminPanel – delete and assign', () => {
 
     test('warns that schedules and announcements are deleted with the user', async () => {
         await renderPanel();
-        const confirmDialog = await openUserAction('Eliminar usuario', 1);
+        const confirmDialog = await openUserAction('Eliminar usuario', 0);
         expect(within(confirmDialog).getByRole('alert')).toHaveTextContent(
             'También se eliminan sus horarios y sus anuncios. Esta acción no se puede deshacer.'
         );
@@ -492,7 +521,7 @@ describe('AdminPanel – delete and assign', () => {
         const error = 'No se puede eliminar este usuario porque tiene informes.';
         api.delete.mockRejectedValue({ response: { status: 409, data: { error } } });
         await renderPanel();
-        await openUserAction('Eliminar usuario', 1);
+        await openUserAction('Eliminar usuario', 0);
         await acceptConfirm('¿Seguro que querés eliminar a Leo Gil?');
         expect(await within(screen.getByRole('dialog')).findByText(error)).toBeInTheDocument();
     });
@@ -500,7 +529,7 @@ describe('AdminPanel – delete and assign', () => {
     test('a server error on delete keeps the generic message', async () => {
         api.delete.mockRejectedValue({ response: { status: 500, data: { error: 'An unexpected error occurred' } } });
         await renderPanel();
-        await openUserAction('Eliminar usuario', 1);
+        await openUserAction('Eliminar usuario', 0);
         await acceptConfirm('¿Seguro que querés eliminar a Leo Gil?');
         expect(await within(screen.getByRole('dialog')).findByText('Error al eliminar usuario')).toBeInTheDocument();
     });
@@ -511,7 +540,7 @@ describe('AdminPanel – delete and assign', () => {
         expect(within(form).getByRole('combobox')).toHaveValue('');
         fireEvent.change(within(form).getByRole('combobox'), { target: { value: '11' } });
         fireEvent.click(within(form).getByRole('button', { name: 'Asignar especialidad' }));
-        await waitFor(() => expect(api.post).toHaveBeenCalledWith('/api/users/1/specialties/11'));
+        await waitFor(() => expect(api.post).toHaveBeenCalledWith('/api/users/2/specialties/11'));
         await dialogClosed();
         expect(userRequests()).toHaveLength(2);
         expect(within(await openUserAction('Asignar especialidad', 1)).getByRole('combobox')).toHaveValue('');

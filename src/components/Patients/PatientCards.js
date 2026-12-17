@@ -18,7 +18,7 @@ const PatientCards = ({ patients, isAdmin, actions }) => (
                 >
                     <div className="mobile-card-header">
                         <p className="mobile-card-title">{name}</p>
-                        <span className={`badge rounded-pill mobile-card-status bg-${statusVariant(patient.status)}`}>
+                        <span className={`badge rounded-pill mobile-card-status text-bg-${statusVariant(patient.status)}`}>
                             {statusLabel(patient.status)}
                         </span>
                     </div>
