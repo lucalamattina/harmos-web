@@ -1,27 +1,6 @@
 .patients-container {
-    padding: 2rem;
+    padding-block: 2rem;
     min-height: 100vh;
-}
-
-.filters-toggle-btn {
-    color: var(--harmos-primary) !important;
-    font-weight: 600;
-    font-size: 1.1rem;
-    text-decoration: none !important;
-    padding: 0 !important;
-    border: none !important;
-    background: none !important;
-    transition: all 0.3s ease;
-}
-
-.filters-toggle-btn:hover {
-    color: var(--harmos-primary-dark) !important;
-    transform: translateX(2px);
-}
-
-.filters-toggle-btn:focus {
-    box-shadow: none !important;
-    outline: none !important;
 }
 
 .filters-collapse-section {
@@ -37,7 +16,6 @@
 
 .patients-table-container {
     background: white;
-    border-radius: 12px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     overflow: hidden;
     margin-top: 1rem;
@@ -52,7 +30,6 @@
 }
 
 .patients-table {
-    margin: 0;
     width: 100%;
 }
 
@@ -60,14 +37,12 @@
     background: linear-gradient(135deg, var(--harmos-primary) 0%, var(--harmos-primary-dark) 100%);
     color: white;
     border: none;
-    padding: 1rem;
     font-weight: 600;
     text-align: left;
     white-space: nowrap;
 }
 
 .patients-table td {
-    padding: 1rem;
     vertical-align: middle;
     border-bottom: 1px solid #f0f0f0;
 }
@@ -84,7 +59,7 @@
     min-width: 32px;
     padding: 0;
     line-height: 1;
-    display: inline-flex !important;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     vertical-align: middle;
@@ -106,7 +81,7 @@
 /* High specificity so global rules don't override it */
 .patients-table td .patient-actions .patient-action-btn.btn {
     box-sizing: border-box;
-    border-width: 1px !important;
+    border-width: 1px;
     width: 32px;
     height: 32px;
     min-width: 32px;
@@ -114,7 +89,7 @@
     padding: 0;
     margin: 0;
     line-height: 1;
-    display: inline-flex !important;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     flex: 0 0 32px;
@@ -126,7 +101,7 @@
 
 @media (max-width: 1024px) {
     .patients-container {
-        padding: 1.5rem;
+        padding-block: 1.5rem;
     }
     
     .patients-table th,
@@ -134,23 +109,11 @@
         padding: 0.8rem;
         font-size: 0.95rem;
     }
-    
-    .filters-toggle-btn {
-        font-size: 1rem;
-    }
 }
 
 @media (max-width: 768px) {
     .patients-container {
-        padding: 1rem;
-    }
-    
-    .filters-toggle-btn {
-        font-size: 0.95rem;
-    }
-    
-    .patients-table-container {
-        display: none;
+        padding-block: 1rem;
     }
     
     .patients-table-container .card-header {
@@ -174,11 +137,7 @@
 
 @media (max-width: 576px) {
     .patients-container {
-        padding: 0.8rem;
-    }
-    
-    .filters-toggle-btn {
-        font-size: 0.9rem;
+        padding-block: 0.8rem;
     }
     
     .filters-collapse-section .col-md-3 {
@@ -188,13 +147,13 @@
 
 @media (max-width: 400px) {
     .patients-container {
-        padding: 0.5rem;
+        padding-block: 0.5rem;
     }
 }
 
 @media (max-width: 768px) and (orientation: landscape) {
     .patients-container {
-        padding: 0.8rem;
+        padding-block: 0.8rem;
     }
     
     .filters-collapse-section .row {
@@ -208,21 +167,6 @@
 }
 
 @media (hover: none) and (pointer: coarse) {
-    
-    .filters-toggle-btn {
-        min-height: 44px;
-        display: flex;
-        align-items: center;
-    }
-    
-    .filters-toggle-btn:hover {
-        transform: none;
-    }
-    
-    .filters-toggle-btn:active {
-        transform: scale(0.98);
-    }
-    
     .patients-table tbody tr {
         cursor: pointer;
     }
@@ -233,90 +177,15 @@
         background: #000;
         color: #fff;
     }
-    
-    .filters-toggle-btn {
-        color: #000 !important;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .patients-container > *,
     .patients-table tbody tr,
-    .filters-toggle-btn,
     .filters-collapse-section {
         animation: none;
         transition: none;
     }
-}
-
-@media (max-width: 768px) {
-    .patients-table .btn-text {
-        display: none;
-    }
-    
-    .patients-table .btn i {
-        margin-right: 0 !important;
-    }
-    
-    .patients-table .btn {
-        border: none !important;
-        background: transparent !important;
-        padding: 0.25rem;
-        box-shadow: none !important;
-        min-width: auto;
-        width: auto;
-        height: auto;
-    }
-
-    .patients-table .patient-action-btn {
-        width: 40px;
-        height: 44px;
-        min-width: 40px;
-        padding: 0;
-    }
-
-    .patients-table td .patient-actions {
-        gap: 0;
-    }
-
-    .patients-table td .patient-actions .patient-action-btn.btn {
-        width: 40px;
-        height: 44px;
-        min-width: 40px;
-        min-height: 44px;
-        flex: 0 0 40px;
-    }
-    
-    .patients-table .btn:hover,
-    .patients-table .btn:focus,
-    .patients-table .btn:active {
-        background: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-        transform: scale(1.1);
-    }
-    
-    .patients-table .btn-outline-primary {
-        color: var(--harmos-primary) !important;
-    }
-    
-    .patients-table .btn-outline-danger {
-        color: #dc3545 !important;
-    }
-    
-    .patients-table .btn-outline-primary:hover,
-    .patients-table .btn-outline-primary:focus,
-    .patients-table .btn-outline-primary:active {
-        color: var(--harmos-primary-dark) !important;
-    }
-
-    
-    .patients-table .btn-outline-danger:hover,
-    .patients-table .btn-outline-danger:focus,
-    .patients-table .btn-outline-danger:active {
-        color: #b02a37 !important;
-    }
-
 }
 
 .modal-backdrop.modal-stacked-backdrop {

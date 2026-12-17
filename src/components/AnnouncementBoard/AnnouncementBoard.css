@@ -19,7 +19,6 @@
 
 .announcement-card {
     background: white;
-    border-radius: 8px;
     padding: 20px;
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     transition: transform 0.2s ease-in-out;
@@ -93,6 +92,11 @@
 .announcement-actions .btn {
     color: var(--harmos-muted);
     padding: 0;
+}
+
+.announcement-actions .btn:hover,
+.announcement-actions .btn:focus-visible {
+    color: var(--bs-btn-hover-color);
 }
 
 .announcement-content {
@@ -203,10 +207,8 @@
     
     .announcement-card {
         background: white;
-        border-radius: 16px;
         padding: 1.5rem;
         box-shadow: 0 4px 12px rgba(var(--harmos-primary-rgb), 0.1);
-        border-left: 4px solid var(--harmos-primary);
         transition: all 0.3s ease;
         cursor: pointer;
         margin-bottom: 0.5rem;
@@ -279,12 +281,6 @@
         display: inline-flex;
         align-items: center;
         border-color: transparent;
-    }
-    
-    .modal-dialog-responsive {
-        width: 95vw;
-        max-width: 95vw;
-        margin: 0.5rem auto;
     }
     
     .specialties-select-trigger {
@@ -370,7 +366,6 @@
     
     .announcement-card {
         padding: 1.2rem;
-        border-radius: 12px;
     }
     
     .announcement-card h3 {
@@ -428,12 +423,6 @@
         top: 16px;
     }
     
-    .modal-dialog-responsive {
-        width: 98vw;
-        max-width: 98vw;
-        margin: 0.25rem auto;
-    }
-    
     .specialties-select-trigger {
         padding: 0.6rem 0.8rem;
         font-size: 0.95rem;
@@ -465,20 +454,9 @@
     transform: scale(1.1);
 }
 
-.modal-dialog-responsive {
-    max-width: 90%;
-    margin: 1.75rem auto;
-}
-
-@media (min-width: 576px) {
+@media (max-width: 575.98px) {
     .modal-dialog-responsive {
-        max-width: 80%;
-    }
-}
-
-@media (min-width: 992px) {
-    .modal-dialog-responsive {
-        max-width: 60%;
+        max-width: 90%;
     }
 }
 
@@ -569,20 +547,6 @@
 .single-announcement-card .card-header {
     background-color: #f8f9fa;
     border-bottom: 1px solid #dee2e6;
-}
-
-.single-announcement-card .text-primary {
-    color: var(--harmos-primary) !important;
-}
-
-.single-announcement-card .btn-outline-primary {
-    color: var(--harmos-primary);
-    border-color: var(--harmos-primary);
-}
-
-.single-announcement-card .btn-outline-primary:hover {
-    background-color: var(--harmos-primary);
-    border-color: var(--harmos-primary);
 }
 
 .single-announcement-card .btn-outline-secondary:hover {

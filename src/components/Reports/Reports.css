@@ -1,5 +1,5 @@
 .reports-container {
-    padding: 2rem;
+    padding-block: 2rem;
     min-height: 100vh;
 }
 
@@ -27,7 +27,6 @@
 
 .reports-table-container {
     background: white;
-    border-radius: 12px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     overflow: hidden;
 }
@@ -89,13 +88,13 @@
 
 @media (max-width: 1024px) {
     .reports-container {
-        padding: 1.5rem;
+        padding-block: 1.5rem;
     }
 }
 
 @media (max-width: 768px) {
     .reports-container {
-        padding: 1rem;
+        padding-block: 1rem;
     }
     
     .reports-header {
@@ -110,6 +109,6 @@
 
 @media (max-width: 576px) {
     .reports-container {
-        padding: 0.8rem;
+        padding-block: 0.8rem;
     }
 }
