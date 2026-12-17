@@ -275,6 +275,15 @@ describe('Patients – my patients shortcut', () => {
         await waitFor(() => expect(lastListParams().has('doctorId')).toBe(false));
     });
 
+    test('picking yourself by name marks the chip as yours', async () => {
+        await renderAs({ isAdmin: true });
+        getUsers.mockResolvedValue([{ id: 99, name: 'Sofía Bianchi', email: 'sofia@harmos.example.com', roles: ['DOCTOR'] }]);
+        fireEvent.change(screen.getByPlaceholderText('Buscar por nombre de terapeuta...'), { target: { value: 'Sofía' } });
+        fireEvent.click(await screen.findByRole('button', { name: 'Sofía Bianchi (sofia@harmos.example.com)' }, { timeout: 2000 }));
+
+        expect(await screen.findByText('Sofía Bianchi (vos)')).toBeInTheDocument();
+    });
+
     test('"Solo los míos" replaces the picked therapist', async () => {
         await renderAs({ isAdmin: true });
         await pickTherapist();

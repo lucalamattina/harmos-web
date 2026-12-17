@@ -79,7 +79,7 @@ export const useReports = ({ isAdmin, currentUser }) => {
         patient: patientChip(filters.patient, () => setFilter('patient', null)),
         doctor: showMineChip
             ? mineChip(currentUser, 'informes', () => changeOnlyMine(false))
-            : doctorChip(filters.doctor, () => setFilter('doctor', null)),
+            : doctorChip(filters.doctor, () => setFilter('doctor', null), currentUser),
     };
     const activeChips = [chips.patient, chips.doctor].filter(Boolean);
     const activeFilterCount = [...activeChips, filters.title, filters.specialtyId].filter(Boolean).length;
