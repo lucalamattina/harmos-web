@@ -70,36 +70,9 @@
     color: var(--harmos-muted);
 }
 
-.profile-patients-table {
-    margin-top: 1rem;
-}
-
-.profile-patients-table th {
-    background-color: #f8f9fa;
-    color: #495057;
-    font-weight: 600;
-    border-top: none;
-    padding: 0.75rem;
-}
-
-.profile-patients-table td {
-    padding: 0.75rem;
-    vertical-align: middle;
-    border-color: #e9ecef;
-}
-
-.profile-patients-table tr:hover {
-    background-color: rgba(var(--harmos-primary-rgb), 0.05);
-}
-
-.profile-patients-table strong {
-    color: var(--harmos-primary);
-}
-
-.profile-header h3 {
-    margin: 0;
-    font-weight: 600;
-    font-size: 1.25rem;
+.profile-password-button {
+    margin-top: 1.25rem;
+    min-height: 44px;
 }
 
 .profile-container > * {
@@ -123,4 +96,4 @@
         grid-template-columns: 1fr;
         gap: 0.25rem;
     }
-} 
+}

@@ -41,6 +41,8 @@ export const useValidatedForm = (emptyValues, validators) => {
         touch(Object.keys(newErrors));
     };
 
+    const clearFieldError = (name) => setErrors((prev) => ({ ...prev, [name]: '' }));
+
     const clearErrors = useCallback(() => {
         setErrors({});
         setTouched({});
@@ -60,6 +62,7 @@ export const useValidatedForm = (emptyValues, validators) => {
         formError,
         setFormError,
         setFieldErrors,
+        clearFieldError,
         validateAll,
         clearErrors,
         reset,
