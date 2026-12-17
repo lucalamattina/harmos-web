@@ -30,7 +30,6 @@
     "heroku-postbuild": "npm run build:heroku",
     "analyze": "npm run build && npx source-map-explorer 'build/static/js/*.js'",
     "clear-cache": "rmdir /s /q node_modules\\.cache 2>nul & rmdir /s /q build 2>nul",
-    "clear-browser-cache": "echo \"Abre DevTools (F12) > Application > Storage > Clear site data, o ejecuta el archivo public/clear-sw.js en la consola\"",
     "start:production": "serve -s build -l 3000"
   },
   "eslintConfig": {

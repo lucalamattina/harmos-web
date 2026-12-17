@@ -139,7 +139,7 @@ const ResetPassword = () => {
         <div className="forgot-password-container" style={{ background: 'linear-gradient(135deg, var(--harmos-primary) 0%, var(--harmos-primary-dark) 100%)', minHeight: '100vh' }}>
             <div className="forgot-password-form shadow-lg" style={{ borderRadius: 16, padding: '2.5rem 2rem', maxWidth: 400 }}>
                 <div className="text-center mb-3">
-                    <img src={logo} alt="Logo de Harmos" style={{ maxWidth: 90, marginBottom: 10 }} />
+                    <img src={logo} alt="Logo de Harmos" width={90} height={89} style={{ marginBottom: 10 }} />
                 </div>
                 <h2 className="text-center mb-3">Cambiar contraseña</h2>
                 <Form onSubmit={handleSubmit}>

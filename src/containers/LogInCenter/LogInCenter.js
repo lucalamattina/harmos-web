@@ -54,8 +54,8 @@ const Center = () => {
         <div className="login-container">
             <div className="login-box">
                 <div className="login-header">
-                    <img className="harmos-logo" src={logo} alt="Isotipo de Harmos" />
-                    <img className="login-logo" src={wordmarkLogo} alt="Logo de Harmos" />
+                    <img className="harmos-logo" src={logo} alt="Isotipo de Harmos" width={90} height={89} />
+                    <img className="login-logo" src={wordmarkLogo} alt="Logo de Harmos" width={200} height={61} />
                 </div>
                 
                 <form onSubmit={handleSubmit} className="login-form">
