@@ -684,6 +684,7 @@ describe('Patients – details', () => {
         expect(within(dialog).getByText('Dra. Pérez', { selector: 'span' })).toBeInTheDocument();
         expect(await within(dialog).findByText('Evaluación inicial')).toBeInTheDocument();
         expect(within(dialog).getByText('1 informe')).toBeInTheDocument();
+        expect(within(dialog).getByRole('columnheader', { name: 'Creado por' })).toBeInTheDocument();
 
         const url = api.get.mock.calls.map(([u]) => u).find((u) => u.startsWith('/api/reports/all'));
         const params = new URLSearchParams(url.split('?')[1]);

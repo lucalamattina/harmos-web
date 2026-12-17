@@ -20,7 +20,7 @@ const ReportDetailModal = ({ show, report, onHide, onPreview, onDownload }) => (
                         <p><strong>Especialidad:</strong> {report.specialty?.name || 'N/A'}</p>
                     </Col>
                     <Col md={6}>
-                        <p><strong>Terapeuta:</strong> {report.doctor?.name || 'N/A'}</p>
+                        <p><strong>Creado por:</strong> {report.doctor?.name || 'N/A'}</p>
                         <p><strong>Fecha de creación:</strong> {formatDate(report.date)}</p>
                     </Col>
                     <Col md={12} className="mt-3">

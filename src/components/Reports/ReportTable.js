@@ -12,7 +12,7 @@ const ReportTable = ({ reports, actions }) => (
                 <th>Título</th>
                 <th>Paciente</th>
                 <th>Especialidad</th>
-                <th>Terapeuta</th>
+                <th>Creado por</th>
                 <th>Fecha</th>
                 <th>Acciones</th>
             </tr>

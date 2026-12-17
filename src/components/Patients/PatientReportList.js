@@ -54,7 +54,7 @@ const PatientReportList = ({ reports, loading, error, forbidden, showCards, onPr
                             <SpecialtyBadge name={report.specialty?.name || 'N/A'} />
                         </div>
                         <div className="mobile-card-meta">
-                            {report.doctor?.name || 'N/A'} · {formatShortDate(report.date)}
+                            Creado por {report.doctor?.name || 'N/A'} · {formatShortDate(report.date)}
                         </div>
                         <MobileCardActions>
                             <Button
@@ -86,7 +86,7 @@ const PatientReportList = ({ reports, loading, error, forbidden, showCards, onPr
                     <th>Título</th>
                     <th>Fecha</th>
                     <th>Especialidad</th>
-                    <th>Terapeuta</th>
+                    <th>Creado por</th>
                     <th>Acciones</th>
                 </tr>
             </thead>
