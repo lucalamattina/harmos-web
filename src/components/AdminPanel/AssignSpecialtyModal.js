@@ -1,6 +1,6 @@
 import React from 'react';
 import { Button, Form, Modal } from 'react-bootstrap';
-import FormError from './FormError';
+import FormError from '../FormError/FormError';
 
 const AssignSpecialtyModal = ({ form, specialties }) => (
     <Modal show={form.show} onHide={form.close}>

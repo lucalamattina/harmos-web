@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { Alert, Button, Form, Modal } from 'react-bootstrap';
-import { FaExclamationCircle } from 'react-icons/fa';
+import { Button, Form, Modal } from 'react-bootstrap';
 import { DOC_ACCEPT_ATTR, IMG_ACCEPT_ATTR } from '../../utils/uploadValidation';
+import FormError from '../FormError/FormError';
 import ValidatedField from '../ValidatedField/ValidatedField';
 import SpecialtiesSelect from './SpecialtiesSelect';
-import { CONTENT_MAX_LENGTH, TITLE_MAX_LENGTH } from './announcementValidators';
+import { ANNOUNCEMENT_CONTENT_MAX_LENGTH, ANNOUNCEMENT_TITLE_MAX_LENGTH } from '../../utils/validators';
 
 const AttachmentsField = ({ label, accept, help, onChange, summary }) => (
     <Form.Group className="mb-3">
@@ -41,7 +41,7 @@ const AnnouncementFormModal = ({ form }) => {
                         label="Título"
                         type="text"
                         placeholder="Título del anuncio"
-                        maxLength={TITLE_MAX_LENGTH}
+                        maxLength={ANNOUNCEMENT_TITLE_MAX_LENGTH}
                         {...fieldProps('title')}
                     />
                     <ValidatedField
@@ -49,7 +49,7 @@ const AnnouncementFormModal = ({ form }) => {
                         as="textarea"
                         rows={4}
                         placeholder="Escribí el contenido del anuncio..."
-                        maxLength={CONTENT_MAX_LENGTH}
+                        maxLength={ANNOUNCEMENT_CONTENT_MAX_LENGTH}
                         {...fieldProps('content')}
                     />
                     <Form.Group className="mb-3">
@@ -86,12 +86,7 @@ const AnnouncementFormModal = ({ form }) => {
                         )}
                     />
 
-                    {formError && (
-                        <Alert variant="danger" className="d-flex align-items-center">
-                            <FaExclamationCircle className="me-2" />
-                            <div style={{ whiteSpace: 'pre-line' }}>{formError}</div>
-                        </Alert>
-                    )}
+                    {formError && <FormError>{formError}</FormError>}
                 </Modal.Body>
                 <Modal.Footer>
                     <Button variant="secondary" onClick={form.close} disabled={saving}>

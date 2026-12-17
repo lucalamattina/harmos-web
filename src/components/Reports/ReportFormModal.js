@@ -1,9 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Button, Col, Form, Modal, Row, Spinner } from 'react-bootstrap';
-import { FaExclamationCircle } from 'react-icons/fa';
+import { Button, Col, Form, Modal, Row, Spinner } from 'react-bootstrap';
 import api from '../../api/api';
-import { parseApiError } from '../../utils/apiErrors';
+import { useValidatedForm } from '../../hooks/useValidatedForm';
+import { showSaveError } from '../../utils/showSaveError';
 import { ALLOWED_DOCUMENT_TYPES, validateFile as validateFileAgainstAllowlist } from '../../utils/uploadValidation';
+import { required, textValidator } from '../../utils/validators';
+import FormError from '../FormError/FormError';
+import FieldError from '../ValidatedField/FieldError';
+import ValidatedField from '../ValidatedField/ValidatedField';
 
 // Reports accept documents plus a subset of images; extension and MIME must both match.
 const REPORT_FILE_ALLOWLIST = {
@@ -15,14 +19,7 @@ const REPORT_FILE_ALLOWLIST = {
 const REPORT_ACCEPT_ATTR = Object.keys(REPORT_FILE_ALLOWLIST).map(e => '.' + e).join(',');
 const REPORT_MAX_SIZE_BYTES = 25 * 1024 * 1024;
 const TITLE_MAX = 255;
-const FIELDS = ['title', 'patientId', 'specialtyId', 'file'];
-
-const validateTitle = (value) => {
-    if (!value || value.trim().length === 0) return 'El título es obligatorio.';
-    if (value.trim().length < 3) return 'El título debe tener al menos 3 caracteres.';
-    if (value.length > TITLE_MAX) return `El título no puede exceder ${TITLE_MAX} caracteres.`;
-    return '';
-};
+const EMPTY_VALUES = { title: '', patientId: '', specialtyId: '', file: null };
 
 const validateFile = (file, required) => {
     if (!file) return required ? 'Seleccioná un archivo.' : '';
@@ -32,25 +29,17 @@ const validateFile = (file, required) => {
     return '';
 };
 
-const validate = (values, isEdit) => ({
-    title: validateTitle(values.title),
-    patientId: values.patientId ? '' : 'Seleccioná un paciente.',
-    specialtyId: values.specialtyId ? '' : 'Seleccioná una especialidad.',
-    file: validateFile(values.file, !isEdit),
+const reportValidators = (isEdit) => ({
+    title: textValidator({ name: 'El título', min: 3, max: TITLE_MAX }),
+    patientId: required('Seleccioná un paciente.'),
+    specialtyId: required('Seleccioná una especialidad.'),
+    file: (file) => validateFile(file, !isEdit),
 });
-
-const FieldError = ({ children }) => (
-    <div className="text-danger d-flex align-items-center mt-1" style={{ fontSize: '0.875rem' }}>
-        <FaExclamationCircle className="me-1" /> {children}
-    </div>
-);
 
 const ReportFormModal = ({ show, report, isAdmin, ownSpecialty, patients, specialties, onSaved, onNotFound, onHide }) => {
     const isEdit = Boolean(report?.id);
-    const [values, setValues] = useState({ title: '', patientId: '', specialtyId: '', file: null });
-    const [touched, setTouched] = useState({});
-    const [serverErrors, setServerErrors] = useState({});
-    const [formError, setFormError] = useState('');
+    const form = useValidatedForm(EMPTY_VALUES, reportValidators(isEdit));
+    const { values, setValues, clearErrors, changeField, formError, setFormError, fieldProps } = form;
     const [saving, setSaving] = useState(false);
 
     const ownSpecialtyId = ownSpecialty?.id || '';
@@ -62,31 +51,11 @@ const ReportFormModal = ({ show, report, isAdmin, ownSpecialty, patients, specia
             patientId: report.patient?.id || '',
             specialtyId: report.specialty?.id || '',
             file: null,
-        } : {
-            title: '',
-            patientId: '',
-            specialtyId: isAdmin ? '' : ownSpecialtyId,
-            file: null,
-        });
-        setTouched({});
-        setServerErrors({});
-        setFormError('');
-    }, [show, report, isAdmin, ownSpecialtyId]);
+        } : { ...EMPTY_VALUES, specialtyId: isAdmin ? '' : ownSpecialtyId });
+        clearErrors();
+    }, [show, report, isAdmin, ownSpecialtyId, setValues, clearErrors]);
 
-    const errors = validate(values, isEdit);
-    const fieldError = (field) => serverErrors[field] || (touched[field] ? errors[field] : '');
-    const hasVisibleErrors = FIELDS.some(fieldError);
-
-    const setField = (field, value) => {
-        setValues(prev => ({ ...prev, [field]: value }));
-        setFormError('');
-        setServerErrors(prev => {
-            const { [field]: _removed, ...rest } = prev;
-            return rest;
-        });
-    };
-
-    const touch = (field) => () => setTouched(prev => ({ ...prev, [field]: true }));
+    const fieldError = (field) => fieldProps(field).error;
 
     const buildFormData = () => {
         const formData = new FormData();
@@ -99,14 +68,7 @@ const ReportFormModal = ({ show, report, isAdmin, ownSpecialty, patients, specia
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setFormError('');
-        setServerErrors({});
-        setTouched({ title: true, patientId: true, specialtyId: true, file: true });
-
-        if (Object.values(errors).some(Boolean)) {
-            setFormError('Corregí los errores antes de continuar.');
-            return;
-        }
+        if (!form.validateAll()) return;
 
         const formData = buildFormData();
         if (isEdit && formData.entries().next().done) {
@@ -126,18 +88,11 @@ const ReportFormModal = ({ show, report, isAdmin, ownSpecialty, patients, specia
             onHide();
         } catch (error) {
             console.error('Error al guardar el informe:', error);
-            const { fieldErrors, message, status } = parseApiError(error, 'Error al guardar el informe');
-            if (status === 403) {
-                setFormError('No tenés permiso para realizar esta acción');
-            } else if (isEdit && status === 404) {
+            if (isEdit && error.response?.status === 404) {
                 onHide();
                 onNotFound();
-            } else if (status === 400 && fieldErrors && Object.keys(fieldErrors).length > 0) {
-                const mapped = FIELDS.some(field => fieldErrors[field]) || Boolean(fieldErrors.doctorId);
-                setServerErrors(fieldErrors);
-                setFormError(mapped ? 'Corregí los errores antes de continuar.' : message);
             } else {
-                setFormError(message);
+                showSaveError(form, error, 'Error al guardar el informe');
             }
         } finally {
             setSaving(false);
@@ -156,32 +111,22 @@ const ReportFormModal = ({ show, report, isAdmin, ownSpecialty, patients, specia
                 <Modal.Body>
                     <Row>
                         <Col md={12}>
-                            <Form.Group className="mb-3" controlId="report-title">
-                                <Form.Label>Título</Form.Label>
-                                <Form.Control
-                                    type="text"
-                                    placeholder="Título del informe"
-                                    value={values.title}
-                                    maxLength={TITLE_MAX}
-                                    onChange={(e) => setField('title', e.target.value)}
-                                    onBlur={touch('title')}
-                                    className={fieldError('title') ? 'error-input' : ''}
-                                />
-                                <div className="d-flex justify-content-between gap-2">
-                                    <div>{fieldError('title') && <FieldError>{fieldError('title')}</FieldError>}</div>
-                                    <Form.Text className="text-muted text-nowrap">
-                                        {values.title.length}/{TITLE_MAX} caracteres
-                                    </Form.Text>
-                                </div>
-                            </Form.Group>
+                            <ValidatedField
+                                controlId="report-title"
+                                label="Título"
+                                type="text"
+                                placeholder="Título del informe"
+                                maxLength={TITLE_MAX}
+                                {...fieldProps('title')}
+                            />
                         </Col>
                         <Col md={6}>
                             <Form.Group className="mb-3" controlId="report-patient">
                                 <Form.Label>Paciente</Form.Label>
                                 <Form.Select
                                     value={values.patientId}
-                                    onChange={(e) => setField('patientId', e.target.value)}
-                                    onBlur={touch('patientId')}
+                                    onChange={fieldProps('patientId').onChange}
+                                    onBlur={fieldProps('patientId').onBlur}
                                     className={fieldError('patientId') ? 'error-input' : ''}
                                 >
                                     <option value="">Seleccionar paciente</option>
@@ -202,8 +147,8 @@ const ReportFormModal = ({ show, report, isAdmin, ownSpecialty, patients, specia
                                 ) : (
                                     <Form.Select
                                         value={values.specialtyId}
-                                        onChange={(e) => setField('specialtyId', e.target.value)}
-                                        onBlur={touch('specialtyId')}
+                                        onChange={fieldProps('specialtyId').onChange}
+                                        onBlur={fieldProps('specialtyId').onBlur}
                                         className={fieldError('specialtyId') ? 'error-input' : ''}
                                     >
                                         <option value="">Seleccionar especialidad</option>
@@ -220,8 +165,8 @@ const ReportFormModal = ({ show, report, isAdmin, ownSpecialty, patients, specia
                                 <Form.Label data-optional={isEdit || undefined}>{isEdit ? 'Archivo (opcional)' : 'Archivo'}</Form.Label>
                                 <Form.Control
                                     type="file"
-                                    onChange={(e) => setField('file', e.target.files[0])}
-                                    onBlur={touch('file')}
+                                    onChange={(e) => changeField('file', e.target.files[0])}
+                                    onBlur={fieldProps('file').onBlur}
                                     accept={REPORT_ACCEPT_ATTR}
                                     className={fieldError('file') ? 'error-input' : ''}
                                 />
@@ -237,18 +182,13 @@ const ReportFormModal = ({ show, report, isAdmin, ownSpecialty, patients, specia
                         </Col>
                     </Row>
 
-                    {formError && (
-                        <Alert variant="danger" className="d-flex align-items-center">
-                            <FaExclamationCircle className="me-2" />
-                            <div style={{ whiteSpace: 'pre-line' }}>{formError}</div>
-                        </Alert>
-                    )}
+                    {formError && <FormError>{formError}</FormError>}
                 </Modal.Body>
                 <Modal.Footer>
                     <Button variant="secondary" onClick={onHide} disabled={saving}>
                         Cancelar
                     </Button>
-                    <Button variant="primary" type="submit" disabled={saving || hasVisibleErrors}>
+                    <Button variant="primary" type="submit" disabled={saving || form.isBlocked}>
                         {saving ? <><Spinner as="span" animation="border" size="sm" className="me-2" />Guardando...</> : 'Guardar'}
                     </Button>
                 </Modal.Footer>
