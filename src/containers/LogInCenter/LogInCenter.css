@@ -8,11 +8,6 @@ body {
     min-height: 100vh;
 }
 
-/* Only hide legacy layout elements that overlap the login box */
-.center-child, .center-item, .login-child, .center, .login, .image-1-icon, .user, .password, .user-child, .password-child, .contrasea, .icon-lock, .icon-user, .nombre-usuario, .form-control.nombre-usuario, .olvidaste-tu-contrasea, .iniciar-sesion {
-    display: none !important;
-}
-
 .login-container {
     position: relative;
     z-index: 10;

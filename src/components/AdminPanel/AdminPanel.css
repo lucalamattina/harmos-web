@@ -1,5 +1,5 @@
 .admin-panel {
-    padding: 20px;
+    padding-block: 20px;
 }
 
 .admin-panel .card {
@@ -179,7 +179,7 @@
 
 @media (max-width: 768px) {
     .admin-panel {
-        padding: 1rem;
+        padding-block: 1rem;
     }
 }
 

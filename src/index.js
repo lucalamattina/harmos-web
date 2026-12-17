@@ -2,12 +2,12 @@ import React, { Suspense } from "react";
 import { Spinner } from "react-bootstrap";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
+import "bootstrap/dist/css/bootstrap.min.css";
+import "bootstrap-icons/font/bootstrap-icons.css";
 import "./index.css";
 import "./styles/shared.css";
 import App from "./App";
 import reportWebVitals from "./reportWebVitals";
-import "bootstrap/dist/css/bootstrap.min.css";
-import 'bootstrap-icons/font/bootstrap-icons.css';
 
 createRoot(document.getElementById("root")).render(
     <BrowserRouter>

@@ -4,6 +4,10 @@
   --harmos-primary-rgb: 0, 122, 125;
   --harmos-primary-dark: #005F62;
   --harmos-muted: #6c757d;
+  --bs-primary: var(--harmos-primary);
+  --bs-primary-rgb: var(--harmos-primary-rgb);
+  --bs-link-color: var(--harmos-primary);
+  --bs-link-hover-color: var(--harmos-primary-dark);
 }
 
 /* Entry animation shared by several screens (patients, reports, profile,
@@ -42,43 +46,79 @@ body {
 }
 
 .btn-primary {
-  background-color: var(--harmos-primary) !important;
-  border-color: var(--harmos-primary) !important;
-  transition: all 0.3s ease;
+  --bs-btn-bg: var(--harmos-primary);
+  --bs-btn-border-color: var(--harmos-primary);
+  --bs-btn-hover-bg: var(--harmos-primary-dark);
+  --bs-btn-hover-border-color: var(--harmos-primary-dark);
+  --bs-btn-active-bg: var(--harmos-primary-dark);
+  --bs-btn-active-border-color: var(--harmos-primary-dark);
+  --bs-btn-disabled-bg: var(--harmos-primary);
+  --bs-btn-disabled-border-color: var(--harmos-primary);
+  --bs-btn-focus-shadow-rgb: var(--harmos-primary-rgb);
   min-height: 44px;
-}
-
-.btn-primary:hover, 
-.btn-primary:focus {
-  background-color: var(--harmos-primary-dark) !important;
-  border-color: var(--harmos-primary-dark) !important;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(var(--harmos-primary-rgb), 0.3);
-}
-
-.btn-primary:active {
-  transform: translateY(0);
 }
 
 .btn-outline-primary {
-  color: var(--harmos-primary) !important;
-  border-color: var(--harmos-primary) !important;
-  background-color: transparent !important;
-  transition: all 0.3s ease;
+  --bs-btn-color: var(--harmos-primary);
+  --bs-btn-border-color: var(--harmos-primary);
+  --bs-btn-hover-bg: var(--harmos-primary);
+  --bs-btn-hover-border-color: var(--harmos-primary);
+  --bs-btn-active-bg: var(--harmos-primary);
+  --bs-btn-active-border-color: var(--harmos-primary);
+  --bs-btn-disabled-color: var(--harmos-primary);
+  --bs-btn-disabled-border-color: var(--harmos-primary);
+  --bs-btn-focus-shadow-rgb: var(--harmos-primary-rgb);
   min-height: 44px;
 }
 
-.btn-outline-primary:hover, 
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-outline-primary:hover,
 .btn-outline-primary:focus {
-  background-color: var(--harmos-primary) !important;
-  color: #fff !important;
-  border-color: var(--harmos-primary) !important;
+  color: var(--bs-btn-hover-color);
+  background-color: var(--bs-btn-hover-bg);
+  border-color: var(--bs-btn-hover-border-color);
   transform: translateY(-1px);
   box-shadow: 0 4px 8px rgba(var(--harmos-primary-rgb), 0.3);
 }
 
+.btn-primary:focus-visible,
+.btn-outline-primary:focus-visible {
+  box-shadow: var(--bs-btn-focus-box-shadow);
+}
+
+.btn-primary:active,
 .btn-outline-primary:active {
   transform: translateY(0);
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--harmos-primary);
+  box-shadow: 0 0 0 0.25rem rgba(var(--harmos-primary-rgb), 0.25);
+}
+
+.form-check-input:checked {
+  background-color: var(--harmos-primary);
+  border-color: var(--harmos-primary);
+}
+
+.dropdown-menu {
+  --bs-dropdown-link-active-bg: var(--harmos-primary);
+}
+
+.btn-link {
+  --bs-btn-focus-shadow-rgb: var(--harmos-primary-rgb);
+}
+
+.btn-close:focus {
+  box-shadow: 0 0 0 0.25rem rgba(var(--harmos-primary-rgb), 0.25);
+}
+
+.list-group {
+  --bs-list-group-active-bg: var(--harmos-primary);
+  --bs-list-group-active-border-color: var(--harmos-primary);
 }
 
 html {
@@ -106,12 +146,6 @@ html {
   html {
     font-size: 15px;
   }
-  
-  .btn-primary,
-  .btn-outline-primary {
-    padding: 0.6rem 1.2rem;
-    font-size: 0.95rem;
-  }
 }
 
 @media (max-width: 768px) {
@@ -122,8 +156,6 @@ html {
   .btn-primary,
   .btn-outline-primary {
     width: 100%;
-    padding: 0.8rem;
-    font-size: 1rem;
     margin-bottom: 0.5rem;
     min-height: 48px;
   }
@@ -136,39 +168,17 @@ html {
   .card {
     margin-bottom: 1rem;
   }
-  
-  .modal-dialog {
-    max-width: calc(100% - 1rem);
-  }
-  
-  .col,
-  [class*="col-"] {
-    padding-left: 0.5rem;
-    padding-right: 0.5rem;
-  }
 }
 
 @media (max-width: 576px) {
   html {
     font-size: 14px;
   }
-  
-  .btn-primary,
-  .btn-outline-primary {
-    padding: 0.7rem;
-    font-size: 0.95rem;
-  }
 }
 
 @media (max-width: 400px) {
   html {
     font-size: 13px;
-  }
-  
-  .btn-primary,
-  .btn-outline-primary {
-    padding: 0.6rem;
-    font-size: 0.9rem;
   }
 }
 
@@ -216,19 +226,6 @@ html {
   }
 }
 
-@media (prefers-contrast: high) {
-  .btn-primary {
-    background-color: #000 !important;
-    border-color: #000 !important;
-    color: #fff !important;
-  }
-  
-  .btn-outline-primary {
-    border-color: #000 !important;
-    color: #000 !important;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -260,36 +257,12 @@ html {
   }
 }
 
-/* Global rules on Bootstrap classes. Bootstrap loads after this file
- * (see index.js), so on an equal selector Bootstrap wins. */
+/* Global rules on Bootstrap classes. Bootstrap loads before this file
+ * (see index.js), so on an equal selector these rules win. */
 
 .form-label {
     color: #495057;
     font-weight: 500;
-}
-
-.btn-primary {
-    background-color: var(--harmos-primary);
-    border-color: var(--harmos-primary);
-    padding: 0.75rem 1.5rem;
-    font-weight: 500;
-    transition: all 0.3s ease;
-}
-
-.btn-primary:hover {
-    background-color: var(--harmos-primary-dark);
-    border-color: var(--harmos-primary-dark);
-    transform: translateY(-1px);
-}
-
-.btn-outline-primary {
-    color: var(--harmos-primary);
-    border-color: var(--harmos-primary);
-}
-
-.btn-outline-primary:hover {
-    background-color: var(--harmos-primary);
-    border-color: var(--harmos-primary);
 }
 
 .alert {
@@ -297,18 +270,15 @@ html {
 }
 
 .alert-warning {
-    background: linear-gradient(45deg, #fff3cd, #ffeaa7);
-    color: #856404;
+    background-image: linear-gradient(45deg, #fff3cd, #ffeaa7);
 }
 
 .alert-info {
-    background: linear-gradient(45deg, #d1ecf1, #74b9ff);
-    color: #0c5460;
+    background-image: linear-gradient(45deg, #d1ecf1, #74b9ff);
 }
 
 .alert-success {
-    background: linear-gradient(45deg, #d4edda, #00b894);
-    color: #155724;
+    background-image: linear-gradient(45deg, #d4edda, #00b894);
 }
 
 .alert ul {
@@ -318,22 +288,6 @@ html {
 
 .alert li {
     margin-bottom: 0.25rem;
-}
-
-.text-primary {
-    color: var(--harmos-primary);
-}
-
-.text-danger {
-    color: #dc3545 !important;
-}
-
-.text-warning {
-    color: #ffc107 !important;
-}
-
-.text-info {
-    color: #17a2b8 !important;
 }
 
 /* Modals: forms, errors and buttons. Kept once here because modal CSS is
@@ -361,8 +315,6 @@ html {
     }
 
     .modal-footer {
-        background: #f7fafc;
-        flex-wrap: nowrap;
         gap: 0.5rem;
     }
 
@@ -400,10 +352,6 @@ html {
     }
 }
 
-.modal-lg {
-    max-width: 800px;
-}
-
 .modal-body {
     max-height: 70vh;
     overflow-y: auto;
@@ -412,15 +360,11 @@ html {
 .modal-footer .btn-primary {
     transition: all 0.2s ease-in-out;
     min-width: 120px;
-    background-color: var(--harmos-primary);
-    border-color: var(--harmos-primary);
 }
 
 .modal-footer .btn-primary:hover {
     transform: translateY(-1px);
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    background-color: var(--harmos-primary-dark);
-    border-color: var(--harmos-primary-dark);
 }
 
 .modal-footer .btn-primary:active {
@@ -428,14 +372,12 @@ html {
     box-shadow: none;
 }
 
-.modal-header {
+.modal-header:not(.sticky-top) {
     position: relative;
 }
 
 .modal-title {
     color: var(--harmos-primary);
-    font-weight: 600;
-    font-size: 1.5rem;
     margin-right: 1rem;
     word-break: break-word;
 }
@@ -457,7 +399,6 @@ html {
 }
 
 .text-danger {
-    color: #dc3545 !important;
     font-size: 0.875rem;
 }
 
@@ -519,7 +460,5 @@ html {
 }
 
 .modal-footer .btn-primary:disabled {
-    background-color: var(--harmos-muted);
-    border-color: var(--harmos-muted);
     transform: none;
 }

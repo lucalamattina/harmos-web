@@ -46,10 +46,7 @@
 }
 
 .filter-chip-box {
-    display: flex;
     align-items: center;
-    padding-top: 0.2rem;
-    padding-bottom: 0.2rem;
     min-width: 0;
 }
 
