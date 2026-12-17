@@ -1,15 +1,17 @@
 import React from 'react';
 import { Form } from 'react-bootstrap';
+import PasswordInput from '../PasswordInput/PasswordInput';
 import FieldError from './FieldError';
 
 /** Shows `help` under the field, or the character count when there is a maxLength. */
 const ValidatedField = ({ controlId, className = 'mb-3', label, optional, error, help, ...control }) => (
     <Form.Group controlId={controlId} className={className}>
         <Form.Label data-optional={optional}>{label}</Form.Label>
-        <Form.Control
-            {...control}
-            className={error ? 'error-input' : ''}
-        />
+        {control.type === 'password' ? (
+            <PasswordInput {...control} toggleName={label.toLowerCase()} className={error ? 'error-input' : ''} />
+        ) : (
+            <Form.Control {...control} className={error ? 'error-input' : ''} />
+        )}
         {help ? (
             <>
                 {error && <FieldError>{error}</FieldError>}

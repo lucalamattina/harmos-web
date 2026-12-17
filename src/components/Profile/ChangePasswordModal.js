@@ -13,9 +13,7 @@ const EMPTY_VALUES = { currentPassword: '', newPassword: '', confirmPassword: ''
 const ChangePasswordModal = ({ onHide, onChanged }) => {
     const form = useValidatedForm(EMPTY_VALUES, changePasswordValidators);
     const { values, formError, fieldProps } = form;
-    const [visible, setVisible] = useState(false);
     const [saving, setSaving] = useState(false);
-    const type = visible ? 'text' : 'password';
     const newPassword = fieldProps('newPassword');
 
     const submit = async (e) => {
@@ -49,7 +47,7 @@ const ChangePasswordModal = ({ onHide, onChanged }) => {
                     <ValidatedField
                         controlId="current-password"
                         label="Contraseña actual"
-                        type={type}
+                        type="password"
                         autoComplete="current-password"
                         {...fieldProps('currentPassword')}
                     />
@@ -57,7 +55,7 @@ const ChangePasswordModal = ({ onHide, onChanged }) => {
                         controlId="new-password"
                         className=""
                         label="Contraseña nueva"
-                        type={type}
+                        type="password"
                         autoComplete="new-password"
                         aria-describedby="new-password-requirements"
                         {...newPassword}
@@ -73,18 +71,11 @@ const ChangePasswordModal = ({ onHide, onChanged }) => {
                     />
                     <ValidatedField
                         controlId="confirm-password"
-                        className="my-3"
+                        className="mt-3"
                         label="Repetir contraseña nueva"
-                        type={type}
+                        type="password"
                         autoComplete="new-password"
                         {...fieldProps('confirmPassword')}
-                    />
-                    <Form.Check
-                        id="show-passwords"
-                        type="checkbox"
-                        label="Mostrar contraseñas"
-                        checked={visible}
-                        onChange={(e) => setVisible(e.target.checked)}
                     />
                     {formError && <FormError className="mt-3">{formError}</FormError>}
                 </Modal.Body>

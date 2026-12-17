@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { Form, Button, Alert, Spinner, InputGroup } from 'react-bootstrap';
+import { Form, Button, Alert, Spinner } from 'react-bootstrap';
 import api from '../../api/api';
 import { parseApiError } from '../../utils/apiErrors';
 import { meetsPasswordRequirements } from '../../utils/validators';
+import PasswordInput from '../PasswordInput/PasswordInput';
 import PasswordRequirements from '../PasswordRequirements/PasswordRequirements';
 import './ForgotPassword.css';
 import logo from '../../resources/images/harmos-logo-icon.png';
-import { FaExclamationCircle, FaEye, FaEyeSlash } from 'react-icons/fa';
+import { FaExclamationCircle } from 'react-icons/fa';
 
 const ResetPassword = () => {
     const [searchParams] = useSearchParams();
@@ -16,8 +17,6 @@ const ResetPassword = () => {
 
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
-    const [showPassword, setShowPassword] = useState(false);
-    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -146,58 +145,33 @@ const ResetPassword = () => {
                 <Form onSubmit={handleSubmit}>
                     <Form.Group className="mb-1" style={{ position: 'relative' }}>
                         <Form.Label htmlFor="new-password">Nueva contraseña <span aria-hidden="true" style={{ color: '#DC2626' }}>*</span></Form.Label>
-                        <InputGroup>
-                            <Form.Control
-                                id="new-password"
-                                type={showPassword ? "text" : "password"}
-                                value={newPassword}
-                                onChange={handlePasswordChange}
-                                style={{ fontSize: '1.1rem', padding: '12px' }}
-                                autoComplete="new-password"
-                                spellCheck={false}
-                                required
-                                aria-required="true"
-                                aria-describedby="password-requirements"
-                            />
-                            <Button
-                                variant="outline-secondary"
-                                onClick={() => setShowPassword(!showPassword)}
-                                aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                                style={{ minWidth: 44, minHeight: 44 }}
-                                type="button"
-                            >
-                                {showPassword ? <FaEyeSlash aria-hidden="true" /> : <FaEye aria-hidden="true" />}
-                            </Button>
-                        </InputGroup>
+                        <PasswordInput
+                            id="new-password"
+                            value={newPassword}
+                            onChange={handlePasswordChange}
+                            style={{ fontSize: '1.1rem', padding: '12px' }}
+                            autoComplete="new-password"
+                            required
+                            aria-required="true"
+                            aria-describedby="password-requirements"
+                        />
                         <PasswordRequirements id="password-requirements" password={newPassword} showMissing={submitted} />
                     </Form.Group>
                     <Form.Group className="mb-3 mt-3" style={{ position: 'relative' }}>
                         <Form.Label htmlFor="confirm-password">Confirmar contraseña <span aria-hidden="true" style={{ color: '#DC2626' }}>*</span></Form.Label>
-                        <InputGroup>
-                            <Form.Control
-                                id="confirm-password"
-                                type={showConfirmPassword ? "text" : "password"}
-                                value={confirmPassword}
-                                onChange={handleConfirmChange}
-                                onBlur={handleConfirmBlur}
-                                style={{ fontSize: '1.1rem', padding: '12px' }}
-                                autoComplete="new-password"
-                                spellCheck={false}
-                                required
-                                aria-required="true"
-                                aria-describedby={submitted && confirmError ? 'confirm-password-error' : undefined}
-                                aria-invalid={submitted && !!confirmError}
-                            />
-                            <Button
-                                variant="outline-secondary"
-                                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                aria-label={showConfirmPassword ? 'Ocultar confirmación' : 'Mostrar confirmación'}
-                                style={{ minWidth: 44, minHeight: 44 }}
-                                type="button"
-                            >
-                                {showConfirmPassword ? <FaEyeSlash aria-hidden="true" /> : <FaEye aria-hidden="true" />}
-                            </Button>
-                        </InputGroup>
+                        <PasswordInput
+                            id="confirm-password"
+                            value={confirmPassword}
+                            onChange={handleConfirmChange}
+                            onBlur={handleConfirmBlur}
+                            style={{ fontSize: '1.1rem', padding: '12px' }}
+                            autoComplete="new-password"
+                            required
+                            aria-required="true"
+                            aria-describedby={submitted && confirmError ? 'confirm-password-error' : undefined}
+                            aria-invalid={submitted && !!confirmError}
+                            toggleName="confirmación"
+                        />
                         {submitted && confirmError && (
                             <div
                                 id="confirm-password-error"

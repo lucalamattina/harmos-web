@@ -125,10 +125,15 @@ describe('change password', () => {
         expect(screen.getByRole('button', { name: 'Guardar' })).toBeEnabled();
     });
 
-    test('the passwords can be shown', async () => {
+    test.each(['Contraseña actual', 'Contraseña nueva', 'Repetir contraseña nueva'])('the eye shows and hides only "%s"', async (label) => {
         await openForm();
-        expect(screen.getByLabelText('Contraseña nueva')).toHaveAttribute('type', 'password');
-        fireEvent.click(screen.getByLabelText('Mostrar contraseñas'));
-        expect(screen.getByLabelText('Contraseña nueva')).toHaveAttribute('type', 'text');
+        const visible = () => ['Contraseña actual', 'Contraseña nueva', 'Repetir contraseña nueva']
+            .filter((name) => screen.getByLabelText(name).type === 'text');
+        expect(visible()).toEqual([]);
+        fireEvent.click(screen.getByRole('button', { name: `Mostrar ${label.toLowerCase()}` }));
+        expect(visible()).toEqual([label]);
+        fireEvent.click(screen.getByRole('button', { name: `Ocultar ${label.toLowerCase()}` }));
+        expect(visible()).toEqual([]);
+        expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     });
 });
