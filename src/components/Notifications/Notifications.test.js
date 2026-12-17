@@ -10,7 +10,7 @@ jest.mock('../../api/api', () => ({
 jest.mock('../../hooks/usePeriodicSync', () => ({ usePeriodicSync: () => {} }));
 
 const announcement = {
-    id: 7, title: 'Reunión de equipo', content: 'Nos vemos el jueves.', date: '2026-12-10T18:00:00', createdByUserId: 1,
+    id: 7, title: 'Reunión de equipo', content: 'Nos vemos el jueves.', date: '2026-12-10T18:00:00', createdByUserId: 1, createdByName: 'Ana Paz',
     specialties: [{ id: 10, name: 'Psicología' }], images: ['https://img/0.png'], files: [],
 };
 const notifications = [
@@ -33,7 +33,6 @@ beforeEach(() => {
         if (url.startsWith('/api/notifications')) return { data: notifications };
         if (url === '/api/announcements/7') return { data: announcement };
         if (url === '/api/announcements/8') return { data: { ...announcement, id: 8, title: 'Cambio de horario', images: [] } };
-        if (url === '/api/users/1') return { data: { name: 'Ana Paz' } };
         throw new Error(`unexpected ${url}`);
     });
 });

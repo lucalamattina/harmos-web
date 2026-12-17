@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Button, Card } from 'react-bootstrap';
 import { FaDownload, FaEdit, FaEye, FaTrash } from 'react-icons/fa';
-import api from '../../api/api';
 import { formatRelativeDate } from '../../utils/dateUtils';
 import AnnouncementModal from './AnnouncementModal';
 import AnnouncementViewers from './AnnouncementViewers';
@@ -121,23 +120,9 @@ const CardFiles = ({ files, onPreview, onDownload }) => {
 };
 
 const AnnouncementCard = ({ announcement, canModify, onEdit, onDelete }) => {
-    const { id, title, content, date, createdByUserId, specialties, images, files } = announcement;
-    const [authorName, setAuthorName] = useState('Cargando...');
+    const { id, title, content, date, createdByName, specialties, images, files } = announcement;
     const [showFull, setShowFull] = useState(false);
     const attachments = useAnnouncementFiles(id, images);
-
-    useEffect(() => {
-        const fetchAuthor = async () => {
-            try {
-                const response = await api.get(`/api/users/${createdByUserId}`);
-                setAuthorName(response.data.name);
-            } catch (err) {
-                setAuthorName('Autor desconocido');
-            }
-        };
-
-        fetchAuthor();
-    }, [createdByUserId]);
 
     return (
         <>
@@ -167,7 +152,7 @@ const AnnouncementCard = ({ announcement, canModify, onEdit, onDelete }) => {
                     <DownloadError message={attachments.downloadError} onClose={attachments.clearDownloadError} />
                     <Card.Footer className="text-muted">
                         <div className="announcement-meta">
-                            <small>Autor: {authorName}</small>
+                            <small>Autor: {createdByName}</small>
                             <small>Especialidades: {formatSpecialties(specialties)}</small>
                         </div>
                     </Card.Footer>
@@ -178,7 +163,6 @@ const AnnouncementCard = ({ announcement, canModify, onEdit, onDelete }) => {
                 show={showFull}
                 onHide={() => setShowFull(false)}
                 announcement={announcement}
-                authorName={authorName}
             />
 
             <AnnouncementViewers files={attachments} />
