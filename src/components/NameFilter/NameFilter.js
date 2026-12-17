@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Form, InputGroup } from 'react-bootstrap';
 import { FilterChip } from './FilterChip';
 import SearchResults from './SearchResults';
@@ -9,7 +9,8 @@ const NameFilter = ({ label, icon, placeholder, search, getLabel, onSelect, chip
     const controlRef = useRef(null);
     const movesFocus = useRef(false);
 
-    useEffect(() => {
+    // A passive effect of the previous render could still run first and focus the control being replaced.
+    useLayoutEffect(() => {
         if (movesFocus.current) controlRef.current?.focus();
         movesFocus.current = false;
     });
