@@ -339,18 +339,6 @@
     }
 }
 
-@media (prefers-contrast: high) {
-    .rbc-time-header {
-        background: #000;
-    }
-    
-    .rbc-event {
-        background: #000 !important;
-        color: #fff;
-        border: 2px solid #fff;
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
     .rbc-event,
     .three-day-navigation .btn {

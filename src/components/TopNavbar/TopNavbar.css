@@ -54,6 +54,11 @@
   font-weight: 600;
   padding: 0.5rem 1rem;
 }
+@media (hover: none) and (pointer: coarse) {
+  .nav-icon-button {
+    padding: 0.6rem;
+  }
+}
 @media (max-width: 1024px) {
   #headerTitle {
     font-size: 2.5rem;
@@ -87,7 +92,7 @@
   }
   
   .nav-icon-button {
-    padding: 0.5rem !important;
+    padding: 0.5rem;
     min-width: 44px;
     min-height: 44px;
     display: flex;
@@ -109,7 +114,7 @@
   }
   
   .nav-icon-button {
-    padding: 0.4rem !important;
+    padding: 0.4rem;
   }
   
   .notification-dropdown,
@@ -133,7 +138,7 @@
   }
   
   .nav-icon-button {
-    padding: 0.3rem !important;
+    padding: 0.3rem;
   }
   
   .notification-dropdown,
@@ -144,21 +149,12 @@
   }
 }
 @media (max-width: 768px) and (orientation: landscape) {
-  .navbar-shadow {
-    padding: 0.3rem 0;
-  }
-  
   #headerTitle {
     font-size: 1.8rem;
   }
   
   .Logo-Harmos {
     height: 45px;
-  }
-}
-@media (hover: none) and (pointer: coarse) {
-  .nav-icon-button {
-    padding: 0.6rem;
   }
 }
 @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {

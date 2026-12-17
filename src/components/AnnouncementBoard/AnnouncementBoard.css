@@ -1,5 +1,4 @@
 .announcement{
-  width: 90%;
   margin: 0 auto;
   text-align: left;
   padding-top: 0px;
@@ -90,13 +89,8 @@
 }
 
 .announcement-actions .btn {
-    color: var(--harmos-muted);
+    --bs-btn-color: var(--harmos-muted);
     padding: 0;
-}
-
-.announcement-actions .btn:hover,
-.announcement-actions .btn:focus-visible {
-    color: var(--bs-btn-hover-color);
 }
 
 .announcement-content {
@@ -185,8 +179,7 @@
 
 @media (max-width: 768px) {
     .announcement {
-        width: 100%;
-        padding: 0.5rem;
+        padding-bottom: 0.5rem;
         padding-top: 10px;
     }
     
@@ -280,7 +273,7 @@
         height: 44px;
         display: inline-flex;
         align-items: center;
-        border-color: transparent;
+        --bs-btn-border-color: transparent;
     }
     
     .specialties-select-trigger {

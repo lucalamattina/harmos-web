@@ -106,7 +106,6 @@
     
     .patients-table th,
     .patients-table td {
-        padding: 0.8rem;
         font-size: 0.95rem;
     }
 }
@@ -169,13 +168,6 @@
 @media (hover: none) and (pointer: coarse) {
     .patients-table tbody tr {
         cursor: pointer;
-    }
-}
-
-@media (prefers-contrast: high) {
-    .patients-table th {
-        background: #000;
-        color: #fff;
     }
 }
 

@@ -15,6 +15,10 @@
     box-shadow: 0 4px 8px rgba(var(--harmos-primary-rgb), 0.3);
 }
 
+.create-button:focus-visible {
+    box-shadow: var(--bs-btn-focus-box-shadow);
+}
+
 .create-button:disabled {
     background-image: none;
     transform: none;
