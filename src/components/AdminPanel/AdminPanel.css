@@ -30,6 +30,7 @@
 }
 
 .admin-panel .filter-card .btn,
+.admin-panel .create-button,
 .admin-panel .report-actions .btn {
     margin-right: 0;
 }

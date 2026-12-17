@@ -125,9 +125,12 @@ const AdminPanel = () => {
                 <Tab eventKey="specialties" title="Especialidades">
                     <Card>
                         <Card.Body>
-                            <Button variant="primary" className="mb-3" onClick={specialtyForm.openNew}>
-                                <FaPlus /> Nueva especialidad
-                            </Button>
+                            <div className="d-flex justify-content-end mb-3">
+                                <Button className="create-button" onClick={specialtyForm.openNew}>
+                                    <FaPlus className="me-2" />
+                                    Nueva especialidad
+                                </Button>
+                            </div>
                             <SpecialtyTable
                                 specialties={specialties}
                                 actions={{ onEdit: specialtyForm.openEdit, onDelete: handleDeleteSpecialty }}
