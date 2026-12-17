@@ -3,9 +3,11 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Form, Button, Alert, Spinner, InputGroup } from 'react-bootstrap';
 import api from '../../api/api';
 import { parseApiError } from '../../utils/apiErrors';
+import { meetsPasswordRequirements } from '../../utils/validators';
+import PasswordRequirements from '../PasswordRequirements/PasswordRequirements';
 import './ForgotPassword.css';
 import logo from '../../resources/images/harmos-logo-icon.png';
-import { FaExclamationCircle, FaCheckCircle, FaRegCircle, FaTimesCircle, FaEye, FaEyeSlash } from 'react-icons/fa';
+import { FaExclamationCircle, FaEye, FaEyeSlash } from 'react-icons/fa';
 
 const ResetPassword = () => {
     const [searchParams] = useSearchParams();
@@ -23,25 +25,6 @@ const ResetPassword = () => {
     const [confirmTouched, setConfirmTouched] = useState(false);
     const [confirmError, setConfirmError] = useState('');
     const [submitted, setSubmitted] = useState(false);
-
-    const passwordRequirements = [
-        {
-            label: 'Al menos 8 caracteres',
-            test: (v) => v.length >= 8
-        },
-        {
-            label: 'Al menos 1 letra minúscula',
-            test: (v) => /[a-z]/.test(v)
-        },
-        {
-            label: 'Al menos 1 letra mayúscula',
-            test: (v) => /[A-Z]/.test(v)
-        },
-        {
-            label: 'Al menos 1 número',
-            test: (v) => /[0-9]/.test(v)
-        }
-    ];
 
     useEffect(() => {
         if (!token) {
@@ -65,21 +48,6 @@ const ResetPassword = () => {
         validateToken();
     }, [token]);
 
-    const validatePassword = (value) => {
-        if (value.length < 8) {
-            return 'La contraseña debe tener al menos 8 caracteres.';
-        }
-        if (!/[A-Z]/.test(value)) {
-            return 'La contraseña debe contener al menos una letra mayúscula.';
-        }
-        if (!/[a-z]/.test(value)) {
-            return 'La contraseña debe contener al menos una letra minúscula.';
-        }
-        if (!/[0-9]/.test(value)) {
-            return 'La contraseña debe contener al menos un número.';
-        }
-        return '';
-    };
     const validateConfirm = (value) => {
         if (value !== newPassword) {
             return 'Las contraseñas no coinciden.';
@@ -110,9 +78,8 @@ const ResetPassword = () => {
         setSuccess('');
         setConfirmTouched(true);
         setSubmitted(true);
-        const passErr = validatePassword(newPassword);
         const confErr = validateConfirm(confirmPassword);
-        if (passErr || confErr) {
+        if (!meetsPasswordRequirements(newPassword) || confErr) {
             return;
         }
         setIsLoading(true);
@@ -202,52 +169,7 @@ const ResetPassword = () => {
                                 {showPassword ? <FaEyeSlash aria-hidden="true" /> : <FaEye aria-hidden="true" />}
                             </Button>
                         </InputGroup>
-                        <ul
-                            id="password-requirements"
-                            aria-label="Requisitos de contraseña"
-                            style={{ listStyle: 'none', paddingLeft: 0, marginBottom: 0, marginTop: 8 }}
-                        >
-                            {passwordRequirements.map((req, idx) => {
-                                const met = req.test(newPassword);
-                                if (submitted && !met) {
-                                    return (
-                                        <li
-                                            key={idx}
-                                            role="alert"
-                                            style={{
-                                                color: '#DC2626',
-                                                fontSize: '0.97rem',
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                gap: 8,
-                                                fontWeight: 600,
-                                            }}
-                                        >
-                                            <FaTimesCircle aria-hidden="true" style={{ color: '#DC2626', fontSize: '1.1em' }} />
-                                            {req.label}
-                                        </li>
-                                    );
-                                }
-                                return (
-                                    <li
-                                        key={idx}
-                                        style={{
-                                            color: met ? '#1db954' : '#bdbdbd',
-                                            fontSize: '0.97rem',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            gap: 8,
-                                            fontWeight: met ? 600 : 400,
-                                        }}
-                                    >
-                                        <span aria-hidden="true">
-                                            {met ? <FaCheckCircle style={{ color: '#1db954', fontSize: '1.1em' }} /> : <FaRegCircle style={{ color: '#bdbdbd', fontSize: '1.1em' }} />}
-                                        </span>
-                                        {req.label}
-                                    </li>
-                                );
-                            })}
-                        </ul>
+                        <PasswordRequirements id="password-requirements" password={newPassword} showMissing={submitted} />
                     </Form.Group>
                     <Form.Group className="mb-3 mt-3" style={{ position: 'relative' }}>
                         <Form.Label htmlFor="confirm-password">Confirmar contraseña <span aria-hidden="true" style={{ color: '#DC2626' }}>*</span></Form.Label>

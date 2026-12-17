@@ -1,28 +1,26 @@
-import React, { useState, useEffect, useCallback, useContext } from 'react';
-import { Container, Card, Row, Col, Alert, Badge, Table, Spinner } from 'react-bootstrap';
-import { FaUser, FaEnvelope, FaPhone, FaGraduationCap, FaUsers } from 'react-icons/fa';
+import React, { useState, useEffect, useContext } from 'react';
+import { Container, Card, Row, Col, Alert, Button } from 'react-bootstrap';
+import { FaUser, FaEnvelope, FaPhone, FaGraduationCap, FaLock } from 'react-icons/fa';
 import api from '../../api/api';
-import { PATIENT_SORT } from '../../api/patients';
 import { getTokenUserId } from '../../utils/auth';
 import { AuthContext } from '../../context/AuthContext';
 import SpecialtyBadge from '../SpecialtyBadge/SpecialtyBadge';
-import { statusLabel, statusVariant } from '../Patients/patientStatus';
+import ChangePasswordModal from './ChangePasswordModal';
 import './Profile.css';
 import PageLoader from '../PageLoader/PageLoader';
 
 const Profile = () => {
     const { isAdmin } = useContext(AuthContext);
     const [loading, setLoading] = useState(true);
-    const [loadingPatients, setLoadingPatients] = useState(true);
+    const [changingPassword, setChangingPassword] = useState(false);
+    const [passwordChanged, setPasswordChanged] = useState(false);
     const [error, setError] = useState('');
-    const [patientsError, setPatientsError] = useState('');
     const [userData, setUserData] = useState({
         name: '',
         email: '',
         phone: '',
         specialty: ''
     });
-    const [patients, setPatients] = useState([]);
 
     const fetchUserData = async () => {
         try {
@@ -41,49 +39,14 @@ const Profile = () => {
         }
     };
 
-    const fetchMyPatients = useCallback(async () => {
-        try {
-            setPatientsError('');
-            setLoadingPatients(true);
-            
-            // The backend returns every patient to any user, so filter explicitly
-            // by the current user's id (the `sub` claim).
-            const userId = getTokenUserId();
-            if (!userId) {
-                setPatientsError('No se pudo obtener el usuario actual');
-                setLoadingPatients(false);
-                return;
-            }
-
-            const params = new URLSearchParams([['doctorId', userId], ['page', '0'], ['size', '1000'], ...PATIENT_SORT]);
-            const response = await api.get(`/api/patients?${params.toString()}`);
-            const patientsData = response.data;
-            
-            let patients = [];
-            if (Array.isArray(patientsData)) {
-                patients = patientsData;
-            } else if (patientsData && Array.isArray(patientsData.content)) {
-                patients = patientsData.content;
-            } else if (patientsData && patientsData.content) {
-                patients = patientsData.content;
-            } else {
-                patients = [];
-            }
-            
-            setPatients(patients);
-            setLoadingPatients(false);
-        } catch (err) {
-            console.error('Error al cargar pacientes:', err);
-            setPatientsError('Error al cargar los pacientes');
-            setPatients([]);
-            setLoadingPatients(false);
-        }
-    }, []);
-
     useEffect(() => {
         fetchUserData();
-        if (!isAdmin) fetchMyPatients();
-    }, [fetchMyPatients, isAdmin]);
+    }, []);
+
+    const openPasswordForm = () => {
+        setPasswordChanged(false);
+        setChangingPassword(true);
+    };
 
     if (loading) {
         return <PageLoader />;
@@ -127,74 +90,34 @@ const Profile = () => {
                                 )}
                             </dl>
                             <p className="profile-note">
-                                Para cambiar estos datos, pedíselo a la administración. Para cambiar tu contraseña, usá "¿Olvidaste tu contraseña?" al iniciar sesión.
+                                Para cambiar estos datos, pedíselo a la administración.
                             </p>
+
+                            {passwordChanged && (
+                                <Alert variant="success" className="mt-3 mb-0">
+                                    Cambiaste tu contraseña.
+                                </Alert>
+                            )}
+                            <Button variant="outline-primary" className="profile-password-button" onClick={openPasswordForm}>
+                                <FaLock className="me-2" />
+                                Cambiar contraseña
+                            </Button>
                         </Card.Body>
                     </Card>
-
-                    {!isAdmin && (
-                        <Card className="profile-card mt-4">
-                            <Card.Header className="profile-header">
-                                <h3><FaUsers className="me-2" />Mis pacientes</h3>
-                            </Card.Header>
-                            <Card.Body>
-                                {patientsError && <Alert variant="danger">{patientsError}</Alert>}
-                            
-                                {loadingPatients ? (
-                                    <div className="text-center py-4">
-                                        <Spinner animation="border" variant="primary" />
-                                        <p className="mt-2 text-muted">Cargando pacientes...</p>
-                                    </div>
-                                ) : patients.length > 0 ? (
-                                    <>
-                                        <div className="mb-3">
-                                            <Badge bg="secondary" className="me-2">
-                                                {patients.length} paciente{patients.length !== 1 ? 's' : ''} registrado{patients.length !== 1 ? 's' : ''}
-                                            </Badge>
-                                        </div>
-                                        <Table responsive hover className="profile-patients-table">
-                                            <thead>
-                                                <tr>
-                                                    <th>Nombre</th>
-                                                    <th>Teléfono</th>
-                                                    <th>Estado</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {patients.map(patient => (
-                                                    <tr key={patient.id}>
-                                                        <td>
-                                                            <strong>{`${patient.firstName} ${patient.lastName}`}</strong>
-                                                        </td>
-                                                        <td>
-                                                            <div className="d-flex align-items-center">
-                                                                <i className="bi bi-telephone me-2"></i>
-                                                                {patient.phone || 'No especificado'}
-                                                            </div>
-                                                        </td>
-                                                        <td>
-                                                            <span className={`badge text-bg-${statusVariant(patient.status)}`}>
-                                                                {statusLabel(patient.status) || 'Desconocido'}
-                                                            </span>
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </Table>
-                                    </>
-                                ) : (
-                                    <div className="text-center py-4">
-                                        <FaUsers size={48} className="text-muted mb-3" />
-                                        <h5 className="text-muted">No tenés pacientes asignados en este momento</h5>
-                                    </div>
-                                )}
-                            </Card.Body>
-                        </Card>
-                    )}
                 </Col>
             </Row>
+
+            {changingPassword && (
+                <ChangePasswordModal
+                    onHide={() => setChangingPassword(false)}
+                    onChanged={() => {
+                        setChangingPassword(false);
+                        setPasswordChanged(true);
+                    }}
+                />
+            )}
         </Container>
     );
 };
 
-export default Profile; 
+export default Profile;

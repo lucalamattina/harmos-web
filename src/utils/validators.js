@@ -61,3 +61,18 @@ export const loginValidators = {
     email: (value) => (isEmail(value) ? '' : 'Ingresá un correo electrónico válido.'),
     password: required('La contraseña es obligatoria.'),
 };
+
+export const PASSWORD_REQUIREMENTS = [
+    { label: 'Al menos 8 caracteres', test: (value) => value.length >= 8 },
+    { label: 'Al menos 1 letra minúscula', test: (value) => /[a-z]/.test(value) },
+    { label: 'Al menos 1 letra mayúscula', test: (value) => /[A-Z]/.test(value) },
+    { label: 'Al menos 1 número', test: (value) => /[0-9]/.test(value) },
+];
+
+export const meetsPasswordRequirements = (value) => PASSWORD_REQUIREMENTS.every(({ test }) => test(value));
+
+export const changePasswordValidators = {
+    currentPassword: required('Ingresá tu contraseña actual.'),
+    newPassword: (value) => (meetsPasswordRequirements(value) ? '' : 'La contraseña no cumple todos los requisitos.'),
+    confirmPassword: required('Repetí la contraseña nueva.'),
+};
