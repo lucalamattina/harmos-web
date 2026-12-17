@@ -265,17 +265,20 @@
     }
 
     .announcement-actions {
-        top: 2px;
+        top: 4px;
         right: 4px;
-        gap: 0;
     }
 
-    .announcement-actions .btn {
-        width: 44px;
+    /* Keeps the open menu above the next card's button. */
+    .announcement-actions:has(.show) {
+        z-index: 3;
+    }
+
+    .announcement-actions .more-actions-toggle {
         height: 44px;
         display: inline-flex;
         align-items: center;
-        justify-content: center;
+        border-color: transparent;
     }
     
     .modal-dialog-responsive {

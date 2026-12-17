@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Button, Card } from 'react-bootstrap';
 import { FaDownload, FaEdit, FaEye, FaTrash } from 'react-icons/fa';
+import { useMobileDetection } from '../../hooks/useMobileDetection';
 import { formatRelativeDate } from '../../utils/dateUtils';
+import { MoreActionsMenu } from '../MobileCards/MobileCards';
 import AnnouncementModal from './AnnouncementModal';
 import AnnouncementViewers from './AnnouncementViewers';
 import DownloadError from './DownloadError';
@@ -122,6 +124,7 @@ const CardFiles = ({ files, onPreview, onDownload }) => {
 const AnnouncementCard = ({ announcement, canModify, onEdit, onDelete }) => {
     const { id, title, content, date, createdByName, specialties, images, files } = announcement;
     const [showFull, setShowFull] = useState(false);
+    const isMobile = useMobileDetection();
     const attachments = useAnnouncementFiles(id, images);
 
     return (
@@ -129,12 +132,22 @@ const AnnouncementCard = ({ announcement, canModify, onEdit, onDelete }) => {
             <Card className="mb-3 announcement-card" onClick={() => setShowFull(true)}>
                 {canModify && (
                     <div className="announcement-actions" onClick={e => e.stopPropagation()}>
-                        <Button variant="link" size="sm" onClick={onEdit} title="Editar">
-                            <FaEdit size={18} />
-                        </Button>
-                        <Button variant="link" size="sm" onClick={onDelete} title="Eliminar">
-                            <FaTrash size={18} />
-                        </Button>
+                        {isMobile ? (
+                            <MoreActionsMenu
+                                label={`Más acciones para ${title}`}
+                                onEdit={onEdit}
+                                onDelete={onDelete}
+                            />
+                        ) : (
+                            <>
+                                <Button variant="link" size="sm" onClick={onEdit} title="Editar">
+                                    <FaEdit size={18} />
+                                </Button>
+                                <Button variant="link" size="sm" onClick={onDelete} title="Eliminar">
+                                    <FaTrash size={18} />
+                                </Button>
+                            </>
+                        )}
                     </div>
                 )}
                 <CardImages images={usableImages(images)} onOpen={attachments.openImage} />

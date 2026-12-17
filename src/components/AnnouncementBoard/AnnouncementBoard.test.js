@@ -200,6 +200,42 @@ describe('AnnouncementBoard – list', () => {
         expect(screen.getAllByTitle('Eliminar')).toHaveLength(1);
     });
 
+    describe('on a phone', () => {
+        const { matchMedia } = window;
+        beforeEach(() => {
+            window.matchMedia = (query) => ({ matches: query === '(max-width: 768px)', addEventListener: () => {}, removeEventListener: () => {} });
+        });
+        afterEach(() => { window.matchMedia = matchMedia; });
+
+        const openMenu = () => userEvent.click(screen.getByRole('button', { name: 'Más acciones para Reunión de equipo' }));
+
+        test('edit and delete are in a menu that does not open the announcement', async () => {
+            await renderBoard();
+            expect(screen.queryByTitle('Editar')).not.toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
+
+            openMenu();
+            expect(await screen.findByRole('button', { name: 'Eliminar' })).toBeInTheDocument();
+            expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+            userEvent.click(screen.getByRole('button', { name: 'Editar' }));
+            expect(within(await dialog()).getByText('Editar anuncio')).toBeInTheDocument();
+        });
+
+        test('delete asks for confirmation first', async () => {
+            await renderBoard();
+            openMenu();
+            userEvent.click(await screen.findByRole('button', { name: 'Eliminar' }));
+            expect(await dialog()).toBeInTheDocument();
+            expect(api.delete).not.toHaveBeenCalled();
+        });
+
+        test('a therapist has no menu on announcements by others', async () => {
+            await renderBoard({ isAdmin: false, userId: 1 });
+            expect(screen.getAllByRole('button', { name: /Más acciones/ })).toHaveLength(1);
+        });
+    });
+
     test('an admin can change every announcement', async () => {
         await renderBoard();
         expect(screen.getAllByTitle('Editar')).toHaveLength(2);
