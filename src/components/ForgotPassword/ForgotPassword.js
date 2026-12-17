@@ -55,7 +55,7 @@ const ForgotPassword = () => {
         <div className="forgot-password-container">
             <div className="forgot-password-form">
                 <div className="text-center mb-3">
-                    <img src={logo} alt="Logo de Harmos" style={{ maxWidth: 90, marginBottom: 10 }} />
+                    <img src={logo} alt="Logo de Harmos" width={90} height={89} style={{ marginBottom: 10 }} />
                 </div>
                 <h2>Recuperar contraseña</h2>
                 <p>Ingresá tu correo electrónico y te vamos a mandar instrucciones para restablecer tu contraseña.</p>

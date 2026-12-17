@@ -20,7 +20,7 @@
 
 .main-content {
   flex: 1 0 auto;
-  background-image: url('./resources/images/background.jpg');
+  background-image: url('./resources/images/background.webp');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
