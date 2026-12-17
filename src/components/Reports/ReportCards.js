@@ -21,7 +21,7 @@ const ReportCards = ({ reports, actions }) => (
                     <SpecialtyBadge name={report.specialty?.name || 'N/A'} />
                 </div>
                 <div className="mobile-card-meta">
-                    {report.doctor?.name || 'N/A'} · {formatShortDate(report.date)}
+                    Creado por {report.doctor?.name || 'N/A'} · {formatShortDate(report.date)}
                 </div>
                 <MobileCardActions>
                     <Button variant="outline-primary" onClick={() => actions.onPreview(report)}>

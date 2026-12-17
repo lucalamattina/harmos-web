@@ -46,6 +46,8 @@ const ReportFilters = ({ filters, onChange, specialties, patientSearch, doctorSe
         </FilterField>
         <FilterField>
             <DoctorNameFilter
+                label="Creado por"
+                placeholder="Buscar por quién lo creó..."
                 search={doctorSearch}
                 onSelect={(doctor) => onChange('doctor', doctor)}
                 chip={chips.doctor}

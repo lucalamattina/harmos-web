@@ -23,7 +23,7 @@ const fakeJwt = (payload) => `x.${btoa(JSON.stringify(payload))}.y`;
 
 const renderAs = (isAdmin) =>
     render(
-        <AuthContext.Provider value={{ isAdmin, currentUser: { id: 42 } }}>
+        <AuthContext.Provider value={{ isAdmin, currentUser: { id: 42, name: 'Jurado 1' } }}>
             <ConfirmProvider>
                 <Reports />
             </ConfirmProvider>
@@ -162,6 +162,7 @@ describe('mobile layout', () => {
         expect(screen.queryByRole('table')).not.toBeInTheDocument();
         expect(within(card).getByText('Valentina Ortiz')).toBeInTheDocument();
         expect(within(card).getByText('Psicopedagogía')).toBeInTheDocument();
+        expect(within(card).getByText(/^Creado por Jurado 1 · /)).toBeInTheDocument();
         expect(within(card).getByRole('button', { name: /Abrir/ })).toBeInTheDocument();
         expect(within(card).getByRole('button', { name: /Descargar/ })).toBeInTheDocument();
     });
@@ -258,7 +259,7 @@ describe('desktop behavior', () => {
         fireEvent.click(await screen.findByRole('button', { name: option }, { timeout: 2000 }));
     };
     const pickPatient = () => pickResult('Buscar por nombre de paciente...', 'Vale', 'Valentina Ortiz');
-    const pickDoctor = () => pickResult('Buscar por nombre de terapeuta...', 'Otra', 'Otra terapeuta (otra@harmos.example.com)');
+    const pickDoctor = () => pickResult('Buscar por quién lo creó...', 'Otra', 'Otra terapeuta (otra@harmos.example.com)');
     const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 700)));
     const rowOf = (title) => screen.findByRole('row', { name: new RegExp(`^${title} `) });
 
@@ -272,9 +273,10 @@ describe('desktop behavior', () => {
         expect(params.get('sortDirection')).toBe('desc');
     });
 
-    test('table rows show patient, specialty, therapist and date', async () => {
+    test('table rows show patient, specialty, author and date', async () => {
         renderAs(false);
         const row = await rowOf('Informe 1');
+        expect(screen.getByRole('columnheader', { name: 'Creado por' })).toBeInTheDocument();
         expect(within(row).getByText('Valentina Ortiz')).toBeInTheDocument();
         expect(within(row).getByText('Psicología')).toBeInTheDocument();
         expect(within(row).getByText('Jurado 1')).toBeInTheDocument();
@@ -401,7 +403,7 @@ describe('desktop behavior', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Solo los míos' }));
         await waitFor(() => expect(lastReportsParams().get('doctorId')).toBe('42'));
-        expect(screen.getByText('Mis informes (vos)')).toBeInTheDocument();
+        expect(screen.getByText('Jurado 1 (vos)')).toBeInTheDocument();
 
         fireEvent.click(screen.getByRole('button', { name: 'Quitar filtro de mis informes' }));
         await waitFor(() => expect(lastReportsParams().has('doctorId')).toBe(false));
@@ -416,13 +418,13 @@ describe('desktop behavior', () => {
         expect(screen.getByRole('button', { name: 'Filtros (2)' })).toBeInTheDocument();
         const summary = within(document.querySelector('.filter-card-summary'));
         expect(summary.getByText('Valentina Ortiz')).toBeInTheDocument();
-        expect(summary.getByText('Mis informes (vos)')).toBeInTheDocument();
+        expect(summary.getByText('Jurado 1 (vos)')).toBeInTheDocument();
     });
 
     test.each(['Limpiar filtros', 'Solo los míos'])('"%s" drops a half-typed name', async (button) => {
         renderAs(true);
         await screen.findByText('Informe 1');
-        const doctorField = () => screen.getByPlaceholderText('Buscar por nombre de terapeuta...');
+        const doctorField = () => screen.getByPlaceholderText('Buscar por quién lo creó...');
         fireEvent.change(doctorField(), { target: { value: 'Di' } });
         const patientField = screen.getByPlaceholderText('Buscar por nombre de paciente...');
         fireEvent.change(patientField, { target: { value: 'Ju' } });
@@ -693,7 +695,9 @@ describe('desktop behavior', () => {
         const row = await rowOf('Informe 1');
         expect(within(row).getByText('N/A')).toBeInTheDocument();
         fireEvent.click(within(row).getByTitle('Ver detalles'));
-        expect(within(await screen.findByRole('dialog')).getByText('N/A')).toBeInTheDocument();
+        const dialog = await screen.findByRole('dialog');
+        expect(within(dialog).getByText('N/A')).toBeInTheDocument();
+        expect(within(dialog).getByText('Creado por:')).toBeInTheDocument();
         expect(screen.queryByText(/undefined/)).not.toBeInTheDocument();
     });
 

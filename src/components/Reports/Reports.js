@@ -162,7 +162,7 @@ const Reports = () => {
             <Alert variant="info" className="mb-3">
                 <strong>Informes del sistema:</strong>
                 {isAdmin
-                    ? ' Estás viendo los informes de todos los terapeutas. Como administrador, podés eliminar cualquier informe.'
+                    ? ' Estás viendo todos los informes del sistema. Como administrador, podés eliminar cualquier informe.'
                     : ' Estás viendo los informes de tus pacientes. Solo podés eliminar los informes que creaste vos.'}
             </Alert>
 
