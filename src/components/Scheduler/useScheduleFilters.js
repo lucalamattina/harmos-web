@@ -29,7 +29,7 @@ export const useScheduleFilters = ({ isAdmin, currentUser }) => {
         patient: patientChip(selectedPatient, () => setSelectedPatient(null)),
         doctor: showMineChip
             ? mineChip(currentUser, 'horarios', () => changeOnlyMine(false))
-            : doctorChip(selectedDoctor, () => setSelectedDoctor(null)),
+            : doctorChip(selectedDoctor, () => setSelectedDoctor(null), currentUser),
     };
     const activeChips = [chips.patient, chips.doctor].filter(Boolean);
 

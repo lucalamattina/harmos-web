@@ -79,7 +79,7 @@ export const usePatients = ({ isAdmin, currentUser }) => {
     const showMineChip = filters.onlyMine && currentUserId != null;
     const therapistChip = showMineChip
         ? mineChip(currentUser, 'pacientes', () => changeOnlyMine(false))
-        : doctorChip(filters.doctor, () => setFilter('doctor', null));
+        : doctorChip(filters.doctor, () => setFilter('doctor', null), currentUser);
     const activeFilterCount = [therapistChip, filters.name, filters.specialty, filters.status]
         .filter(Boolean).length;
 

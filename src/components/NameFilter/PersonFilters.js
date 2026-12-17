@@ -8,8 +8,8 @@ export const patientChip = (patient, onRemove) => patient && {
     onRemove,
 };
 
-export const doctorChip = (doctor, onRemove) => doctor && {
-    label: doctor.name,
+export const doctorChip = (doctor, onRemove, currentUser) => doctor && {
+    label: doctor.id === currentUser?.id ? `${doctor.name} (vos)` : doctor.name,
     removeLabel: 'Quitar filtro de terapeuta',
     onRemove,
 };
