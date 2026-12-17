@@ -29,7 +29,7 @@ const deleteError = (err, fallback) => {
 };
 
 const AdminPanel = () => {
-    const { isAdmin } = useContext(AuthContext);
+    const { isAdmin, currentUser } = useContext(AuthContext);
     const confirm = useConfirm();
     const isMobile = useMobileDetection();
     const [filtersExpanded, setFiltersExpanded] = useState(!isMobile);
@@ -111,8 +111,8 @@ const AdminPanel = () => {
                     </FilterCard>
                     <Card>
                         <Card.Body>
-                            <UserTable users={users} actions={userActions} />
-                            <UserCards users={users} actions={userActions} />
+                            <UserTable users={users} currentUserId={currentUser?.id} actions={userActions} />
+                            <UserCards users={users} currentUserId={currentUser?.id} actions={userActions} />
                             <Pagination
                                 page={pagination.currentPage}
                                 totalPages={pagination.totalPages}

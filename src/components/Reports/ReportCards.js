@@ -1,9 +1,10 @@
 import React from 'react';
-import { Badge, Button } from 'react-bootstrap';
+import { Button } from 'react-bootstrap';
 import { FaDownload, FaFile } from 'react-icons/fa';
 import { formatShortDate } from '../../utils/dateUtils';
 import { MobileCard, MobileCardActions, MobileCardList, MoreActionsMenu } from '../MobileCards/MobileCards';
 import { patientName } from './patientName';
+import SpecialtyBadge from '../SpecialtyBadge/SpecialtyBadge';
 
 const ReportCards = ({ reports, actions }) => (
     <MobileCardList emptyText="No se encontraron informes">
@@ -17,19 +18,17 @@ const ReportCards = ({ reports, actions }) => (
                 <div className="mobile-card-meta">
                     <span>{patientName(report)}</span>
                     <span aria-hidden="true">·</span>
-                    <Badge bg="info" className="specialty-badge">
-                        {report.specialty?.name || 'N/A'}
-                    </Badge>
+                    <SpecialtyBadge name={report.specialty?.name || 'N/A'} />
                 </div>
                 <div className="mobile-card-meta">
                     {report.doctor?.name || 'N/A'} · {formatShortDate(report.date)}
                 </div>
                 <MobileCardActions>
-                    <Button variant="outline-secondary" onClick={() => actions.onPreview(report)}>
+                    <Button variant="outline-primary" onClick={() => actions.onPreview(report)}>
                         <FaFile />
                         Abrir
                     </Button>
-                    <Button variant="outline-success" onClick={() => actions.onDownload(report)}>
+                    <Button variant="outline-primary" onClick={() => actions.onDownload(report)}>
                         <FaDownload />
                         Descargar
                     </Button>

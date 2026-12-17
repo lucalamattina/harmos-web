@@ -17,10 +17,6 @@
     color: #333;
 }
 
-.admin-panel .table {
-    margin-top: 20px;
-}
-
 .admin-panel .btn {
     margin-right: 5px;
 }
@@ -33,8 +29,19 @@
     padding: 1rem;
 }
 
-.admin-panel .filter-card .btn {
+.admin-panel .filter-card .btn,
+.admin-panel .report-actions .btn {
     margin-right: 0;
+}
+
+.admin-panel .report-actions {
+    justify-content: flex-start;
+}
+
+.admin-panel .specialties-table td:first-child {
+    max-width: none;
+    font-size: 1rem;
+    white-space: normal;
 }
 
 .admin-panel .nav-tabs {
@@ -178,19 +185,10 @@
 /* User cards instead of the table on phones and portrait tablets
  * (up to 991px, same as useCardLayout in Patients and Reports). */
 @media (max-width: 991.98px) {
-    .admin-panel .table-responsive,
-    .admin-panel .tab-pane[data-rr-ui-event-key="users"] table,
-    .admin-panel .tab-pane[data-rr-ui-event-key="users"] .table,
-    .admin-panel [role="tabpanel"]:first-child table,
-    .admin-panel [role="tabpanel"]:first-child .table {
-        display: none !important;
+    .admin-panel .users-table {
+        display: none;
     }
-    
-    .admin-panel .tab-pane[data-rr-ui-event-key="specialties"] table,
-    .admin-panel .tab-pane[data-rr-ui-event-key="specialties"] .table {
-        display: table !important;
-    }
-    
+
     .admin-panel .users-mobile-cards {
         display: block !important;
         width: 100% !important;
@@ -262,67 +260,12 @@
     }
     
     .admin-panel .user-mobile-card .btn {
-        border: none !important;
-        background: transparent !important;
-        padding: 0.5rem !important;
-        box-shadow: none !important;
-        margin: 0 !important;
-        border-radius: 8px !important;
-        transition: all 0.2s ease !important;
-        font-size: 1.1rem !important;
-        min-width: 44px !important;
-        min-height: 44px !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-    }
-    
-    .admin-panel .user-mobile-card .btn[title*="Editar"] {
-        color: #007bff !important;
-    }
-    
-    .admin-panel .user-mobile-card .btn[title*="Editar"]:hover {
-        color: #0056b3 !important;
-        background: rgba(0, 123, 255, 0.1) !important;
-        transform: scale(1.1);
-    }
-    
-    .admin-panel .user-mobile-card .btn[title*="Asignar especialidad"] {
-        color: #28a745 !important;
-    }
-    
-    .admin-panel .user-mobile-card .btn[title*="Asignar especialidad"]:hover {
-        color: #1e7e34 !important;
-        background: rgba(40, 167, 69, 0.1) !important;
-        transform: scale(1.1);
-    }
-    
-    .admin-panel .user-mobile-card .btn[title*="Eliminar"] {
-        color: #dc3545 !important;
-    }
-    
-    .admin-panel .user-mobile-card .btn[title*="Eliminar"]:hover {    
-        color: #c82333 !important;
-        background: rgba(220, 53, 69, 0.1) !important;
-        transform: scale(1.1);
-    }
-    
-    .admin-panel .user-mobile-card .btn-info {
-        color: #007bff !important;
-    }
-    
-    .admin-panel .user-mobile-card .btn-success {
-        color: #28a745 !important;
-    }
-    
-    .admin-panel .user-mobile-card .btn-danger {
-        color: #dc3545 !important;
-    }
-    
-    .admin-panel .user-mobile-card .btn:focus,
-    .admin-panel .user-mobile-card .btn:active {
-        outline: none !important;
-        box-shadow: none !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        margin: 0;
+        font-size: 1.1rem;
     }
 }
-

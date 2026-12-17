@@ -4,7 +4,7 @@ import { FaEdit, FaTrash } from 'react-icons/fa';
 import TableActionButton from './TableActionButton';
 
 const SpecialtyTable = ({ specialties, actions }) => (
-    <Table striped bordered hover>
+    <Table responsive hover className="reports-table specialties-table">
         <thead>
             <tr>
                 <th>Nombre</th>
@@ -16,21 +16,22 @@ const SpecialtyTable = ({ specialties, actions }) => (
                 <tr key={specialty.id}>
                     <td>{specialty.name}</td>
                     <td>
-                        <TableActionButton
-                            tooltip="Editar especialidad"
-                            variant="outline-warning"
-                            className="me-2"
-                            onClick={() => actions.onEdit(specialty)}
-                        >
-                            <FaEdit />
-                        </TableActionButton>
-                        <TableActionButton
-                            tooltip="Eliminar especialidad"
-                            variant="outline-danger"
-                            onClick={() => actions.onDelete(specialty)}
-                        >
-                            <FaTrash />
-                        </TableActionButton>
+                        <div className="report-actions">
+                            <TableActionButton
+                                tooltip="Editar especialidad"
+                                variant="outline-secondary"
+                                onClick={() => actions.onEdit(specialty)}
+                            >
+                                <FaEdit />
+                            </TableActionButton>
+                            <TableActionButton
+                                tooltip="Eliminar especialidad"
+                                variant="outline-danger"
+                                onClick={() => actions.onDelete(specialty)}
+                            >
+                                <FaTrash />
+                            </TableActionButton>
+                        </div>
                     </td>
                 </tr>
             ))}

@@ -5,6 +5,7 @@ import api from '../../api/api';
 import { parseApiError, isForbiddenError, PERMISSION_DENIED_MESSAGE } from '../../utils/apiErrors';
 import DoctorPicker from '../DoctorPicker/DoctorPicker';
 import { PATIENT_STATUS, statusLabel } from './patientStatus';
+import SpecialtyBadge from '../SpecialtyBadge/SpecialtyBadge';
 
 const EMPTY_VALUES = { firstName: '', lastName: '', phone: '', status: 'ACTIVE' };
 const NAME_MAX = 50;
@@ -267,7 +268,7 @@ const PatientFormModal = ({
                                                     <span className="fw-medium">{doctor.name}</span>
                                                     {doctor.specialty && (
                                                         <div className="mt-1">
-                                                            <span className="badge bg-info me-1">{doctor.specialty}</span>
+                                                            <SpecialtyBadge name={doctor.specialty} />
                                                         </div>
                                                     )}
                                                 </div>

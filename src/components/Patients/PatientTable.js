@@ -25,7 +25,7 @@ const PatientTable = ({ patients, isAdmin, actions }) => (
                             </div>
                         </td>
                         <td>
-                            <span className={`badge bg-${statusVariant(patient.status)}`}>
+                            <span className={`badge text-bg-${statusVariant(patient.status)}`}>
                                 {statusLabel(patient.status)}
                             </span>
                         </td>
@@ -46,7 +46,7 @@ const PatientTable = ({ patients, isAdmin, actions }) => (
                                     <>
                                         <OverlayTrigger placement="top" overlay={<Tooltip id={`tooltip-edit-patient-${patient.id}`}>Editar paciente</Tooltip>}>
                                             <Button
-                                                variant="outline-warning"
+                                                variant="outline-secondary"
                                                 size="sm"
                                                 className="patient-action-btn"
                                                 aria-label="Editar paciente"

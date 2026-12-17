@@ -1,5 +1,5 @@
 import { Navbar, Container, Dropdown } from "react-bootstrap";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import "./TopNavbar.css";
 import logo from "../../resources/images/harmos-logo-transparent.png";
 import { useContext } from "react";
@@ -27,9 +27,9 @@ const TopNavbar = () => {
 
                 <div className="d-flex align-items-center">
                     {isAdmin && (
-                        <Link to="/admin" className="nav-icon-button me-3">
+                        <NavLink to="/admin" className="nav-icon-button me-3" aria-label="Panel de administración">
                             <FaUserShield className="nav-icon" />
-                        </Link>
+                        </NavLink>
                     )}
 
                     <div className="me-3">

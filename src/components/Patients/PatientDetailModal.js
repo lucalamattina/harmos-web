@@ -1,5 +1,6 @@
 import React from 'react';
 import { Alert, Button, Modal } from 'react-bootstrap';
+import SpecialtyBadge from '../SpecialtyBadge/SpecialtyBadge';
 import PatientReportList from './PatientReportList';
 import { statusLabel, statusVariant } from './patientStatus';
 
@@ -42,7 +43,7 @@ const PatientDetailModal = ({ show, patient, isAdmin, reports, showCards, onHide
                                 </small>
                             )}
                         </div>
-                        <span className={`badge bg-${statusVariant(patient.status)}`}>
+                        <span className={`badge text-bg-${statusVariant(patient.status)}`}>
                             {statusLabel(patient.status)}
                         </span>
                     </div>
@@ -79,7 +80,7 @@ const PatientDetailModal = ({ show, patient, isAdmin, reports, showCards, onHide
                                                 </span>
                                                 <div>
                                                     {doctor.specialty && (
-                                                        <span className="badge bg-info me-1">{doctor.specialty}</span>
+                                                        <SpecialtyBadge name={doctor.specialty} />
                                                     )}
                                                 </div>
                                             </div>

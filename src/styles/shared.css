@@ -123,6 +123,7 @@
     transition: all 0.2s ease;
     padding: 0.25rem 0.5rem;
     min-width: 32px;
+    min-height: 32px;
     height: 32px;
     display: flex;
     align-items: center;
@@ -213,7 +214,6 @@
     .report-actions {
         gap: 0.2rem !important;
         flex-direction: row !important;
-        justify-content: center !important;
         align-items: center !important;
     }
     
@@ -261,7 +261,6 @@
     .report-actions {
         gap: 0.15rem !important;
         flex-direction: row !important;
-        justify-content: center !important;
     }
     
     .reports-table th:first-child,
@@ -271,6 +270,10 @@
 }
 
 @media (hover: none) and (pointer: coarse) {
+    .report-actions .btn {
+        min-height: 44px;
+    }
+
     .report-actions .btn:hover {
         transform: none;
         box-shadow: none;

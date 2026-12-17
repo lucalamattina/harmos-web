@@ -1,8 +1,8 @@
 /* Brand colors. Use these variables instead of hardcoding the color. */
 :root {
-  --harmos-primary: #009A9E;
-  --harmos-primary-rgb: 0, 154, 158;
-  --harmos-primary-dark: #007A7D;
+  --harmos-primary: #007A7D;
+  --harmos-primary-rgb: 0, 122, 125;
+  --harmos-primary-dark: #005F62;
   --harmos-muted: #6c757d;
 }
 

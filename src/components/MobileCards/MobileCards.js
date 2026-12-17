@@ -48,7 +48,7 @@ export const MoreActionsMenu = ({ label, onEdit, onDelete }) => {
             <Dropdown.Menu>
                 {onEdit && (
                     <Dropdown.Item as="button" onClick={onEdit}>
-                        <FaEdit className="me-2 text-warning" />
+                        <FaEdit className="me-2 text-secondary" />
                         Editar
                     </Dropdown.Item>
                 )}
