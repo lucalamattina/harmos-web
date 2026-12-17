@@ -60,7 +60,7 @@
     font-weight: 500;
     transition: all 0.3s ease;
     border-bottom: none !important;
-    margin-bottom: 0 !important;
+    margin-bottom: 0;
 }
 
 .admin-panel .nav-tabs .nav-link:hover {
@@ -75,7 +75,7 @@
     border-color: var(--harmos-primary);
     font-weight: 600;
     border-bottom: 2px solid var(--harmos-primary) !important;
-    margin-bottom: -2px !important;
+    margin-bottom: -2px;
     z-index: 1;
     position: relative;
 }
@@ -191,15 +191,15 @@
     }
 
     .admin-panel .users-mobile-cards {
-        display: block !important;
-        width: 100% !important;
+        display: block;
+        width: 100%;
         margin-top: 1rem;
     }
 
     /* Portrait tablets: cards in two columns. */
     @media (min-width: 768.02px) {
         .admin-panel .users-mobile-cards {
-            display: grid !important;
+            display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 1rem;
         }

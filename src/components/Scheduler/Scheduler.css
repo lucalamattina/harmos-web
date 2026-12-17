@@ -10,7 +10,7 @@
     }
     
     .rbc-time-view .rbc-time-header .rbc-header {
-        display: block !important;
+        display: block;
     }
 }
 
@@ -28,11 +28,11 @@
 }
 
 .rbc-allday-cell {
-  display: none !important;
+  display: none;
 }
 
 .rbc-time-header-content .rbc-row-bg:first-child {
-  display: none !important;
+  display: none;
 }
 
 .scheduler-container .card-header .scheduler-card-title {
@@ -334,11 +334,11 @@
     }
     
     .rbc-time-view {
-        height: 400px !important;
+        height: 400px;
     }
     
     .rbc-time-content {
-        height: 350px !important;
+        height: 350px;
     }
 }
 
@@ -363,12 +363,12 @@
 
 @media (prefers-contrast: high) {
     .rbc-time-header {
-        background: #000 !important;
+        background: #000;
     }
     
     .rbc-event {
         background: #000 !important;
-        color: #fff !important;
+        color: #fff;
         border: 2px solid #fff;
     }
     
@@ -414,21 +414,21 @@
 /* iOS Safari */
 @supports (-webkit-touch-callout: none) {
     .Scheduler {
-        -webkit-transform: translateZ(0) !important;
-        transform: translateZ(0) !important;
-        -webkit-backface-visibility: hidden !important;
-        backface-visibility: hidden !important;
+        -webkit-transform: translateZ(0);
+        transform: translateZ(0);
+        -webkit-backface-visibility: hidden;
+        backface-visibility: hidden;
     }
     
     .rbc-calendar {
-        -webkit-transform: translateZ(0) !important;
-        transform: translateZ(0) !important;
-        -webkit-overflow-scrolling: touch !important;
+        -webkit-transform: translateZ(0);
+        transform: translateZ(0);
+        -webkit-overflow-scrolling: touch;
     }
     
     .rbc-time-view {
-        -webkit-transform: translateZ(0) !important;
-        transform: translateZ(0) !important;
+        -webkit-transform: translateZ(0);
+        transform: translateZ(0);
     }
 }
 
