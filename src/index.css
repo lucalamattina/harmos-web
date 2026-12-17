@@ -125,7 +125,8 @@ html {
   font-size: 16px;
 }
 
-.form-control {
+.form-control,
+.form-select {
   min-height: 44px;
 }
 
